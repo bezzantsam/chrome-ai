@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# macOS
+.DS_Store
+
+# Editors
+.vscode/
+.idea/
+
+# Secrets / environment variables
+.env
+.env.*
+*.key
+*.pem
+
+# Generated/raw data
+data/raw/
+
+# Temporary files
+*.tmp
+*.log
+
+# Model artifacts
+*.pkl
+*.joblib
+*.h5
+*.keras
+
+# Local analysis outputs
+inspection/
+
+# Processed datasets
+data/processed/
