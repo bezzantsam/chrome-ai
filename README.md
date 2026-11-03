@@ -139,3 +139,13 @@ The final project is intended to demonstrate the complete applied data science w
 
 The objective is not simply to maximize an ML score, but to build a defensible and reproducible predictive analysis from messy real-world fisheries and environmental data.
 
+
+---
+
+## Leakage-safe ensemble benchmark and source monitoring (Nov 2026)
+
+A new independent research module, `chrome_ai/benchmark.py`, evaluates an intentionally shallow decision tree, random forest, gradient boosting, Ridge and mean-only baselines using **expanding calendar-year holdouts**. It keeps ODFW encounter CPUE and WDFW retained CPUE as separate targets and blocks use of 2027 prospective outcomes. Only pre-known calendar and NOAA *predicted* tide features are eligible for this forecast-ahead comparison; prior experimental scripts remain preserved.
+
+The `chrome_ai/refresh_sources.py` script and scheduled GitHub Actions workflow collect ODFW/WDFW index pages, Astoria tide predictions and NDBC 46029 observations with SHA-256 manifests for **manual review**. This first automation stage does **not** parse new creel reports into model tables, automatically retrain, or publish predictions.
+
+See `docs/CHROME_AI_MODELING_AND_REFRESH.md` for commands, scientific limitations and next steps. Run offline tests with `python -m pip install -r requirements-research.txt` and `python -m pytest tests -q`. Local processed datasets are not committed to this repository.
