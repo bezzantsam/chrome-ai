@@ -41,3 +41,9 @@ inspection/
 
 # Processed datasets
 data/processed/
+
+# Refreshed source snapshots and benchmark results
+artifacts/
+outputs/
+chrome/data/raw/
+chrome/data/processed/
