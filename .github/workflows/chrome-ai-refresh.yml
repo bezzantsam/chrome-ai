@@ -1,0 +1,31 @@
+name: Chrome AI source refresh snapshots
+
+on:
+  workflow_dispatch:
+  schedule:
+    # GitHub Actions uses UTC; daily during Buoy 10 season, weekly otherwise.
+    - cron: '23 13 * 8,9 *'
+    - cron: '23 13 * 1-7,10-12 1'
+
+permissions:
+  contents: read
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Snapshot public source pages and station feeds
+        run: python -m chrome_ai.refresh_sources --output-dir artifacts/source_refresh
+      - name: Archive reports for manual review even if an endpoint fails
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: chrome-ai-sources-${{ github.run_number }}
+          path: artifacts/source_refresh/
+          if-no-files-found: warn
+          retention-days: 30
