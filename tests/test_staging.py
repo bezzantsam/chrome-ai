@@ -105,3 +105,22 @@ def test_changed_source_hash_fails_closed(tmp_path):
     result = stage_snapshots(source, tmp_path / "out")
     assert result["errors"]
     assert result["sources"]["wdfw_buoy10_index"]["status"] == "failed"
+
+def test_coho_only_restriction_is_not_zero_chinook():
+    html = WDFW.replace("Chinook retention closed", "Coho only")
+    rows, _ = parse_wdfw(html, year=2026)
+    day = aggregate_wdfw(rows).set_index("date").loc["2026-08-03"]
+    assert pd.isna(day["chinook_cpue"])
+    assert day["coho_cpue"] == pytest.approx(0.25)
+
+
+def test_implausible_catch_day_flags_review(tmp_path):
+    source = tmp_path / "raw"
+    source.mkdir()
+    bad_html = WDFW.replace("<td>4</td><td>3</td>", "<td>4</td><td>300</td>")
+    (source / "wdfw_buoy10_index.html").write_text(bad_html)
+    (source / "astoria_tide_predictions.csv").write_text(TIDES)
+    result = stage_snapshots(source, tmp_path / "out")
+    assert result["sources"]["wdfw_buoy10_index"]["status"] == "needs_manual_review"
+    assert result["sources"]["wdfw_buoy10_index"]["suspicious_days"] == 1
+    assert result["errors"]
