@@ -45,6 +45,11 @@ def archived_manifest(output_dir: Path, *, site: str, species: str, year: int) -
             return None
         if _sha256(raw_path) != item.get("csv_sha256"):
             return None
+        if _sha256(parsed_path) != item.get("staged_sha256"):
+            return None
+        flags_path = output_dir / f"{stem}_quality_flags.csv"
+        if not flags_path.is_file() or _sha256(flags_path) != item.get("quality_flags_sha256"):
+            return None
         parsed = pd.read_csv(parsed_path)
         if len(parsed) != item.get("observation_rows"):
             return None
@@ -107,7 +112,11 @@ def passage_backfill(
                     "observation_rows": item.get("observation_rows", 0),
                     "negative_source_count_rows": item.get("negative_source_count_rows", 0),
                     "missing_count_rows": item.get("missing_count_rows", 0),
+                    "august_observation_rows": item.get("august_observation_rows", 0),
+                    "august_negative_source_count_rows":
+                        item.get("august_negative_source_count_rows", 0),
                     "source_sha256": item.get("csv_sha256"),
+                    "staged_sha256": item.get("staged_sha256"),
                     "first_observation": item.get("first_observation"),
                     "last_observation": item.get("last_observation"),
                 }
