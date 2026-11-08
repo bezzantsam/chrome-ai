@@ -108,7 +108,10 @@ def validate_ndbc_archive(raw: bytes, *, station: str, year: int) -> dict:
     header = lines[0].decode("utf-8", errors="replace").upper()
     if not all(item in header for item in ("YY", "MM", "DD")):
         raise EnvironmentSourceError("Unexpected NDBC standard meteorology header")
-    return {"station": station, "year": year, "raw_rows_estimate": len(lines) - 2,
+    observed_rows = sum(1 for row in lines[1:] if row.strip() and not row.lstrip().startswith(b"#"))
+    if observed_rows == 0:
+        raise EnvironmentSourceError("NDBC archive lacks data observations")
+    return {"station": station, "year": year, "raw_rows_estimate": observed_rows,
             "uncompressed_bytes": len(data), "header": header[:250]}
 
 
