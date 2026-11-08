@@ -141,3 +141,26 @@ Those lags are **NOT** by themselves proof that the archived counts had actually
 4. Build a daily feature availability matrix by year, station and variable. Use NOAA *predicted* tides separately from observed environmental readings.
 5. Run expanding-year historical benchmarks with/without source groups and pre-declared feature recipes. Keep 2027 prospective data untouched.
 6. Publish data dictionaries, model cards, reproducible environment lock files, visualizations and defensible limitations. A larger dataset is not by itself evidence of improved generalization.
+
+
+### Resumable multi-year Bonneville / Willamette Falls backfill
+
+Start with a **small live check** before attempting the full 2014–2026 range:
+
+~~~bash
+python -m chrome_ai.passage_backfill --start-year 2025 --end-year 2025
+~~~
+
+This attempts adult Chinook and Coho at Bonneville and Willamette Falls. It saves one raw FPC response, raw CSV, parsed daily series, source QA file, and manifest per site/species/year in ignored \`artifacts/passage/\`. The top-level \`passage_backfill_inventory.csv\` and JSON identify completeness, source-negative counts, August coverage, errors and whether a previously verified local archive was reused. Individual source failures do not erase successful collections.
+
+After source interfaces and the four 2025 output files are confirmed, historical collection is:
+
+~~~bash
+python -m chrome_ai.passage_backfill --start-year 2014 --end-year 2026
+~~~
+
+The loop requests one year/site/species at a time and defaults to a one-second pause between new requests. It **resumes** by verifying existing CSV/checksum pairs and staged output files; use \`--force\` to explicitly re-download. Avoid excessive repeated requests or violating source access policies.
+
+The initial 2025 Bonneville Chinook CSV contained 365 daily dates, including five negative source values in November–December. The source checksum was stable across two downloads. Negative values remain in \`adult_count_source_value\` and a QA CSV but are missing in the numeric \`adult_count\` feature column pending clarification. We **do not** assume they mean zero, or treat their presence as a verified reason to discard valid August observations. All archived data remain **unapproved for modeling** until the per-year source reconciliation is completed.
+
+This module prepares the data acquisition and lineage layer, but does *not* by itself prove predictive value, release-time availability, or suitability for causal inference.
