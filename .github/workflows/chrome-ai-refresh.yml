@@ -26,6 +26,9 @@ jobs:
       - name: Stage WDFW creel and NOAA predicted tides for review
         if: always()
         run: python -m chrome_ai.staging --snapshot-dir artifacts/source_refresh --output-dir artifacts/staged
+      - name: Backfill all WDFW historical seasons for review
+        if: always()
+        run: python -m chrome_ai.history --snapshot-dir artifacts/source_refresh --output-dir artifacts/historical
       - name: Archive reports for manual review even if an endpoint fails
         if: always()
         uses: actions/upload-artifact@v4
@@ -34,5 +37,6 @@ jobs:
           path: |
             artifacts/source_refresh/
             artifacts/staged/
+            artifacts/historical/
           if-no-files-found: warn
           retention-days: 30
