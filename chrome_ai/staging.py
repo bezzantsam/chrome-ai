@@ -81,23 +81,50 @@ def parse_wdfw(html: bytes | str, year: int | None = None):
         raise SourceFormatError("Empty WDFW table")
     headers = [re.sub(r"[^a-z0-9]+", " ", c.get_text(" ", strip=True).lower()).strip()
                for c in tr[0].find_all(["th", "td"], recursive=False)]
-    required = ["date", "boats", "anglers", "chinook kept", "coho kept"]
-    if any(col not in headers for col in required):
-        raise SourceFormatError(f"Unknown WDFW columns: {headers}")
-    indices = {col: headers.index(col) for col in required}
+    # WDFW changes table headers between recent and historical seasons.
+    # Preserve the original column labels, but normalize known synonyms.
+    aliases = {
+        "date": ["date"],
+        "boats": ["boats", "number of boats"],
+        "anglers": ["anglers", "number of anglers"],
+        "chinook kept": ["chinook kept"],
+        "coho kept": ["coho kept"],
+    }
+    indices = {}
+    for canonical, variants in aliases.items():
+        matches = [i for i, header in enumerate(headers) if header in variants]
+        if len(matches) != 1:
+            raise SourceFormatError(f"Unknown or ambiguous WDFW {canonical} column: {headers}")
+        indices[canonical] = matches[0]
     note_idx = next((i for i, col in enumerate(headers)
                      if col in {"comments", "retention allowed", "notes"}), None)
     rows, rejects = [], []
+    previous_date = None
     for pos, element in enumerate(tr[1:], start=2):
         cells = [c.get_text(" ", strip=True)
                  for c in element.find_all(["td", "th"], recursive=False)]
         if not any(cells):
             continue
         try:
+            # Some 2014-2015 tables display private-boat and charter strata
+            # on consecutive lines with a row-spanned date.
+            is_charter_continuation = (
+                len(cells) == len(headers) - 1 and previous_date is not None
+                and cells and re.fullmatch(r"\\d[\\d,]*", cells[0])
+                and re.search(r"charter", " ".join(cells[-2:]), re.I)
+            )
+            if is_charter_continuation:
+                cells = [""] + cells
             if len(cells) <= max(indices.values()):
                 raise SourceFormatError("Missing WDFW columns")
             raw = {field: cells[i] for field, i in indices.items()}
-            day = date_from_report(raw["date"], selected)
+            if not raw["date"]:
+                if not is_charter_continuation:
+                    raise SourceFormatError("Undated row is not a recognized charter stratum")
+                day = previous_date
+            else:
+                day = date_from_report(raw["date"], selected)
+                previous_date = day
             numbers = {key: nonnegative_number(raw[key], key)
                        for key in ["boats", "anglers", "chinook kept", "coho kept"]}
             note = cells[note_idx] if note_idx is not None and len(cells) > note_idx else ""
@@ -116,13 +143,19 @@ def parse_wdfw(html: bytes | str, year: int | None = None):
             if (note_idx is not None and headers[note_idx] in {"comments", "notes"}
                     and re.fullmatch(r"(?:hatchery )?coho", lower)):
                 chinook_closed = True
+            coho_closed = bool(
+                (explicit and "coho" not in lower)
+                or re.search(r"chinook only|release all coho|coho retention closed", lower)
+                or re.search(r"retention closed|closed", raw["coho kept"], re.I)
+            )
             rows.append({
                 "date": day, "year": selected, "source_row": pos,
                 "anglers": numbers["anglers"] if sampled else np.nan,
                 "boats": numbers["boats"] if sampled else np.nan,
                 "chinook_kept": numbers["chinook kept"] if sampled and not chinook_closed else np.nan,
-                "coho_kept": numbers["coho kept"] if sampled else np.nan,
+                "coho_kept": numbers["coho kept"] if sampled and not coho_closed else np.nan,
                 "sample_valid": sampled, "chinook_closed": chinook_closed,
+                "coho_closed": coho_closed,
                 "retention_notes": note, "raw_date": raw["date"],
             })
         except SourceFormatError as exc:
@@ -142,8 +175,7 @@ def aggregate_wdfw(rows: pd.DataFrame) -> pd.DataFrame:
                   "source_rows": len(block), "sample_rows": int(block.sample_valid.sum())}
         for species in ("chinook", "coho"):
             valid = block.sample_valid & block[f"{species}_kept"].notna()
-            if species == "chinook":
-                valid &= ~block.chinook_closed
+            valid &= ~block[f"{species}_closed"]
             complete = bool(valid.all())
             kept = float(block[f"{species}_kept"].sum()) if complete else np.nan
             effort = float(block.anglers.sum()) if complete else np.nan
