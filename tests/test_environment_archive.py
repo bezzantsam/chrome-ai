@@ -69,7 +69,7 @@ def test_usgs_pagination_and_duplicate_series_fail_closed():
 
 def test_ndbc_archive_validates_gzip_and_header():
     result = validate_ndbc_archive(NDBC, station="46029", year=2025)
-    assert result["raw_rows_estimate"] == 0 or result["raw_rows_estimate"] == 0 + 0
+    assert result["raw_rows_estimate"] == 1
     assert "YY MM DD" in result["header"]
     with pytest.raises(EnvironmentSourceError, match="gzip"):
         validate_ndbc_archive(b"not gzipped", station="46029", year=2025)
