@@ -52,7 +52,7 @@ def test_wdfw_missing_and_closed_are_not_zero():
 
 def test_schema_drift_is_rejected():
     bad = WDFW.replace("<th>Anglers</th>", "<th>Fishermen</th>")
-    with pytest.raises(SourceFormatError, match="Unknown WDFW columns"):
+    with pytest.raises(SourceFormatError, match="Unknown or ambiguous WDFW anglers column"):
         parse_wdfw(bad)
 
 
