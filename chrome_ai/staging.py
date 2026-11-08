@@ -109,11 +109,15 @@ def parse_wdfw(html: bytes | str, year: int | None = None):
             # Some 2014-2015 tables display private-boat and charter strata
             # on consecutive lines with a row-spanned date.
             is_charter_continuation = (
-                len(cells) == len(headers) - 1 and previous_date is not None
-                and cells and re.fullmatch(r"\\d[\\d,]*", cells[0])
+                previous_date is not None and cells
+                and (
+                    (len(cells) == len(headers) - 1
+                     and re.fullmatch(r"\d[\d,]*", cells[0]))
+                    or (len(cells) == len(headers) and not cells[0])
+                )
                 and re.search(r"charter", " ".join(cells[-2:]), re.I)
             )
-            if is_charter_continuation:
+            if is_charter_continuation and len(cells) == len(headers) - 1:
                 cells = [""] + cells
             if len(cells) <= max(indices.values()):
                 raise SourceFormatError("Missing WDFW columns")
