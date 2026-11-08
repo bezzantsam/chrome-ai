@@ -61,3 +61,39 @@ Every run saves the source URLs, download hashes, UTC collection time, and expli
 4. Aggregate WDFW sampling strata before computing rates; review anomalous observations.
 5. Run forward-year validation and compare performance with a simple seasonal baseline.
 6. Keep real prospective testing on 2027 separate from historical model exploration.
+
+
+## Historical data depth (November 2026)
+
+There are *different time resolutions* and *different response variables* in the archival record:
+
+| Archive | Coverage | Observation unit | Target definition | Intended use |
+| --- | --- | --- | --- | --- |
+| WDFW Buoy 10 creel tables | 2014–2026 | Sample day, sometimes with separate boat/charter strata | Retained Chinook/Coho divided by sampled anglers | Day-level historical feature modeling and forward-year validation |
+| ODFW Buoy 10 sample summaries | 2023–2026 | Sample day | Kept plus released per angler trip | Separate encounter-CPUE models |
+| ODFW Lower Columbia fishery summaries | 2008–2022 | Mixed; report-specific aggregation | Audit before comparison | Supplementary historical context, not assumed day-level targets |
+| Oregon/Washington fall joint staff reports | 1982–2024 in the 2025 report | Year / fishery season | Estimated retained catches and angler trips | Long-term run/effort context; NOT daily outcomes |
+
+Official history: https://wdfw.wa.gov/sites/default/files/2025-07/2025-or-wa-fall-joint-staff-report.pdf (Table 25). The reported fishery boundary, management rules, and eligible retained species changed over the decades. Those categories are metadata to audit, not interchangeable observations.
+
+### Historical WDFW staging command
+
+After downloading the WDFW page with `chrome_ai.refresh_sources`, stage all archived sample years:
+
+~~~bash
+python -m chrome_ai.history \
+  --snapshot-dir artifacts/source_refresh \
+  --output-dir artifacts/historical \
+  --start-year 2014 --end-year 2026
+~~~
+
+Review `artifacts/historical/historical_audit.json` and the daily/source-row CSVs. This command does not approve data, train models, or publish fishing advice. The historical pipeline audits every year and reports source-format changes, missing seasons, rejected rows, implausible catch rates, date coverage, and species-specific missingness. Parsing partial years is useful for debugging but **not evidence of a complete 13-year training set**.
+
+### Training strategy
+
+1. Train and compare **WDFW daily retained-CPUE** models across all sufficiently validated available years using forward-year holdouts. Distinguish differing retention regimes, fishing closures, changing sampling strata and charter/private composition.
+2. Train **ODFW daily encounter-CPUE** models separately. Do not silently pool the WDFW and ODFW outcome columns.
+3. Use the historical 1982+ annual report as **long-term background** or previous-season features only. The *final* catch/effort totals for season Y must not be used as forecast-ahead predictors for dates inside season Y (lookahead leakage).
+4. Assemble year/date-matched predicted astronomical tides, documented pre-issuance river and ocean conditions, and documented previously published fishing indicators. Preserve the original timestamp and feature-availability time.
+5. Compare season-only baselines with shallow regularized and tree-based approaches before any complex models. More years improve potential generalization, but changed regulations and nonstationarity mean *more rows are not automatically better predictions*.
+6. Keep the frozen August 2027 sunrise tidal-state hypothesis and its prospective evaluation separate from all model-selection decisions.
