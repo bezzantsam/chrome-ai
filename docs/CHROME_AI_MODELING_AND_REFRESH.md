@@ -97,3 +97,47 @@ Review `artifacts/historical/historical_audit.json` and the daily/source-row CSV
 4. Assemble year/date-matched predicted astronomical tides, documented pre-issuance river and ocean conditions, and documented previously published fishing indicators. Preserve the original timestamp and feature-availability time.
 5. Compare season-only baselines with shallow regularized and tree-based approaches before any complex models. More years improve potential generalization, but changed regulations and nonstationarity mean *more rows are not automatically better predictions*.
 6. Keep the frozen August 2027 sunrise tidal-state hypothesis and its prospective evaluation separate from all model-selection decisions.
+
+## Dam passage and environmental-source expansion
+
+### Adult Chinook and Coho passage
+
+The FPC query supports Bonneville Dam on the Columbia (`BON`) and Willamette Falls at Oregon City (`WFA` in FPC metadata). DART uses `WFF` for the Willamette Falls reporting location; **do not assume station IDs agree across providers**. These passage counts represent upstream fish movement *after passage through the estuary*, so same-day and future dam passage are never eligible to predict Buoy 10 fishing.
+
+The older experimental script `bonneville_runs.py` was research-only. The new, modular collector first archives one dam/species/year at a time and requires a live source-interface check before bulk collection:
+
+~~~bash
+python -m chrome_ai.passage --site bonneville --species chinook --year 2025
+python -m chrome_ai.passage --site willamette_falls --species coho --year 2025
+~~~
+
+Each request records the original dynamic FPC response, downloaded CSV, hash, adult-only daily counts, and status. FPC web forms and CSV link formats can change. If they change, the collector **fails closed** and leaves the data unapproved. The 2025 test download is a *smoke test*, not a claim of full historical coverage.
+
+Official sources: https://www.fpc.org/webapps/adultsalmon/Q_adultcounts_dataquery.php and https://www.cbr.washington.edu/dart/query/adult_daily. FPC warns that some recent zero counts mean reporting is delayed. Neither missing counts nor provisional/late counts can silently become fishery evidence.
+
+### Environmental archives
+
+The existing exploratory code includes NOAA historical weather files and USGS river monitoring. The new stand-alone archiver requests modern USGS daily values and NOAA NDBC historical standard meteorological archives for the Columbia River Bar (`46029`) and Clatsop Spit (`46243`):
+
+~~~bash
+python -m chrome_ai.environment_archive --year 2025 --output-dir artifacts/environment
+~~~
+
+Raw archived sources, USGS daily means, units, approval status, quality flags, SHA-256 and an audit JSON are written under ignored `artifacts/environment/`. Not all stations/years have each parameter. A feed failure or changed schema is explicit and never produces fake zeros. The USGS query uses station `USGS-14246900`, the original project's monitoring location; confirm actual historical parameter coverage and location suitability before downstream use.
+
+Source references: https://api.waterdata.usgs.gov/docs/ogcapi/ and https://www.ndbc.noaa.gov/historical_data.shtml.
+
+### Temporal feature rules
+
+The research-only lag builder `chrome_ai.passage_features.research_lag_features` aligns *calendar-day* lags and rolling windows rather than dataframe-row shifts. For lag 3, the current fishing day never sees observations from dates t, t-1, or t-2. Missing calendar dates remain missing.
+
+Those lags are **NOT** by themselves proof that the archived counts had actually been published before the forecast. `published_asof_features` requires actual UTC availability timestamps, matching the forecast issuance timestamp, before an observation can become a candidate deployable feature. Validate source reporting schedules and historical revisions before any claim of leakage-safe live accuracy.
+
+### Required next scientific milestones
+
+1. Audit WDFW years 2015 and 2025 flagged during the historical backfill. Inspect errors and raw/rejected tables, and correct source-specific anomalies without changing observations silently.
+2. Confirm FPC query interface and actual CSV columns using a single-year smoke test. Only then build year-by-year Bonneville and Willamette Falls archives; cross-check with UW DART for coverage and definitions.
+3. Audit annual USGS/NDBC files and NDBC sensor gaps; compare historical availability against the existing local data.
+4. Build a daily feature availability matrix by year, station and variable. Use NOAA *predicted* tides separately from observed environmental readings.
+5. Run expanding-year historical benchmarks with/without source groups and pre-declared feature recipes. Keep 2027 prospective data untouched.
+6. Publish data dictionaries, model cards, reproducible environment lock files, visualizations and defensible limitations. A larger dataset is not by itself evidence of improved generalization.
