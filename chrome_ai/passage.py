@@ -110,21 +110,35 @@ def parse_fpc_csv(raw: bytes, *, site: str, species: str, year: int) -> pd.DataF
     counts_raw = frame.loc[valid_dates, label].str.replace(",", "", regex=False).str.strip()
     missing = counts_raw.isna() | counts_raw.eq("") | counts_raw.str.lower().isin(["na", "n/a", "-", "nr"])
     parsed = pd.to_numeric(counts_raw.where(~missing), errors="coerce")
-    if parsed.loc[~missing].isna().any() or (parsed.dropna() < 0).any():
-        raise PassageFormatError("Non-numeric or negative adult passage count")
-    # Adult count should be a nonnegative integer, not a rate.
+    # Historic FPC exports can contain negative count values. Their meaning
+    # is not verified. Preserve the published values for review without
+    # treating them as physically negative migrating fish.
+    malformed = ~missing & parsed.isna()
+    if malformed.any():
+        examples = [
+            f"{day.date().isoformat()}={value!r}"
+            for day, value in zip(dates.loc[malformed].head(5), counts_raw.loc[malformed].head(5))
+        ]
+        raise PassageFormatError(f"Unrecognized FPC adult count tokens: {examples}")
     if ((parsed.dropna() % 1) != 0).any():
-        raise PassageFormatError("Non-integer fish passage count")
+        examples = counts_raw.loc[parsed.notna() & (parsed % 1 != 0)].head(5).tolist()
+        raise PassageFormatError(f"Non-integer adult passage counts: {examples}")
+    negative = parsed < 0
+    status = [
+        ("not_reported" if pd.isna(value) else
+         "negative_source_value_requires_review" if value < 0 else
+         "reported")
+        for value in parsed.to_numpy()
+    ]
     result = pd.DataFrame({
         "date": dates.dt.strftime("%Y-%m-%d").to_numpy(),
         "site": site,
         "fpc_site_code": SITES[site]["fpc_code"],
         "species": species,
-        "adult_count": parsed.to_numpy(),
-        "observation_status": [
-            "not_reported" if pd.isna(value) else "reported"
-            for value in parsed.to_numpy()
-        ],
+        "adult_count": parsed.mask(negative).to_numpy(),
+        "adult_count_source_value": parsed.to_numpy(),
+        "adult_count_source_text": frame.loc[valid_dates, label].to_numpy(),
+        "observation_status": status,
         "source_system": "FPC",
     })
     return result.sort_values("date").reset_index(drop=True)
@@ -160,14 +174,29 @@ def snapshot_passage(
         (output_dir / f"{stem}_raw.csv").write_bytes(raw_csv)
         frame = parse_fpc_csv(raw_csv, site=site, species=species, year=year)
         frame.to_csv(output_dir / f"{stem}_staged.csv", index=False)
+        flagged = frame.loc[
+            frame["observation_status"] == "negative_source_value_requires_review"
+        ].copy()
+        flagged.to_csv(output_dir / f"{stem}_quality_flags.csv", index=False)
         report.update({
-            "status": "staged_needs_review", "csv_url": csv_url,
+            "status": "needs_review" if len(flagged) else "staged_needs_review",
+            "csv_url": csv_url,
             "csv_sha256": hashlib.sha256(raw_csv).hexdigest(),
             "observation_rows": len(frame),
-            "missing_count_rows": int(frame.adult_count.isna().sum()),
+            "missing_count_rows": int((frame.observation_status == "not_reported").sum()),
+            "negative_source_count_rows": len(flagged),
+            "negative_source_count_examples": flagged[
+                ["date", "adult_count_source_value"]
+            ].head(5).to_dict("records"),
             "first_observation": frame.date.min(),
             "last_observation": frame.date.max(),
         })
+        if len(flagged):
+            report["warning"] = (
+                "Negative source values need agency clarification. Raw values "
+                "are preserved; nonnegative adult_count is missing for those "
+                "dates and no training/forecast use is authorized."
+            )
         if year == date.today().year:
             report["warning"] = (
                 "Recent zero counts may mean 'not yet reported' per FPC. "
