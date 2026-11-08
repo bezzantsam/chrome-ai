@@ -149,3 +149,17 @@ A new independent research module, `chrome_ai/benchmark.py`, evaluates an intent
 The `chrome_ai/refresh_sources.py` script and scheduled GitHub Actions workflow collect ODFW/WDFW index pages, Astoria tide predictions and NDBC 46029 observations with SHA-256 manifests for **manual review**. This first automation stage does **not** parse new creel reports into model tables, automatically retrain, or publish predictions.
 
 See `docs/CHROME_AI_MODELING_AND_REFRESH.md` for commands, scientific limitations and next steps. Run offline tests with `python -m pip install -r requirements-research.txt` and `python -m pytest tests -q`. Local processed datasets are not committed to this repository.
+
+### Historical archive and river-passage expansion
+
+The November 2026 development branch includes additional **review-only** pipelines:
+
+~~~bash
+python -m chrome_ai.history --snapshot-dir artifacts/source_refresh --output-dir artifacts/historical
+python -m chrome_ai.passage --site bonneville --species chinook --year 2025
+python -m chrome_ai.environment_archive --year 2025
+~~~
+
+WDFW 2014–2026 historical staging currently extracts 742 daily rows, but **2015 and 2025 need manual audit**, and none is automatically approved. The dam collector and USGS/NDBC environmental collector still require validation against live source exports. They do not retrain, tune, or publish models.
+
+The feature-building module distinguishes *assumed lagged research features* from timestamp-verified forecast-as-of features. See `docs/CHROME_AI_MODELING_AND_REFRESH.md` for data provenance, compatibility warnings, and scientific evaluation rules.
