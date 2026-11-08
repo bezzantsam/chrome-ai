@@ -11,9 +11,12 @@ import argparse
 from datetime import date, datetime, timedelta, timezone
 import hashlib
 import json
+import ssl
 from pathlib import Path
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
+
+import truststore
 
 
 def source_specs(today: date) -> dict[str, dict[str, str]]:
@@ -54,7 +57,11 @@ def download_bytes(url: str, timeout: float = 30.0, max_bytes: int = 5_000_000) 
         "User-Agent": "ChromeAIResearch/0.2 (+https://github.com/bezzantsam/chrome-ai)",
         "Accept": "text/html,text/plain,text/csv,application/json,*/*;q=0.1",
     })
-    with urlopen(req, timeout=timeout) as response:
+    # Use the OS certificate trust store (macOS Keychain / Windows / Linux)
+    # rather than relying on Python's potentially incomplete OpenSSL CA path.
+    # TLS certificate verification and hostname checking remain enabled.
+    context = truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+    with urlopen(req, timeout=timeout, context=context) as response:
         payload = response.read(max_bytes + 1)
     if len(payload) > max_bytes:
         raise ValueError("Source response exceeds allowed size")
