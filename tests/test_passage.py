@@ -42,9 +42,19 @@ def test_fpc_csv_parser_adult_only_does_not_mix_jacks():
     assert coho.adult_count.tolist() == [140, 0]
 
 
-def test_fpc_parser_rejects_negative_or_duplicate_counts():
-    with pytest.raises(PassageFormatError, match="negative"):
-        parse_fpc_csv(CHINOOK.replace(b"1510", b"-1"),
+def test_fpc_parser_preserves_but_quarantines_negative_source_counts():
+    parsed = parse_fpc_csv(CHINOOK.replace(b"1510", b"-1"),
+                           site="bonneville", species="chinook", year=2025)
+    assert pd.isna(parsed.loc[0, "adult_count"])
+    assert parsed.loc[0, "adult_count_source_value"] == -1
+    assert parsed.loc[0, "adult_count_source_text"] == "-1"
+    assert parsed.loc[0, "observation_status"] == "negative_source_value_requires_review"
+    assert parsed.loc[1, "adult_count"] == 1200
+
+
+def test_fpc_parser_rejects_unrecognized_tokens_and_duplicate_dates():
+    with pytest.raises(PassageFormatError, match="Unrecognized FPC adult count tokens"):
+        parse_fpc_csv(CHINOOK.replace(b"1510", b"BAD"),
                       site="bonneville", species="chinook", year=2025)
     with pytest.raises(PassageFormatError, match="duplicate"):
         parse_fpc_csv(CHINOOK.replace(b"08/02", b"08/01"),
@@ -135,3 +145,18 @@ def test_asof_rejects_missing_release_timestamp_and_same_day_counts():
     with pytest.raises(ValueError, match="publication"):
         published_asof_features(forecast, observed.drop(columns="available_at_utc"),
                                value_column="adult_count", prefix="bon_chinook")
+
+def test_negative_source_row_saved_and_flagged_in_manifest(tmp_path):
+    def fetch(url, *, data=None):
+        return FPC_HTML if data is not None else CHINOOK.replace(b"1510", b"-3")
+    manifest = snapshot_passage(tmp_path, site="bonneville", species="chinook",
+                                year=2025, download=fetch)
+    assert manifest["status"] == "needs_review"
+    assert manifest["negative_source_count_rows"] == 1
+    assert manifest["negative_source_count_examples"][0]["adult_count_source_value"] == -3
+    assert not manifest["approved_for_training"]
+    assert not manifest["eligible_for_forecast"]
+    flags = pd.read_csv(tmp_path / "fpc_bon_chinook_2025_quality_flags.csv")
+    assert flags.loc[0, "adult_count_source_value"] == -3
+    staged = pd.read_csv(tmp_path / "fpc_bon_chinook_2025_staged.csv")
+    assert pd.isna(staged.loc[0, "adult_count"])
