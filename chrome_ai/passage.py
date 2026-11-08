@@ -173,16 +173,25 @@ def snapshot_passage(
         raw_csv = download(csv_url)
         (output_dir / f"{stem}_raw.csv").write_bytes(raw_csv)
         frame = parse_fpc_csv(raw_csv, site=site, species=species, year=year)
-        frame.to_csv(output_dir / f"{stem}_staged.csv", index=False)
+        staged_path = output_dir / f"{stem}_staged.csv"
+        frame.to_csv(staged_path, index=False)
         flagged = frame.loc[
             frame["observation_status"] == "negative_source_value_requires_review"
         ].copy()
-        flagged.to_csv(output_dir / f"{stem}_quality_flags.csv", index=False)
+        flags_path = output_dir / f"{stem}_quality_flags.csv"
+        flagged.to_csv(flags_path, index=False)
+        august = frame.loc[frame["date"].str.slice(5, 7) == "08"].copy()
         report.update({
             "status": "needs_review" if len(flagged) else "staged_needs_review",
             "csv_url": csv_url,
             "csv_sha256": hashlib.sha256(raw_csv).hexdigest(),
+            "staged_sha256": hashlib.sha256(staged_path.read_bytes()).hexdigest(),
+            "quality_flags_sha256": hashlib.sha256(flags_path.read_bytes()).hexdigest(),
             "observation_rows": len(frame),
+            "august_observation_rows": len(august),
+            "august_negative_source_count_rows": int(
+                (august.observation_status == "negative_source_value_requires_review").sum()
+            ),
             "missing_count_rows": int((frame.observation_status == "not_reported").sum()),
             "negative_source_count_rows": len(flagged),
             "negative_source_count_examples": flagged[
