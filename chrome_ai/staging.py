@@ -110,6 +110,12 @@ def parse_wdfw(html: bytes | str, year: int | None = None):
                 or re.search(r"coho only|release all chinook|chinook retention closed", lower)
                 or re.search(r"retention closed|closed", raw["chinook kept"], re.I)
             )
+            # WDFW's older "Comments" tables may say "Hatchery Coho"
+            # when that is the *only* legal retained species. Such rows
+            # are not observed zero Chinook fishing-quality outcomes.
+            if (note_idx is not None and headers[note_idx] in {"comments", "notes"}
+                    and re.fullmatch(r"(?:hatchery )?coho", lower)):
+                chinook_closed = True
             rows.append({
                 "date": day, "year": selected, "source_row": pos,
                 "anglers": numbers["anglers"] if sampled else np.nan,
@@ -207,11 +213,25 @@ def stage_snapshots(snapshot_dir: Path, output_dir: Path, year: int | None = Non
                 rows.to_csv(output_dir / "wdfw_source_rows.csv", index=False)
                 daily.to_csv(output_dir / "wdfw_daily_retained_cpue.csv", index=False)
                 rejected.to_csv(output_dir / "wdfw_rejected_rows.csv", index=False)
+                # Catch totals above plausible legal bag limits or obvious
+                # effort inconsistencies require review before any use.
+                # This also catches the documented 2025-08-27 source anomaly.
+                suspicious = daily.loc[
+                    (daily["coho_cpue"] > 3.0)
+                    | (daily["chinook_cpue"] > 2.0)
+                    | ((daily["sample_rows"] > 0)
+                       & ((daily["chinook_anglers"] <= 0) | (daily["coho_anglers"] <= 0)))
+                ].copy()
+                suspicious.to_csv(output_dir / "wdfw_suspicious_days.csv", index=False)
                 item.update({"year": int(rows.year.iloc[0]), "source_rows": len(rows),
                              "daily_rows": len(daily), "rejected_rows": len(rejected),
-                             "status": "needs_manual_review" if len(rejected) else "staged_needs_review"})
+                             "suspicious_days": len(suspicious),
+                             "status": "needs_manual_review"
+                             if len(rejected) or len(suspicious) else "staged_needs_review"})
                 if len(rejected):
                     report["errors"].append(f"WDFW rejected {len(rejected)} rows: inspect rejected_rows.csv")
+                if len(suspicious):
+                    report["errors"].append(f"WDFW flagged {len(suspicious)} suspicious days: inspect wdfw_suspicious_days.csv")
             else:
                 events, daily = parse_noaa_predictions(raw)
                 events.to_csv(output_dir / "astoria_predicted_tide_events.csv", index=False)
