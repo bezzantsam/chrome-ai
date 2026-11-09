@@ -163,3 +163,6 @@ python -m chrome_ai.environment_archive --year 2025
 WDFW 2014–2026 historical staging currently extracts 742 daily rows, but **2015 and 2025 need manual audit**, and none is automatically approved. The dam collector and USGS/NDBC environmental collector still require validation against live source exports. They do not retrain, tune, or publish models.
 
 The feature-building module distinguishes *assumed lagged research features* from timestamp-verified forecast-as-of features. See `docs/CHROME_AI_MODELING_AND_REFRESH.md` for data provenance, compatibility warnings, and scientific evaluation rules.
+
+### Remaining salmon historical data
+The long-term salmon data acquisition plan is tracked in [`docs/SALMON_DATA_BACKFILL_TRACKER.md`](docs/SALMON_DATA_BACKFILL_TRACKER.md). Existing data are partial and review-only; ODFW daily encounters, older reports, WDFW anomalies, annual 1982+ totals, full fish passage, and regulation/forecast covariates remain outstanding.
