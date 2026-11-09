@@ -49,3 +49,18 @@ Keep the environmental data effort moving alongside salmon coverage: NOAA Astori
 ## Newly prioritized historic source inventory and feature screening
 
 See [Pre-2014 source inventory](PRE2014_SOURCE_INVENTORY.md) for ODFW Buoy 10 2002–2008, joint 1982+ seasonal reports, DART older dam counts, USGS flow, NDBC historical waves, OISST SST, and PDO climate series. These are **candidate sources**, not completed imports. See `chrome_ai/feature_policy.py` for the conservative feature-group registry, publication-time gates and forward-year ablation criteria; **source coverage and predictive value are still unverified**.
+
+
+## Environmental archive milestone (November 2026)
+
+The first live 2025 environmental archive has been downloaded for staging:
+
+- USGS station \`USGS-14246900\`: **365 reported daily parameter observations**. Check the per-parameter coverage in \`artifacts/environment/environment_2025_audit.json\`; these 365 source rows are **not evidence that all three requested sensors (flow, temperature, turbidity) are present**.
+- NDBC 46029: **52,520 unparsed archive data rows**.
+- NDBC 46243: **16,525 unparsed archive data rows**.
+
+The two NDBC numbers count text rows, not yet clean ocean-variable observations. NOAA historical files use 9-filled missing-value sentinels depending on sensor type (e.g. \`99.0\`, \`999.0\`), so raw rows must not be treated as fully observed feature values. Validate timestamps, fields, station, sensor availability, and missingness before aggregating daily conditions. Source reference: https://www.ndbc.noaa.gov/faq/measdes.shtml
+
+**High-value missing tide feature data:** Earlier scheduled NOAA collection only saved an 8-day Astoria prediction snapshot. \`chrome_ai/tide_backfill.py\` now stages independently hashed **full-calendar-year historical astronomical high/low tide predictions** for Astoria station 9439040, for 2014–2026. First perform a live 2025 smoke test, then the full range. Historical values returned by NOAA's service today do not prove that exactly the same prediction was issued historically; record this limitation. NOAA API: https://api.tidesandcurrents.noaa.gov/api/prod/
+
+The *current model benchmark* still permits only validated calendar/tide features, and the frozen 2027 prospective experiment is not affected.
