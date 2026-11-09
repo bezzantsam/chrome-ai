@@ -12,7 +12,7 @@ Build the **widest defensible historical Chinook and Coho record for Buoy 10**, 
 | --- | --- | --- | --- |
 | P0 | WDFW Buoy 10 daily sample data, 2014–2026 | 742 daily date rows **staged**; 2015 and 2025 flagged; not approved | Inspect `artifacts/historical/historical_audit.json`, rejected rows, retention-closure dates, charter/private strata, 2025 anomalous effort/catches; audit year completeness before labeling any year usable |
 | P0 | ODFW Buoy 10 daily recreational creel data, 2023–2026 | Source discovery page failed TLS on one Mac; **daily PDF/HTML import not implemented** | Find verified agency-hosted report PDFs, capture original publication/revision metadata, develop report-specific text/table parser (no OCR unless necessary), stage daily trips, kept/released, species, dates, rule changes; separate ODFW *encounter* CPUE from WDFW *retained* CPUE |
-| P0 | Fish Passage Center adult Chinook and Coho at Bonneville and Willamette Falls, 2014–2026 | One 2025 BON Chinook live export validated with 365 rows / 5 negative values; 2025 four-source trial reported complete by user; historical bulk CLI exists | Finish year-by-year backfill, inspect `passage_backfill_inventory.json`, flag negative/missing/provisional counts, cross-check source/site/species and raw hashes; source dates are not verified availability timestamps |
+| P0 | Fish Passage Center adult Chinook and Coho at Bonneville and Willamette Falls, 2014–2026 | **Acquired** 52 source-year-station-species export series for 2014–2026 with 18,660 daily source rows and zero reported download/parse failures; **136 negative source values in 34 series** require review; none approved | Inspect `artifacts/passage/passage_backfill_inventory.json`; audit 136 flagged values, verify site/species counts and missingness against FPC/DART, evaluate as-of publication availability; preserve raw hashes |
 | P1 | Older daily ODFW / Columbia River recreational records, pre-2023 | Not ingested | Inventory archived annual/interim PDFs and tables back as far as *daily* observations actually exist (ODFW archive includes older summaries); record date granularity; never manufacture daily rows from seasonal totals |
 | P1 | Joint Oregon/Washington Columbia fall-salmon seasonal fishery statistics, historical to 1982 | Mentioned in research docs, **not downloaded/parsed** | Import annual Buoy 10 effort, seasonal Chinook/Coho retained harvest, fishery boundaries, method changes and regulations as **annual/seasonal context**, not daily training labels. Avoid using final same-year totals in earlier-in-season forecasts |
 | P1 | WDFW/ODFW river-wide catch and effort outside Buoy 10 | Not ingested | Search official fishery catch/effort tables for nearby lower-river reaches; store reach, method, species, retained vs released, regulation and sampling denominators; test *lagged* value separately from Buoy 10 targets |
@@ -28,7 +28,7 @@ Keep the environmental data effort moving alongside salmon coverage: NOAA Astori
 
 ## Order of execution and acceptance gates
 
-1. Complete the already-started 2014–2026 FPC passage run and inspect per-site/per-species/year inventory; handle nonnumeric, negative, absent, or unexpected CSV values without zero-filling.
+1. **Acquisition done:** audit the completed 2014–2026 FPC passage inventory (52 series, 18,660 daily source rows), negative values, count definitions and availability timestamps; never zero-fill.
 2. Resolve the **2015 and 2025 WDFW daily table QA**. Check whether 742 staged dates accurately represent observed sampling and the 2014–2026 coverage, not a continuous calendar.
 3. Recover the missing **ODFW 2023–2026 daily Chinook/Coho catch, kept/released and trips** from official report PDFs/HTML, with certified TLS or verified alternative official links.
 4. Inventory and extract the **pre-2023 ODFW** daily reports where present, plus **1982 onward annual joint reports** as separate seasonal context.
@@ -45,3 +45,7 @@ Keep the environmental data effort moving alongside salmon coverage: NOAA Astori
 - Do not auto-train or publish while dataset QA is unresolved; the August 2027 prospective experiment remains frozen.
 
 **Definition of done:** a documented, audited inventory of *all discoverable relevant source families*, reliable repeatable downloads/parsers for the highest-value available histories, an explicit missing-data matrix, and forward-year benchmark results with feature-group ablations. This is a backlog, **not** a claim that the sources are already collected.
+
+## Newly prioritized historic source inventory and feature screening
+
+See [Pre-2014 source inventory](PRE2014_SOURCE_INVENTORY.md) for ODFW Buoy 10 2002–2008, joint 1982+ seasonal reports, DART older dam counts, USGS flow, NDBC historical waves, OISST SST, and PDO climate series. These are **candidate sources**, not completed imports. See `chrome_ai/feature_policy.py` for the conservative feature-group registry, publication-time gates and forward-year ablation criteria; **source coverage and predictive value are still unverified**.
