@@ -136,8 +136,13 @@ def archive_environment(
             sha = hashlib.sha256(raw).hexdigest()
             if name.startswith("usgs"):
                 parsed = parse_usgs_daily(raw, year=year, site=usgs_site)
-                parsed.to_csv(output_dir / f"{name}_{year}_staged.csv", index=False)
+                staged_path = output_dir / f"{name}_{year}_staged.csv"
+                staged_path.parent.mkdir(parents=True, exist_ok=True)
+                staged_path.write_text(parsed.to_csv(index=False))
                 (output_dir / f"{name}_{year}_raw.json").write_bytes(raw)
+                entry["staged_sha256"] = hashlib.sha256(
+                    staged_path.read_bytes()
+                ).hexdigest()
                 entry["observations"] = len(parsed)
                 entry["parameter_coverage"] = {
                     p: int(count) for p, count in
