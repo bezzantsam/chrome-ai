@@ -186,3 +186,17 @@ python -m chrome_ai.tide_backfill --start-year 2014 --end-year 2026
 ~~~
 
 For multi-year USGS/NDBC: \`python -m chrome_ai.environment_backfill --start-year 2014 --end-year 2025\`. Archives are resumable only if raw and staged files match their SHA-256 manifests. Expect station/year gaps. No model training or forecasting is triggered.
+
+
+### Oregon/Washington dual-source modeling — source definitions matter
+
+The official daily ODFW 2023–2026 PDF reports are now supported by a **review-only parser** in \`chrome_ai/odfw_reports.py\`. Report versions can use two *different* definitions: **estimated retained/released catch divided by estimated angler trips**, or **sampled kept fish plus reported releases divided by sampled anglers**. Source/year headers determine which target each report belongs to. These must not be pooled with WDFW retained catch per sampled angler or assumed to create additional independent fishing-day examples.
+
+~~~bash
+python -m chrome_ai.odfw_reports --start-year 2023 --end-year 2026
+python -m chrome_ai.dual_source_views
+~~~
+
+If ODFW's legacy HTTPS certificate chain fails on macOS, download official \`B10_2023.pdf\`, \`B10_2024.pdf\`, \`B10_2025.pdf\`, \`B10_2026.pdf\` into a local folder using your browser, then run \`python -m chrome_ai.odfw_reports --local-pdf-dir /path/to/folder\`. Do not disable TLS verification. The tool preserves original PDFs and SHA hashes and rejects unreadable table geometries, mismatched rates, duplicate dates, or incomplete August days. It **has not yet been live-validated** against those PDFs; the first import may reveal schema differences requiring code review.
+
+\`chrome_ai/dual_source_views.py\` creates per-agency, per-method, tide-joined provisional model tables plus a **one-row-per-matched-date** cross-agency QA view. The existing \`chrome_ai.benchmark\` now supports distinct \`--source odfw_sampled\` and \`--source odfw_estimated\` as well as \`--source wdfw\`. Synthetic tests prove the fitting paths work, but no unapproved source is permitted to train or publish models. Same-day Oregon outcomes are never used to predict same-day Washington catches. Once auditing is complete, compare source-specific models on whole held-out seasons and assess whether their independent signals agree.
