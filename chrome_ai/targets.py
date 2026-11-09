@@ -40,9 +40,9 @@ def standardize_observations(df: pd.DataFrame, source: str, species: str) -> pd.
         reported = set(data["source_dataset"].dropna().astype(str).unique())
         if reported and reported != {source}:
             raise ValueError(f"Input source_dataset {sorted(reported)} does not match requested {source}; no target mixing")
-    if source.startswith("odfw") and "approved_for_modeling" in data:
+    if "approved_for_modeling" in data:
         if not data["approved_for_modeling"].eq(True).all():
-            raise ValueError("Unapproved ODFW PDF rows cannot be fed into a model")
+            raise ValueError("Unapproved source rows cannot be fed into a model")
     data["date"] = pd.to_datetime(data["date"], errors="coerce")
     if data["date"].isna().any():
         raise ValueError("Invalid dates present; fix source parsing before modeling")
