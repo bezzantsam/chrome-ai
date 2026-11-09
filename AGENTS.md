@@ -31,3 +31,5 @@ Create an auditable, end-to-end fisheries data pipeline and defensible machine-l
 
 ## Working style
 Prefer small pull requests, clear CLI commands, deterministic tests, and careful documentation. Run `python -m pip install -r requirements-research.txt` then `python -m pytest tests -q`. Keep secrets and data files out of git. When in doubt, preserve raw inputs and stop rather than silently guess or impute outcomes.
+## Data coverage is not finished
+**Keep pursuing missing Chinook and Coho histories.** See `docs/SALMON_DATA_BACKFILL_TRACKER.md` for the prioritized research/data collection backlog. Current 2014–2026 WDFW table rows, 2025 Bonneville/Willamette passage, and a week of predicted tides do **not** constitute complete salmon/environment coverage. In particular, recover ODFW daily encounters 2023–2026, check older daily records and annual 1982+ joint reports, finish multi-year dam passage, and capture historic fishing regulations and pre-season forecasts. Keep missing-date/source and provenance matrices and do not silently conflate retained versus encounter targets.
