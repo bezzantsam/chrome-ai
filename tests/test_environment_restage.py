@@ -108,3 +108,13 @@ def test_mismatched_source_url_and_sha_are_rejected(tmp_path):
     path.write_text(json.dumps(audit))
     with pytest.raises(ValueError, match="checksum"):
         restage_local_46029(tmp_path, 2014)
+
+
+
+def test_existing_staged_artifact_integrity_must_hold(tmp_path):
+    _setup(tmp_path)
+    restage_local_46029(tmp_path, 2014)
+    csv = tmp_path / f"{NAME}_2014_daily.csv"
+    csv.write_bytes(csv.read_bytes() + b"\n#tampered\n")
+    with pytest.raises(ValueError, match="checksum missing/mismatch"):
+        restage_local_46029(tmp_path, 2014)
