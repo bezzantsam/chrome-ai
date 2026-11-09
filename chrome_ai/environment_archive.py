@@ -17,6 +17,7 @@ from urllib.parse import urlencode
 import pandas as pd
 
 from .refresh_sources import download_bytes
+from .ndbc_history import parse_ndbc_stdmet, summarize_ndbc_daily
 
 USGS_DAILY = "https://api.waterdata.usgs.gov/ogcapi/v1/collections/daily/items"
 # Lower Columbia station from the original Chrome AI research scripts.
@@ -144,8 +145,28 @@ def archive_environment(
                 }
             else:
                 station_id = name.split("_")[1]
+                raw_path = output_dir / f"{name}_{year}.txt.gz"
+                raw_path.write_bytes(raw)
                 entry.update(validate_ndbc_archive(raw, station=station_id, year=year))
-                (output_dir / f"{name}_{year}.txt.gz").write_bytes(raw)
+                observed, field_audit = parse_ndbc_stdmet(
+                    raw, station=station_id, year=year,
+                )
+                daily = summarize_ndbc_daily(observed)
+                detail = output_dir / f"{name}_{year}_observations.csv"
+                daily_path = output_dir / f"{name}_{year}_daily.csv"
+                observed.to_csv(detail, index=False)
+                daily.to_csv(daily_path, index=False)
+                entry.update(field_audit)
+                entry["daily_rows"] = len(daily)
+                entry["daily_august_utc_rows"] = int(
+                    daily["date_utc"].str.slice(5, 7).eq("08").sum()
+                )
+                entry["observations_sha256"] = hashlib.sha256(
+                    detail.read_bytes()
+                ).hexdigest()
+                entry["daily_sha256"] = hashlib.sha256(
+                    daily_path.read_bytes()
+                ).hexdigest()
             entry.update({"status": "staged_needs_review", "sha256": sha,
                           "download_bytes": len(raw)})
         except (OSError, ValueError, KeyError) as exc:
