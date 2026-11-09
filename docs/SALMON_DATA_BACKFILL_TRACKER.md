@@ -75,3 +75,18 @@ A 2022 Oregon DEQ report notes temperature at this station ended in 2003, and id
 **NOAA 2025 historical NDBC raw archive:** 52,520 rows for buoy 46029 and 16,525 for buoy 46243; these are text records, not verified wind/wave/temperature values. \`chrome_ai/ndbc_history.py\` now parses the standard UTC/metric meteorological fields with field-specific missing codes and out-of-range checks. \`chrome_ai/environment_archive.py\` emits station-year time series, UTC daily research summaries, per-variable valid-row counts and source SHA checksums. The 2025 live parsing re-run is still outstanding. Source metadata: https://www.ndbc.noaa.gov/faq/measdes.shtml.
 
 \`chrome_ai/environment_backfill.py\` provides **resumable** annual archives (2014–2026), checks that raw and processed file SHA-256 still agree, and creates \`environment_backfill_inventory.csv\` and JSON. Begin with the 2025 live re-run; once verified, use the multi-year collector. The daily summaries use full observed UTC dates and are **not** safe same-day forecast predictors. Research lag features and publication-time validation remain required.
+
+
+## NOAA 46029 older annual archive boundary repair (November 2026)
+
+The user completed the 2014–2025 environmental archive run. USGS Port Westward and NDBC 46243 staged for all 12 years; NDBC 46029 staged for 2021–2025 but **2014–2020 were initially marked failed**. Examination of each original gz file confirmed the first data line of each older 46029 file is **December 31 at 23:50 UTC of the preceding year** (e.g. 2014 archive starts at \`2013-12-31 23:50\`). This is not evidence the entire old-year archive is invalid.
+
+\`chrome_ai/ndbc_history.py\` now excludes **at most one leading** prior-year \`Dec 31 23:50 UTC\` observation for 46029, while keeping the raw gzip intact and documenting the exclusion (line number, timestamp, reason and count) in each year audit. Other out-of-year dates, second boundary rows or wrong stations still fail closed.
+
+Avoid re-downloading successful USGS and 46243 sources. Repair only the locally downloaded failed 46029 files:
+
+~~~bash
+git pull && python -m pytest tests -q && python -m chrome_ai.environment_restage --start-year 2014 --end-year 2020
+~~~
+
+This parses existing raw gz files, creates source/UTC daily stage files, updates each original \`environment_YEAR_audit.json\`, preserves the original retrieval timestamp and successful sources, and never approves/retrains a model. **Pending the user's live run**: other legacy source anomalies may still be found. If successful, rerun \`python -m chrome_ai.environment_backfill --start-year 2014 --end-year 2025\` to regenerate the inventory and confirm all 36 source-year archives are reusable without network.
