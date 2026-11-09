@@ -1,0 +1,111 @@
+import pandas as pd
+import pytest
+
+from chrome_ai.odfw_reports import (
+    OdfwFormatError, parse_odfw_table_rows, report_basis,
+    report_url, snapshot_odfw_report,
+)
+from chrome_ai.targets import source_target, standardize_observations
+
+
+def _tables(*, bad_date=False, bad_total=False, no_effort_first=False):
+    rows = []
+    for day in range(1, 32):
+        effort = 0 if no_effort_first and day == 1 else 100
+        kept = 0 if effort == 0 else 20
+        coho = 0 if effort == 0 else 10
+        total = kept + coho + (1 if bad_total and day == 2 else 0)
+        rate = "0.00" if effort == 0 else "0.20"
+        coho_rate = "0.00" if effort == 0 else "0.10"
+        rows.append([
+            "Week 31" if day == 1 else "",
+            f"{32 if bad_date and day == 31 else day}-Aug",
+            "31", str(effort), str(kept), str(coho), "0",
+            str(total), rate, coho_rate, "0.00",
+            "0.00" if effort == 0 else "0.30",
+            "0" if effort == 0 else "15",
+            "0" if effort == 0 else "11", "0",
+        ])
+    return [rows]
+
+
+def test_identifies_sampled_vs_estimated_tables_from_headers():
+    est = ("2025 Oregon Buoy 10 Catch Summary Report "
+           "Estimated Boats Est. Angler Trips Estimated Retained Catch "
+           "Retained Catch Per Angler Estimated Released Catch")
+    sampled = ("2024 Oregon Buoy 10 Sample Summary Report "
+               "Boats Sampled Anglers Sampled Kept Fish Sampled "
+               "Kept Catch Per Angler Released Fish Reported")
+    assert report_basis(est, 2025) == "estimated"
+    assert report_basis(sampled, 2024) == "sampled"
+    with pytest.raises(OdfwFormatError, match="year/area"):
+        report_basis(est, 2026)
+    with pytest.raises(OdfwFormatError, match="uniquely distinguish"):
+        report_basis(est + " " + sampled, 2025)
+
+
+def test_2023_to_2026_official_pdf_addresses_only():
+    assert report_url(2026).endswith("/B10_2026.pdf")
+    with pytest.raises(ValueError, match="2023"):
+        report_url(2027)
+
+
+@pytest.mark.parametrize("basis,effort_name,model_source", [
+    ("sampled", "sampled_anglers", "odfw_sampled"),
+    ("estimated", "angler_trips", "odfw_estimated"),
+])
+def test_oregon_daily_tables_flow_to_distinct_model_targets(basis, effort_name, model_source):
+    daily = parse_odfw_table_rows(_tables(), year=2025, basis=basis)
+    assert len(daily) == 31
+    assert daily["date"].is_unique
+    assert daily.loc[0, "coho_released"] == 11
+    assert daily.loc[0, effort_name] == 100
+    assert daily.loc[0, "source_dataset"] == model_source
+    assert daily.approved_for_modeling.eq(False).all()
+    with pytest.raises(ValueError, match="Unapproved"):
+        standardize_observations(daily, model_source, "chinook")
+
+    reviewed = daily.copy()
+    reviewed["approved_for_modeling"] = True
+    target = source_target(model_source, "chinook")
+    labeled = standardize_observations(reviewed, model_source, "chinook")
+    assert labeled.loc[0, target] == pytest.approx((20 + 15) / 100)
+    assert labeled.loc[0, "cpue_definition"] in {
+        "estimated_kept_plus_released_per_estimated_angler_trip",
+        "sampled_kept_plus_reported_releases_per_sampled_angler",
+    }
+    with pytest.raises(ValueError, match="does not match"):
+        standardize_observations(reviewed, "wdfw", "chinook")
+
+
+def test_no_effort_does_not_become_zero_catch_probability():
+    daily = parse_odfw_table_rows(
+        _tables(no_effort_first=True), year=2025, basis="estimated"
+    )
+    assert daily.loc[0, "sampling_status"] == "zero_effort_not_model_label"
+    reviewed = daily.assign(approved_for_modeling=True)
+    labeled = standardize_observations(reviewed, "odfw_estimated", "chinook")
+    assert pd.isna(labeled.loc[0, "chinook_encounter_cpue"])
+
+
+def test_arithmetic_failures_and_incomplete_august_fail_closed():
+    with pytest.raises(OdfwFormatError, match="retained catch totals"):
+        parse_odfw_table_rows(_tables(bad_total=True), year=2025, basis="sampled")
+    with pytest.raises(OdfwFormatError, match="Invalid fishing date"):
+        parse_odfw_table_rows(_tables(bad_date=True), year=2025, basis="sampled")
+    partial = _tables()
+    partial[0] = partial[0][:-1]
+    with pytest.raises(OdfwFormatError, match="August ODFW daily coverage"):
+        parse_odfw_table_rows(partial, year=2025, basis="estimated")
+    bad_column = _tables()
+    bad_column[0][0].pop()
+    with pytest.raises(OdfwFormatError, match="numeric columns"):
+        parse_odfw_table_rows(bad_column, year=2025, basis="sampled")
+
+
+def test_non_pdf_download_is_preserved_as_failed_not_approved(tmp_path):
+    item = snapshot_odfw_report(2026, tmp_path, fetch=lambda _: b"<html>403 Forbidden</html>")
+    assert item["status"] == "failed"
+    assert not item["approved_for_modeling"]
+    assert (tmp_path / "odfw_buoy10_2026_raw.pdf").exists()
+    assert not (tmp_path / "odfw_buoy10_2026_staged.csv").exists()
