@@ -39,7 +39,11 @@ USGS = {
     ],
     "links": [],
 }
-NDBC = gzip.compress(b"#YY MM DD hh mm WDIR WSPD\n2025 08 01 00 00 270 8.1\n")
+NDBC = gzip.compress(
+    b"#YY MM DD hh mm WDIR WSPD GST WVHT DPD APD MWD PRES ATMP WTMP DEWP VISTIDE\n"
+    b"#yr mo dy hr mn degT m/s m/s m sec sec degT hPa degC degC degC\n"
+    b"2025 08 01 00 00 270 8.1 10.0 1.8 11 7.8 280 1015.0 14.0 12.8 9.9 99.0\n"
+)
 
 
 def test_historical_environment_urls_and_2027_freeze():
@@ -85,6 +89,8 @@ def test_environment_archiving_is_separate_and_review_only(tmp_path):
     assert out["sources"]["usgs_lower_columbia_daily"]["observations"] == 2
     assert (tmp_path / "usgs_lower_columbia_daily_2025_staged.csv").exists()
     assert (tmp_path / "environment_2025_audit.json").exists()
+    assert out["sources"]["ndbc_46029_historical"]["field_valid_rows"]["WVHT"] == 1
+    assert (tmp_path / "ndbc_46029_historical_2025_daily.csv").exists()
 
 
 def test_bad_source_does_not_create_fake_zero_environment_rows(tmp_path):
