@@ -156,6 +156,12 @@ def parse_odfw_table_rows(
                 "estimated_angler_trips" if basis == "estimated"
                 else "sampled_anglers"
             )
+            if basis == "estimated":
+                row["angler_trips"] = effort
+                row["sampled_anglers"] = None
+            else:
+                row["angler_trips"] = None
+                row["sampled_anglers"] = effort
             row["release_definition"] = (
                 "estimated_released_catch" if basis == "estimated"
                 else "released_fish_reported"
