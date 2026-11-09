@@ -88,6 +88,10 @@ def _clean_measurement(token: str, field: str) -> float:
         raise NdbcFormatError(f"Unrecognized {field} measurement {token!r}") from exc
     if not np.isfinite(value):
         raise NdbcFormatError(f"Nonfinite {field} measurement {token!r}")
+    # NOAA sometimes pads a numeric sentinel with extra decimal zeros.
+    # Check the numeric value per field rather than text representation.
+    if any(value == float(marker) for marker in SENTINELS[field]):
+        return np.nan
     minimum, maximum = SENSOR_LIMITS[field]
     if not minimum <= value <= maximum:
         # Non-sentinel extreme values must be audited, not treated as good.
@@ -179,8 +183,6 @@ def summarize_ndbc_daily(frame: pd.DataFrame) -> pd.DataFrame:
     """
     if frame.empty:
         raise NdbcFormatError("Cannot summarize an empty observation table")
-    if frame.date_utc.duplicated().all() and frame.date_utc.nunique() == 1:
-        pass  # Multiple valid measurements within one UTC date are expected.
     metrics = ("WSPD", "GST", "WVHT", "DPD", "APD", "PRES", "ATMP", "WTMP")
     groups = frame.groupby(["station", "date_utc"], sort=True)
     counts = groups.size().rename("raw_observations")
