@@ -33,6 +33,21 @@ def restage_local_46029(folder: Path, year: int) -> dict:
     if entry.get("url") != expected_url:
         raise ValueError("Original source URL does not match expected NOAA archive")
     if entry.get("status") == "staged_needs_review":
+        checked_files = {
+            "sha256": folder / f"{NAME}_{year}.txt.gz",
+            "observations_sha256": folder / f"{NAME}_{year}_observations.csv",
+            "daily_sha256": folder / f"{NAME}_{year}_daily.csv",
+        }
+        for field, archived_file in checked_files.items():
+            if (
+                not archived_file.is_file()
+                or not entry.get(field)
+                or hashlib.sha256(archived_file.read_bytes()).hexdigest() != entry[field]
+            ):
+                raise ValueError(
+                    f"Previously staged 46029 {field} checksum missing/mismatch; "
+                    "manual archive review required"
+                )
         return {"year": year, "status": "unchanged_already_staged",
                 "raw_rows": entry.get("raw_observation_rows", entry.get("raw_rows_estimate")),
                 "boundary_excluded": entry.get("excluded_prior_year_boundary_rows", 0)}
