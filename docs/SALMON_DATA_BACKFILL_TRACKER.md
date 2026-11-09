@@ -1,0 +1,47 @@
+# Chrome AI — salmon data completeness and backfill tracker
+
+**Status:** ACTIVE, not complete. Keep this tracker alongside the data-ingestion work; do not stop after the first Bonneville passage backfill. Update the audit/status here as sources are actually verified.
+
+## Goal
+
+Build the **widest defensible historical Chinook and Coho record for Buoy 10**, with independent fishery outcomes, dam counts, upstream/downstream run context, and regulatory/effort covariates. Preserve raw source data and differences in target definitions. The 2027 August prospective experiment is frozen, and no data from that season may be used to train or tune its hypothesis.
+
+## High-priority salmon records still missing, incomplete, or unapproved
+
+| Priority | Data to acquire or audit | Current known status | Definition and required next action |
+| --- | --- | --- | --- |
+| P0 | WDFW Buoy 10 daily sample data, 2014–2026 | 742 daily date rows **staged**; 2015 and 2025 flagged; not approved | Inspect `artifacts/historical/historical_audit.json`, rejected rows, retention-closure dates, charter/private strata, 2025 anomalous effort/catches; audit year completeness before labeling any year usable |
+| P0 | ODFW Buoy 10 daily recreational creel data, 2023–2026 | Source discovery page failed TLS on one Mac; **daily PDF/HTML import not implemented** | Find verified agency-hosted report PDFs, capture original publication/revision metadata, develop report-specific text/table parser (no OCR unless necessary), stage daily trips, kept/released, species, dates, rule changes; separate ODFW *encounter* CPUE from WDFW *retained* CPUE |
+| P0 | Fish Passage Center adult Chinook and Coho at Bonneville and Willamette Falls, 2014–2026 | One 2025 BON Chinook live export validated with 365 rows / 5 negative values; 2025 four-source trial reported complete by user; historical bulk CLI exists | Finish year-by-year backfill, inspect `passage_backfill_inventory.json`, flag negative/missing/provisional counts, cross-check source/site/species and raw hashes; source dates are not verified availability timestamps |
+| P1 | Older daily ODFW / Columbia River recreational records, pre-2023 | Not ingested | Inventory archived annual/interim PDFs and tables back as far as *daily* observations actually exist (ODFW archive includes older summaries); record date granularity; never manufacture daily rows from seasonal totals |
+| P1 | Joint Oregon/Washington Columbia fall-salmon seasonal fishery statistics, historical to 1982 | Mentioned in research docs, **not downloaded/parsed** | Import annual Buoy 10 effort, seasonal Chinook/Coho retained harvest, fishery boundaries, method changes and regulations as **annual/seasonal context**, not daily training labels. Avoid using final same-year totals in earlier-in-season forecasts |
+| P1 | WDFW/ODFW river-wide catch and effort outside Buoy 10 | Not ingested | Search official fishery catch/effort tables for nearby lower-river reaches; store reach, method, species, retained vs released, regulation and sampling denominators; test *lagged* value separately from Buoy 10 targets |
+| P1 | Historical Chinook and Coho passage series and run timing from FPC/UW DART, potentially further Columbia/Snake/Willamette stations | BON and Willamette Falls collectors added; further stations not selected or verified | Inventory only biologically relevant stations with clear river geography, avoid same-day/future passage leakage, verify source count definitions and release timing |
+| P2 | Pre-season adult run-size forecasts, age composition, jack returns and in-season official run updates | Not ingested | Preserve **issue/publication date**, species, stock, basin and uncertainty; compare to prior-year signal. Only use what was published before forecast issue time |
+| P2 | Hatchery release/marking, escapement and stock composition where defensible | Not ingested | Investigate agency datasets with year/stock/date provenance; separate hatchery/wild and other reporting conventions; seasonal features only when timestamp-valid |
+| P2 | Regulations and fishing opportunity (Chinook retention closures, Coho limits, opening dates, selective rules) | Partial WDFW note parsing; incomplete longitudinal history | Build daily regulation/eligibility table per species and fishery area. Closure-related retained zero must **never** be interpreted as poor fishing |
+| P2 | Chinook/Coho run timing and comparative historical abundance from official annual/weekly reports | Not ingested | Test as *lagged* historical context; guard against using final published seasonal summaries as future-known features |
+
+## Additional non-salmon predictors
+
+Keep the environmental data effort moving alongside salmon coverage: NOAA Astoria predicted tide histories (not only the next eight days), Columbia discharge and water temperature, turbidity, ocean temperature, bar wave/wind histories, and documented forecast-time availability. For all sources, audit dates, locations, units, missingness, and release timestamps. See `chrome_ai/environment_archive.py` and `docs/CHROME_AI_MODELING_AND_REFRESH.md`.
+
+## Order of execution and acceptance gates
+
+1. Complete the already-started 2014–2026 FPC passage run and inspect per-site/per-species/year inventory; handle nonnumeric, negative, absent, or unexpected CSV values without zero-filling.
+2. Resolve the **2015 and 2025 WDFW daily table QA**. Check whether 742 staged dates accurately represent observed sampling and the 2014–2026 coverage, not a continuous calendar.
+3. Recover the missing **ODFW 2023–2026 daily Chinook/Coho catch, kept/released and trips** from official report PDFs/HTML, with certified TLS or verified alternative official links.
+4. Inventory and extract the **pre-2023 ODFW** daily reports where present, plus **1982 onward annual joint reports** as separate seasonal context.
+5. Add relevant salmon run forecasts, regulations, additional lower-Columbia catch data and fish passage sites, each with source-specific schema and time-availability audits.
+6. Build a *coverage matrix* by source/site/species/year/date and separate source-specific labels. Produce candidate model tables only after review. Run time-forward ablation experiments to establish whether the extra data improves held-out-year skill.
+
+## Non-negotiable quality constraints
+
+- **Never merge** WDFW retained CPUE and ODFW encounter CPUE as the same target.
+- Keep sample effort, legal retention opportunity, catch, release and no-sample states explicit. Zero recorded catch ≠ no sample; closed retention ≠ zero fish.
+- Save raw bytes, URL, retrieval timestamp, checksum, parser revision, date resolution, source notes, unit, flags and approved/review state.
+- Mark season/year aggregate data separately from daily observations.
+- For forecasting, require documented source publication/availability timing. Calendar-day lag assumptions are research-only until validated.
+- Do not auto-train or publish while dataset QA is unresolved; the August 2027 prospective experiment remains frozen.
+
+**Definition of done:** a documented, audited inventory of *all discoverable relevant source families*, reliable repeatable downloads/parsers for the highest-value available histories, an explicit missing-data matrix, and forward-year benchmark results with feature-group ablations. This is a backlog, **not** a claim that the sources are already collected.
