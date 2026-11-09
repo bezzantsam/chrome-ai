@@ -172,3 +172,17 @@ The long-term salmon data acquisition plan is tracked in [`docs/SALMON_DATA_BACK
 The historic [pre-2014 agency source inventory](docs/PRE2014_SOURCE_INVENTORY.md) covers earlier ODFW Buoy 10 records, 1982+ seasonal joint fishery statistics, pre-2014 DART fish counts, USGS historical discharge, historic NDBC buoy data, OISST and Pacific climate indicators.
 
 `chrome_ai/feature_policy.py` contains the exploratory feature-group registry and **manual data-quality + publication-time approval gates**. Baseline models remain season and forecast-known predicted tides; new groups do not automatically become model inputs. Forward-year ablation comparisons must use the **same source, species, dates and test rows**, and screening results are not permission to publish or retrain. ODFW versus WDFW CPUE definitions stay separate.
+
+
+### 2025 environmental sensor QA and multi-year collection
+
+A 2025 raw-file trial downloaded USGS discharge plus NDBC 46029/46243 archives. The USGS Port Westward station returned only discharge, not daily temperature/turbidity. NOAA files have many missing per-sensor measurements, so \`chrome_ai/ndbc_history.py\` now parses and audits **actual valid wind/wave/temperature readings**, preserving UTC timestamps. Per-day summaries are retrospective (not same-day forecast-ready).
+
+After the new parser's live test:
+
+~~~bash
+python -m chrome_ai.environment_backfill --start-year 2025 --end-year 2025
+python -m chrome_ai.tide_backfill --start-year 2014 --end-year 2026
+~~~
+
+For multi-year USGS/NDBC: \`python -m chrome_ai.environment_backfill --start-year 2014 --end-year 2025\`. Archives are resumable only if raw and staged files match their SHA-256 manifests. Expect station/year gaps. No model training or forecasting is triggered.
