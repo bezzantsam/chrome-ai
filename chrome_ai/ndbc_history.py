@@ -123,7 +123,8 @@ def parse_ndbc_stdmet(raw: bytes, *, station: str, year: int) -> tuple[pd.DataFr
         indices[name] = matches[0]
     required_count = max(indices.values()) + 1
     records = []
-    flagged_dates = 0
+    excluded_boundary_rows = []
+    source_data_row_count = 0
     for position, line in enumerate(lines[1:], start=2):
         if not line.strip() or line.lstrip().startswith("#"):
             continue
@@ -138,7 +139,26 @@ def parse_ndbc_stdmet(raw: bytes, *, station: str, year: int) -> tuple[pd.DataFr
             timestamp = datetime(yy, mm, dd, hour, minute, tzinfo=timezone.utc)
         except (ValueError, TypeError) as exc:
             raise NdbcFormatError(f"Row {position}: invalid timestamp") from exc
+        source_data_row_count += 1
         if yy != year:
+            # NOAA's 46029 historical archives for 2014–2020 contain a
+            # single leading 23:50 UTC observation from Dec 31 of the prior
+            # year. Keep its original text in the raw gzip archive and audit
+            # its exclusion rather than treating it as a target-year value.
+            # Any other date drift, repeated boundary, or non-leading
+            # out-of-year observation remains a hard failure.
+            if (
+                station == "46029"
+                and yy == year - 1 and mm == 12 and dd == 31
+                and hour == 23 and minute == 50
+                and source_data_row_count == 1
+            ):
+                excluded_boundary_rows.append({
+                    "source_line": position,
+                    "timestamp_utc": timestamp.isoformat(),
+                    "reason": "leading_prior_year_dec31_2350_utc",
+                })
+                continue
             raise NdbcFormatError(f"Row {position}: observation outside {year}")
         record = {
             "timestamp_utc": timestamp,
@@ -163,6 +183,9 @@ def parse_ndbc_stdmet(raw: bytes, *, station: str, year: int) -> tuple[pd.DataFr
         "station": station, "year": year,
         "timestamp_definition": "UTC_observation_not_publication",
         "raw_observation_rows": len(frame),
+        "source_data_rows_in_archive": source_data_row_count,
+        "excluded_prior_year_boundary_rows": len(excluded_boundary_rows),
+        "excluded_boundary_observations": excluded_boundary_rows,
         "field_valid_rows": availability,
         "field_days_with_measurement": days,
         "sensor_units": SENSOR_UNITS,
