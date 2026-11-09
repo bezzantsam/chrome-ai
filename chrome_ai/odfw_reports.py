@@ -263,12 +263,18 @@ def main(argv=None):
     p.add_argument("--start-year", type=int, default=2023)
     p.add_argument("--end-year", type=int, default=2026)
     p.add_argument("--output-dir", type=Path, default=Path("artifacts/odfw_reports"))
+    p.add_argument("--local-pdf-dir", type=Path, default=None,
+                   help="Optional trusted browser-downloaded official B10_YEAR.pdf files")
     args = p.parse_args(argv)
     if not 2023 <= args.start_year <= args.end_year <= 2026:
         p.error("Only 2023–2026 official ODFW PDF reports are currently supported")
     errors = []
     for year in range(args.start_year, args.end_year + 1):
-        item = snapshot_odfw_report(year, args.output_dir)
+        fetch = download_bytes
+        if args.local_pdf_dir is not None:
+            local_file = args.local_pdf_dir / f"B10_{year}.pdf"
+            fetch = lambda _url, path=local_file: path.read_bytes()
+        item = snapshot_odfw_report(year, args.output_dir, fetch=fetch)
         print(f"{year}: {item['status']}, "
               f"{item.get('source_daily_rows', 0)} daily rows, "
               f"basis={item.get('report_basis', 'unverified')}")
