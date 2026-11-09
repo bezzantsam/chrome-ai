@@ -166,3 +166,9 @@ The feature-building module distinguishes *assumed lagged research features* fro
 
 ### Remaining salmon historical data
 The long-term salmon data acquisition plan is tracked in [`docs/SALMON_DATA_BACKFILL_TRACKER.md`](docs/SALMON_DATA_BACKFILL_TRACKER.md). Existing data are partial and review-only; ODFW daily encounters, older reports, WDFW anomalies, annual 1982+ totals, full fish passage, and regulation/forecast covariates remain outstanding.
+
+### Broad data collection, small predictive feature set
+
+The historic [pre-2014 agency source inventory](docs/PRE2014_SOURCE_INVENTORY.md) covers earlier ODFW Buoy 10 records, 1982+ seasonal joint fishery statistics, pre-2014 DART fish counts, USGS historical discharge, historic NDBC buoy data, OISST and Pacific climate indicators.
+
+`chrome_ai/feature_policy.py` contains the exploratory feature-group registry and **manual data-quality + publication-time approval gates**. Baseline models remain season and forecast-known predicted tides; new groups do not automatically become model inputs. Forward-year ablation comparisons must use the **same source, species, dates and test rows**, and screening results are not permission to publish or retrain. ODFW versus WDFW CPUE definitions stay separate.
