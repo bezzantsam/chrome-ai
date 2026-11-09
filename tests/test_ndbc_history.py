@@ -82,3 +82,55 @@ def test_rejects_header_drift_instead_of_shuffling_fields():
             _archive("2025 08 01 00 00 99 8.5"),
             station="46029", year=2025,
         )
+
+
+def test_older_46029_archive_excludes_one_leading_prior_year_boundary_row():
+    raw = _archive(
+        "2013 12 31 23 50 120 5.0 6.0 0.9 9 6 220 1020.0 9.0 10.0 8.0 99.0",
+        "2014 01 01 00 00 130 5.5 6.5 1.1 10 7 230 1021.0 9.5 10.5 8.5 99.0",
+        "2014 08 20 13 20 140 7.0 8.0 2.2 12 8 250 1013.0 16.0 14.0 11.0 99.0",
+    )
+    parsed, audit = parse_ndbc_stdmet(raw, station="46029", year=2014)
+    assert len(parsed) == 2
+    assert parsed["timestamp_utc"].dt.year.eq(2014).all()
+    assert audit["source_data_rows_in_archive"] == 3
+    assert audit["raw_observation_rows"] == 2
+    assert audit["excluded_prior_year_boundary_rows"] == 1
+    assert audit["excluded_boundary_observations"][0]["timestamp_utc"] == (
+        "2013-12-31T23:50:00+00:00"
+    )
+    assert audit["august_utc_observation_rows"] == 1
+    assert not audit["approved_for_modeling"]
+
+
+@pytest.mark.parametrize("rows", [
+    (
+        "2013 12 30 23 50 120 5.0 6.0 0.9 9 6 220 1020.0 9.0 10.0 8.0 99.0",
+        "2014 01 01 00 00 130 5.5 6.5 1.1 10 7 230 1021.0 9.5 10.5 8.5 99.0",
+    ),
+    (
+        "2013 12 31 23 50 120 5.0 6.0 0.9 9 6 220 1020.0 9.0 10.0 8.0 99.0",
+        "2013 12 31 23 50 120 5.0 6.0 0.9 9 6 220 1020.0 9.0 10.0 8.0 99.0",
+        "2014 01 01 00 00 130 5.5 6.5 1.1 10 7 230 1021.0 9.5 10.5 8.5 99.0",
+    ),
+    (
+        "2014 01 01 00 00 130 5.5 6.5 1.1 10 7 230 1021.0 9.5 10.5 8.5 99.0",
+        "2013 12 31 23 50 120 5.0 6.0 0.9 9 6 220 1020.0 9.0 10.0 8.0 99.0",
+    ),
+    (
+        "2014 01 01 00 00 130 5.5 6.5 1.1 10 7 230 1021.0 9.5 10.5 8.5 99.0",
+        "2015 01 01 00 00 130 5.5 6.5 1.1 10 7 230 1021.0 9.5 10.5 8.5 99.0",
+    ),
+])
+def test_rejects_unrelated_or_repeated_year_boundary_rows(rows):
+    with pytest.raises(NdbcFormatError, match="observation outside 2014"):
+        parse_ndbc_stdmet(_archive(*rows), station="46029", year=2014)
+
+
+def test_prior_year_exception_is_specific_to_46029():
+    raw = _archive(
+        "2013 12 31 23 50 120 5.0 6.0 0.9 9 6 220 1020.0 9.0 10.0 8.0 99.0",
+        "2014 01 01 00 00 130 5.5 6.5 1.1 10 7 230 1021.0 9.5 10.5 8.5 99.0",
+    )
+    with pytest.raises(NdbcFormatError, match="observation outside 2014"):
+        parse_ndbc_stdmet(raw, station="46243", year=2014)
