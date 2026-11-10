@@ -146,3 +146,18 @@ Among alternative Chinook models, gradient boosting + tides achieved **8.37%**, 
 
 See **[Chrome AI portfolio scorecard and model interpretation](PORTFOLIO_MODEL_RESULTS.md)** for the public-facing report, including sampling limits, conservation of illegal-retention catch evidence, historical data/season caveats, and audit trail.
 
+
+
+## Historical improvement robustness: year-level sensitivity
+
+Next research checkpoint: \`python -m chrome_ai.year_block_robustness\`.
+
+The **9.34%** Chinook MAE reduction vs the ±5-day seasonal baseline and the **0.10%** Coho difference come from **11** holdout fishing seasons. Fishing dates within each year are correlated; reporting a day-by-day uncertainty interval would give false precision. This utility verifies *both* original score manifests and daily predictions with SHA-256, recalculates the held-out MAE on precisely matched species/year/dates, and runs:
+
+- An exact **leave-one-historical-year-out** comparison of pooled MAE skill (11 values per species), making it clear whether the 2026 Chinook weakness drives the aggregate result.
+- A **10,000-replicate seeded bootstrap of entire held-out fishing years**, respecting each year's actual sampled-day count. Reports the middle 95% of *historical year-resampling sensitivity* and whether that range crosses zero; this is **not a valid prospective confidence interval** because the candidate models were already selected on these same outcomes.
+- A record of each year's baseline MAE, model MAE and win/loss. No new fits, model persistence, training permissions, future-year features, or deployment.
+
+Output under \`outputs/year_block_robustness/\` contains \`selected_year_errors.csv\`, \`leave_one_year_out.csv\`, \`year_resampling_10000.csv\`, \`year_block_robustness_summary.csv\` and an SHA-256 manifest. Results remain **research-only**, and should not be copied into a public statistical claim until actual local output has been inspected. Underlying years may share related salmon cohorts and therefore are not fully independent across years either.
+
+No 2027 prospective catch outcomes are used, and the frozen sunrise-tidal-phase hypothesis is unchanged.
