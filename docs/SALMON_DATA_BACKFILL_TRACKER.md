@@ -126,3 +126,18 @@ git pull --ff-only origin feature/staged-source-ingestion && python -m pytest te
 ### Local ODFW PDF import status after user re-run (November 10, 2026)
 
 The local PDFs downloaded in the user's long-haul harvest produced **2023: 91 estimated daily rows, 2024: 88 sampled daily rows, 2026: 92 estimated daily rows** (271 total), all staged but unapproved. The current archived **2026 local PDF is explicitly classified as estimated by its own title/header**, regardless of reports/versions seen at the same public URL elsewhere. Its SHA should be used as the identity for this interpretation. **2025 failed on sequential date-only November rows**: first \`1-Nov\` and, after fixing that label, \`2-Nov\`. Parser was generalized to audit every wholly empty 2025/2026 November date-label row, recording dates/source table positions and *never interpreting blank cells as zero*. The August date coverage, fully populated catch columns, arithmetic cross-checks, and human approval gates are unchanged. User must re-run real 2025 file to confirm no other source-layout issue is present. New per-year model views are not yet built nor trained.
+
+
+### Milestone: all four Oregon PDFs staged; dual-species integration prepared
+
+User's latest real Mac run of \`chrome_ai.odfw_reports --start-year 2023 --end-year 2026 --local-pdf-dir artifacts/historic_raw\` succeeded for **2023: 91 estimated daily records, 2024: 88 sampled daily records, 2025: 92 estimated daily records, 2026: 92 estimated daily records** = **363 date records** in total. All records remain **staged_needs_review** and **not yet used for ML fitting**. Source year/method reflects the archived PDFs' own headers; the 2026 local archived PDF is estimated. Some all-empty November PDF date labels are explicitly excluded and audited; they do not become catch records.
+
+User expressly requested **Chinook AND Coho** for both states. \`chrome_ai/dual_source_views.py\` now computes two species-specific CPUE targets per observation source and emits \`source_year_coverage_review.csv\`, which separately reports Chinook and Coho observed days, WDFW Coho incomplete/closed coverage days, ODFW Coho days with released fish and ODFW zero-effort days. For WDFW, \`coho_complete=False\` (unsampled, incomplete or retention restricted) is **not** a zero CPUE label. ODFW estimated Coho encounter CPUE includes estimated Coho releases, sampled Coho encounter CPUE includes reported releases, and WDFW retains Coho-only retained-catch CPUE. \`chrome_ai.benchmark --species coho\` has separate paths for each source and expanding-year test, gated by manual data approval; synthetic tests do not imply approved data/model performance. **2024's sampled-method report is only one year, insufficient by itself for a forward-year sampled-only benchmark**, whereas the estimated-method 2023/2025/2026 reports offer only three annual seasons. Cross-method pooling is prohibited.
+
+Next step, after pulling repository, produce review-only matched-day Oregon/Washington records and tide joins:
+
+~~~bash
+git pull --ff-only origin feature/staged-source-ingestion && python -m pytest tests -q && python -m chrome_ai.dual_source_views
+~~~
+
+This command creates CSV audit and provisional model views; it **does not fit/retrain** any model. Review source quality, suspicious WDFW 2015/2025 observations, calendar/tides and ODFW report semantics before authorizing a model benchmark.
