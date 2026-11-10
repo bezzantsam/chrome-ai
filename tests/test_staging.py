@@ -124,3 +124,44 @@ def test_implausible_catch_day_flags_review(tmp_path):
     assert result["sources"]["wdfw_buoy10_index"]["status"] == "needs_manual_review"
     assert result["sources"]["wdfw_buoy10_index"]["suspicious_days"] == 1
     assert result["errors"]
+
+
+
+def test_wdfw_2020_singular_comment_header_flags_retention_contradiction():
+    html = """
+    <html><body><h2>2020</h2><table>
+    <tr><th>Date</th><th>Number of Boats</th><th>Number of Anglers</th>
+    <th>Chinook Kept</th><th>Coho Kept</th><th>Comment</th></tr>
+    <tr><td>27-Aug</td><td>152</td><td>384</td><td>106</td>
+    <td>36</td><td>Chinook retention closed</td></tr>
+    </table></body></html>
+    """
+    rows, rejected = parse_wdfw(html, year=2020)
+    assert rejected.empty
+    assert len(rows) == 1
+    assert rows.iloc[0].retention_notes == "Chinook retention closed"
+    assert rows.iloc[0].chinook_closed
+    assert rows.iloc[0].chinook_retention_note_conflict
+    assert not rows.iloc[0].coho_retention_note_conflict
+    daily = aggregate_wdfw(rows).iloc[0]
+    assert pd.isna(daily.chinook_cpue)
+    assert not daily.chinook_complete
+    assert daily.chinook_retention_note_conflict
+    assert daily.coho_cpue == pytest.approx(36 / 384)
+
+
+def test_wdfw_2020_singular_comment_header_parses_coho_only_regulations():
+    html = """
+    <html><body><h2>2020</h2><table>
+    <tr><th>Date</th><th>Number of Boats</th><th>Number of Anglers</th>
+    <th>Chinook Kept</th><th>Coho Kept</th><th>Comment</th></tr>
+    <tr><td>31-Aug</td><td>12</td><td>30</td><td>0</td>
+    <td>12</td><td>Coho only</td></tr>
+    </table></body></html>
+    """
+    rows, rejects = parse_wdfw(html, year=2020)
+    assert rejects.empty
+    d = aggregate_wdfw(rows).iloc[0]
+    assert pd.isna(d.chinook_cpue)
+    assert d.coho_cpue == pytest.approx(12 / 30)
+    assert not d.chinook_retention_note_conflict
