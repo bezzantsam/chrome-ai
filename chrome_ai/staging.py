@@ -13,7 +13,7 @@ from bs4 import BeautifulSoup
 import numpy as np
 import pandas as pd
 
-VERSION = "staging/0.2"
+VERSION = "staging/0.3"
 MONTHS = dict(jan=1, feb=2, mar=3, apr=4, may=5, jun=6, jul=7,
               aug=8, sep=9, sept=9, oct=10, nov=11, dec=12)
 
@@ -152,6 +152,17 @@ def parse_wdfw(html: bytes | str, year: int | None = None):
                 or re.search(r"chinook only|release all coho|coho retention closed", lower)
                 or re.search(r"retention closed|closed", raw["coho kept"], re.I)
             )
+            # The 2020 Aug 27 "Chinook retention closed" source comment
+            # announces the *next day's* closure. Joint managers confirmed
+            # Chinook retention remained legal THROUGH Aug 27; excluding
+            # the day's 106 kept Chinook would erase a legitimate sample.
+            # https://wdfw.wa.gov/sites/default/files/2020-08/08-27-20_fall_fact_sheet_no3_final.pdf
+            future_effective_closure_notice = bool(
+                selected == 2020 and day == "2020-08-27"
+                and "chinook retention closed" in lower
+            )
+            if future_effective_closure_notice:
+                chinook_closed = False
             # Source notes can contradict the recorded catch counts,
             # e.g., a "Chinook retention closed" note alongside 106 kept.
             # Flag ambiguity for agency verification rather than assuming
@@ -174,6 +185,7 @@ def parse_wdfw(html: bytes | str, year: int | None = None):
                 "coho_closed": coho_closed,
                 "chinook_retention_note_conflict": chinook_note_conflict,
                 "coho_retention_note_conflict": coho_note_conflict,
+                "chinook_closure_notice_effective_after_day": future_effective_closure_notice,
                 "retention_notes": note, "raw_date": raw["date"],
             })
         except SourceFormatError as exc:
