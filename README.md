@@ -207,3 +207,18 @@ python -m chrome_ai.dual_source_views
 If ODFW's legacy HTTPS certificate chain fails on macOS, download official \`B10_2023.pdf\`, \`B10_2024.pdf\`, \`B10_2025.pdf\`, \`B10_2026.pdf\` into a local folder using your browser, then run \`python -m chrome_ai.odfw_reports --local-pdf-dir /path/to/folder\`. Do not disable TLS verification. The tool preserves original PDFs and SHA hashes and rejects unreadable table geometries, mismatched rates, duplicate dates, or incomplete August days. It **has not yet been live-validated** against those PDFs; the first import may reveal schema differences requiring code review.
 
 \`chrome_ai/dual_source_views.py\` creates per-agency, per-method, tide-joined provisional model tables plus a **one-row-per-matched-date** cross-agency QA view. The existing \`chrome_ai.benchmark\` now supports distinct \`--source odfw_sampled\` and \`--source odfw_estimated\` as well as \`--source wdfw\`. Synthetic tests prove the fitting paths work, but no unapproved source is permitted to train or publish models. Same-day Oregon outcomes are never used to predict same-day Washington catches. Once auditing is complete, compare source-specific models on whole held-out seasons and assess whether their independent signals agree.
+
+
+### Experimental model packaging and the sunrise 'daily double'
+
+The **first year-block sensitivity analysis** found Chinook Ridge + predicted tide features retained a historical **+7.75% to +10.80%** improvement when any one held-out year was omitted, with a **+4.08% to +16.56%** whole-year resampling sensitivity range. This is retrospective, post-selection evidence; Coho's depth-2 tree remained essentially tied with a seasonal baseline. See [portfolio scorecard](docs/PORTFOLIO_MODEL_RESULTS.md).
+
+Research workflows **do not make public forecasts**:
+
+~~~bash
+python -m chrome_ai.research_model_package
+python -m chrome_ai.sunrise_ridge_ablation
+~~~
+
+The **research package** saves verified, versioned Chinook Ridge coefficients as JSON and a Coho seasonal reference, but disallows new/live inference. The **new sunrise Ridge ablation** compares the same historical Ridge with and without predicted **high/low tide within ±60 minutes of sunrise**, plus an explicit tide-range interaction, on the same quality-audited, year-forward WDFW Chinook dates. This is independent of—and cannot change—the separate frozen **2027 ±150-minute sunrise-tide experiment**. Read the full [sunrise experiment protocol](docs/SUNRISE_RIDGE_ABLATION.md). No production source approval, future scoring, or automatic deployment.
+
