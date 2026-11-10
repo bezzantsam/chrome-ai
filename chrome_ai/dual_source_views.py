@@ -17,6 +17,7 @@ import numpy as np
 import pandas as pd
 
 from .odfw_reports import REPORT_YEARS
+from .enso_history import CLIMATE_SOURCES, PARSER as ENSO_PARSER
 from .tide_backfill import _is_resumable
 
 
@@ -102,6 +103,45 @@ def load_verified_tides(folder: Path, years: set[int]) -> pd.DataFrame:
     if out.date.duplicated().any():
         raise IntegrationError("Duplicate NOAA dates")
     return out
+
+
+def load_enso_candidates(folder: Path, years: set[int]) -> tuple[pd.DataFrame, dict]:
+    """Verify NOAA original bytes and model-embargoed annual ENSO lag features."""
+    folder = Path(folder)
+    manifest_path = folder / "enso_manifest.json"
+    manifest = json.loads(manifest_path.read_text())
+    if (manifest.get("status") != "staged_needs_review"
+            or manifest.get("parser_version") != ENSO_PARSER
+            or manifest.get("approved_for_modeling") is not False
+            or manifest.get("feature_availability_verified") is not False):
+        raise IntegrationError("ENSO source has an unexpected approval/version status")
+    for index_name, url in CLIMATE_SOURCES.items():
+        info = manifest["source_indices"][index_name]
+        if info["source_url"] != url:
+            raise IntegrationError(f"ENSO {index_name}: source URL mismatch")
+        raw = folder / f"cpc_{index_name}_raw.txt"
+        processed = folder / f"cpc_{index_name}_seasonal.csv"
+        if (_digest(raw) != info["raw_sha256"]
+                or _digest(processed) != info["seasonal_sha256"]):
+            raise IntegrationError(f"ENSO {index_name}: source checksum mismatch")
+    path = folder / "enso_lagged_year_candidates.csv"
+    if _digest(path) != manifest["features_sha256"]:
+        raise IntegrationError("ENSO annual candidate features checksum mismatch")
+    data = pd.read_csv(path)
+    if ("year" not in data or data["year"].duplicated().any()
+            or not data["year"].between(2014, 2026).all()
+            or not data["approved_for_modeling"].eq(False).all()
+            or not data["feature_availability_verified"].eq(False).all()):
+        raise IntegrationError("ENSO annual candidates have invalid year or review state")
+    required = {f"roni_peak_warm_lag{lag}y" for lag in range(1, 6)}
+    required |= {f"roni_peak_cold_lag{lag}y" for lag in range(1, 6)}
+    required |= {"roni_max_warm_2to5y", "roni_strong_warm_signal_2to5y"}
+    if not required.issubset(data.columns):
+        raise IntegrationError("ENSO candidate features missing registered 2–5y lags")
+    if not years.issubset(set(data["year"].astype(int))):
+        raise IntegrationError(f"ENSO data missing outcome years: "
+                               f"{sorted(years - set(data.year.astype(int)))}")
+    return data, manifest
 
 
 def build_review_only_views(
@@ -200,6 +240,7 @@ def paired_source_audit(views: dict[str, pd.DataFrame]) -> pd.DataFrame:
 
 def write_views(
     odfw_dir: Path, wdfw_dir: Path, tide_dir: Path, output_dir: Path,
+    *, climate_dir: Path | None = None,
 ) -> dict:
     odfw, odfw_sources = load_odfw_reports(odfw_dir)
     # WDFW's staged 2015/2025 exceptions and sample rules still need review.
@@ -220,6 +261,31 @@ def write_views(
     )).dt.year.astype(int))
     tides = load_verified_tides(tide_dir, years)
     views = build_review_only_views(odfw, wdfw, tides)
+    climate_audit_sha = None
+    if climate_dir is not None:
+        climate, climate_manifest = load_enso_candidates(climate_dir, years)
+        climate_audit_sha = _digest(Path(climate_dir) / "enso_manifest.json")
+        # The NOAA climate index is regional, year-resolution context.
+        # All actual catch observations remain source-specific, and the
+        # index is *not* a target or a currently permitted benchmark feature.
+        for name, source in list(views.items()):
+            frame = source.copy()
+            frame["year"] = pd.to_datetime(frame["date"]).dt.year
+            feature_cols = [
+                key for key in climate.columns
+                if key not in {"approved_for_modeling", "feature_availability_verified",
+                               "index_vintage", "target_species"}
+            ]
+            frame = frame.merge(
+                climate[feature_cols], on="year",
+                how="left", validate="many_to_one"
+            )
+            if frame["roni_max_warm_2to5y"].isna().any():
+                raise IntegrationError(f"{name}: missing NOAA ENSO annual lag features")
+            frame["climate_candidate_only_not_forecast_approved"] = True
+            frame["climate_publication_vintage_verified"] = False
+            frame["approved_for_modeling"] = False
+            views[name] = frame
     paired = paired_source_audit(views)
     out = Path(output_dir)
     out.mkdir(parents=True, exist_ok=True)
@@ -277,6 +343,10 @@ def write_views(
         "created_utc": datetime.now(timezone.utc).isoformat(),
         "approved_for_training": False,
         "review_required": True,
+        "enso_manifest_sha256": climate_audit_sha,
+        "enso_index_kind": "RONI_ERSSTv6_primary_ONI_ERSSTv6_comparator"
+                           if climate_dir is not None else None,
+        "enso_lags_are_candidate_only": True if climate_dir is not None else None,
         "sources": odfw_sources,
         "wdfw_historical_audit_sha256": _digest(audit_path),
         "wdfw_staged_daily_sha256": _digest(wdfw_file),
@@ -302,8 +372,13 @@ def main(argv=None):
     p.add_argument("--wdfw-dir", type=Path, default=Path("artifacts/historical"))
     p.add_argument("--tide-dir", type=Path, default=Path("artifacts/tides_historical"))
     p.add_argument("--output-dir", type=Path, default=Path("artifacts/model_views"))
+    p.add_argument("--climate-dir", type=Path, default=None,
+                   help="Optional hashed NOAA RONI/ONI archive for unapproved 1–5y lag candidates")
     a = p.parse_args(argv)
-    summary = write_views(a.odfw_dir, a.wdfw_dir, a.tide_dir, a.output_dir)
+    summary = write_views(
+        a.odfw_dir, a.wdfw_dir, a.tide_dir, a.output_dir,
+        climate_dir=a.climate_dir
+    )
     for key, entry in summary["views"].items():
         print(f"{key}: {entry['rows']} provisional model rows "
               f"({entry['source_specific_target']})")
