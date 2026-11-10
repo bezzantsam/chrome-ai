@@ -107,3 +107,34 @@ def test_review_manifest_validates_original_html_and_writes_no_model(tmp_path):
     origin.write_text(WDFW_HTML + "<!-- tampered -->")
     with pytest.raises(SalmonQualityError, match="differs"):
         write_quality_audit(historical, snapshot, output)
+
+
+
+def test_2020_retention_note_catch_conflict_is_not_a_chinook_label():
+    html = """
+    <html><body><h2>2020</h2><table>
+    <tr><th>Date</th><th>Number of Boats</th><th>Number of Anglers</th>
+    <th>Chinook Kept</th><th>Coho Kept</th><th>Comment</th></tr>
+    <tr><td>27-Aug</td><td>152</td><td>384</td><td>106</td>
+    <td>36</td><td>Chinook retention closed</td></tr>
+    </table></body></html>
+    """
+    source, rejects = parse_wdfw(html, year=2020)
+    assert rejects.empty
+    daily = aggregate_wdfw(source)
+    review, summary = audit_august(source, daily, years=[2020])
+    day = review.set_index("date").loc["2020-08-27"]
+    assert day.chinook_reason == "retention_note_conflicts_with_kept_catch"
+    assert day.chinook_retention_note_conflict
+    assert pd.isna(day.chinook_observed_cpue)
+    assert day.coho_reason == "observed_retained_cpue"
+    assert day.coho_observed_cpue == pytest.approx(36 / 384)
+    assert summary.iloc[0].chinook_retention_conflict_august_days == 1
+    assert summary.iloc[0].chinook_observed_august_days == 0
+
+
+def test_closure_conflict_with_existing_cpue_fails_closed():
+    source, daily = source_and_daily()
+    source.loc[source.date == "2026-08-01", "chinook_retention_note_conflict"] = True
+    with pytest.raises(SalmonQualityError, match="retention conflict still has"):
+        audit_august(source, daily, years=[2026])
