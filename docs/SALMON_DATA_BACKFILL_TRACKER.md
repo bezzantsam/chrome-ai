@@ -195,3 +195,21 @@ User ran `python -m chrome_ai.dual_source_views --climate-dir artifacts/climate`
 **Coverage checkpoints:** WDFW currently has **423 Chinook and 570 Coho valid-label day rows** across 2014–2026, but these span variable coverage and closures. Oregon contributes **319 valid-label day rows per species** across 2023–2026 (235 estimated-method and 84 sampled-method). Do not pool these two states' CPUE definitions or inflate sample size with duplicate calendar dates. Investigate WDFW's anomalous **2017 Coho 37 incomplete/closed days**, **2020 Coho 36 incomplete/closed days with only 22 August dates**, and **2024 25 August dates**. WDFW 2015 and 2025 also already carry separate audit warnings. Check closure schedules, season sampling, report gaps and species denominators against the agency tables before approval.
 
 For Oregon the report shows **24 (2023), 4 (2024), 8 (2025), 8 (2026)** zero-effort days. Their CPUE labels remain missing, not zero. The original CPUE coverage CSV remains local; these counts in the tracker are reproducible output observations from the user's printed run, not independently inspected raw files. NOAA ENSO 1950–2026 RONI/ONI staging plus **13 lagged research climate-year rows** succeeded, but as-of publication vintage remains unverified and no model has been trained.
+
+
+## WDFW missing August Coho/Chinook QA: executable, review-only report
+
+\`chrome_ai/salmon_quality_audit.py\` now categorizes **every August day from 2014 through 2026**, separately for Chinook and Coho, using original WDFW source-stratum rows and agency retention notes. It distinguishes actual observed **zero retained catch with valid sampling** from (1) dates not listed in the agency report, (2) no sampling/zero effort, (3) species-retention closure or release-only regulation text, and (4) missing or incomplete source catch/stratum data. It verifies the source HTML against \`artifacts/historical/historical_audit.json\` SHA-256 and refuses a mismatched original. It does not assume missing report dates mean fishery closure, and parsing-derived closure flags must be verified against official notices.
+
+Reports created on the user's Mac:
+\`artifacts/quality_audit/wdfw_august_date_reasons.csv\` (date-by-date reason and source notes),
+\`artifacts/quality_audit/wdfw_august_year_summary.csv\` (year/source/species reason counts),
+\`artifacts/quality_audit/wdfw_august_quality_manifest.json\` (review state, hashes, prior warning list). It highlights 2015, 2017, 2020, 2024 and 2025 in the terminal; it never trains or approves any outcomes. Tests cover valid sampled zero, species-specific closure, no sampling, missing dates, checksum mismatch, invalid flags and duplicate records. CI passed **128 tests on Python 3.11 and 3.12** after this addition.
+
+Next one-line command after the user's successful dual-source and NOAA ENSO integration:
+
+~~~bash
+git fetch origin refs/heads/feature/staged-source-ingestion && git merge --ff-only FETCH_HEAD && python -m pytest tests -q && python -m chrome_ai.salmon_quality_audit
+~~~
+
+Await the user's actual local WDFW QA summary to interpret the 2017 Coho 37 invalid-label days, 2020 incomplete August coverage, 2024 25/31 listed August dates, and 2015/2025 WDFW anomalies before any model approvals. The existing Oregon 2023–2026 (363 rows) and NOAA ENSO candidate integrations remain unchanged.
