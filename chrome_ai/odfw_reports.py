@@ -28,7 +28,14 @@ COLS = (
     "total_reported_rate", "chinook_released", "coho_released",
     "steelhead_released",
 )
-PARSER_VERSION = "odfw-buoy10-pdf/0.1"
+PARSER_VERSION = "odfw-buoy10-pdf/0.2"
+# Agency PDF titles and their documented catch/effort denominator systems.
+# The classification below is based on the PDF's own title and corroborating
+# header vocabulary; a surprise title/version must never silently change labels.
+VERIFIED_REPORT_BASIS = {
+    2023: "estimated", 2024: "sampled",
+    2025: "estimated", 2026: "estimated",
+}
 
 
 class OdfwFormatError(ValueError):
@@ -48,27 +55,46 @@ def _normalize(value: str | None) -> str:
 
 
 def report_basis(text: str, year: int) -> str:
-    """Determine meaning of effort/catch counts from actual PDF table headers."""
+    """Identify the actual ODFW PDF methodology without trusting reading order.
+
+    PDF column extraction often interleaves merged heading cells, breaking
+    adjacent phrases such as "Estimated Released Catch" or "Anglers Sampled".
+    The official report title explicitly distinguishes the two methodologies;
+    check independent vocabulary as a second, order-insensitive validation.
+    """
     normalized = re.sub(r"\s+", " ", text.lower())
-    if not re.search(rf"\b{year}\s+oregon\s+buoy\s+10", normalized):
+    if not re.search(rf"\b{year}\s+oregon\s+buoy\s+10\b", normalized):
         raise OdfwFormatError("ODFW PDF year/area title mismatch or missing")
-    is_estimated = (
-        "estimated retained catch" in normalized
-        and "estimated released catc" in normalized
-        and ("angler trips" in normalized or "angler trip" in normalized)
+    estimated_title = re.search(
+        rf"\b{year}\s+oregon\s+buoy\s+10\s+catch\s+summary\s+report\b",
+        normalized,
     )
-    is_sampled = (
-        "kept fish sampled" in normalized
-        and "released fish reported" in normalized
-        and "anglers sampled" in normalized
+    sampled_title = re.search(
+        rf"\b{year}\s+oregon\s+buoy\s+10\s+sample\s+summary\s+report\b",
+        normalized,
     )
-    if is_estimated == is_sampled:
+    if bool(estimated_title) == bool(sampled_title):
         raise OdfwFormatError(
             "Cannot uniquely distinguish ODFW estimated catch/trips "
             "from sampled fish/anglers; do not mix reporting methods"
         )
-    return "estimated" if is_estimated else "sampled"
-
+    basis = "estimated" if estimated_title else "sampled"
+    required_words = (
+        ("estimated", "angler", "retained", "released")
+        if basis == "estimated"
+        else ("sampled", "angler", "kept", "released")
+    )
+    if not all(re.search(rf"\b{word}", normalized) for word in required_words):
+        raise OdfwFormatError(
+            f"ODFW {year} {basis} title conflicts with PDF table header vocabulary"
+        )
+    expected = VERIFIED_REPORT_BASIS.get(year)
+    if basis != expected:
+        raise OdfwFormatError(
+            f"ODFW {year} report basis differs from verified official PDF "
+            f"({expected}); manual review required"
+        )
+    return basis
 
 def _parse_int(s: str | None, field: str) -> int:
     cleaned = _normalize(s).replace(",", "").replace(" ", "")
