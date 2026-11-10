@@ -104,10 +104,12 @@ def _daily_cells(table: list[list[str | None]], *, year: int,
                  skipped_rows: list[dict]):
     """Yield date rows using PDF cell geometry; audit incomplete date labels.
 
-    The 2025/2026 source tables can contain a detached 1-Nov date cell at a
-    grid boundary, with all numeric cells extracted into another table or not
-    extracted at all. Do not fabricate 1-Nov data; record the anomaly and
-    continue. Incomplete dates anywhere else are a hard parse error.
+    The 2025/2026 source tables may have a sequence of date-only
+    November labels, including 1-Nov and 2-Nov, with no numeric cells.
+    Record each extracted label as incomplete and exclude it from catch
+    outcomes; never assume these days mean zero effort/catch or closed season.
+    Incomplete dates in August–October, or partially populated November
+    dates, remain hard parse errors. All resulting tables stay unapproved.
     """
     for position, row in enumerate(table, start=1):
         cells = [_normalize(c) for c in row]
@@ -127,11 +129,15 @@ def _daily_cells(table: list[list[str | None]], *, year: int,
                 re.fullmatch(r"Week\s*\d{1,2}", x, re.IGNORECASE)
                 for x in preceding_cells
             )
-            if (year in {2025, 2026} and cells[i].lower() == "1-nov"
+            date_match = DATE_RE.fullmatch(cells[i])
+            is_november = (
+                date_match is not None and date_match.group(2).lower() == "nov"
+            )
+            if (year in {2025, 2026} and is_november
                     and not fields and left_is_week_label):
                 skipped_rows.append({
                     "source_table_row": position, "date_label": cells[i],
-                    "reason": "detached_nov1_date_without_numeric_cells",
+                    "reason": "november_date_label_without_numeric_cells",
                 })
                 continue
             raise OdfwFormatError(
