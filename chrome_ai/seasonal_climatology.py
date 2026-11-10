@@ -163,18 +163,23 @@ def score_against_seasonal_baseline(
     ):
         joined = group.merge(
             day_baseline,
-            on=["species", "holdout_year", "date", "actual_cpue",
-                "approval_status"],
-            how="left", validate="many_to_one"
+            on=["species", "holdout_year", "date", "approval_status"],
+            how="left", validate="many_to_one",
+            suffixes=("_archived", "_seasonal")
         )
         if (len(joined) != len(group)
-                or joined.seasonal_climatology_predicted_cpue.isna().any()):
-            raise EvaluationReportError("Baseline daily predictions missing")
+                or joined.seasonal_climatology_predicted_cpue.isna().any()
+                or not np.allclose(
+                    joined.actual_cpue_archived,
+                    joined.actual_cpue_seasonal,
+                    rtol=0, atol=1e-9
+                )):
+            raise EvaluationReportError("Baseline daily dates/labels missing or mismatched")
         climatology_mae = float(mean_absolute_error(
-            joined.actual_cpue, joined.seasonal_climatology_predicted_cpue
+            joined.actual_cpue_archived, joined.seasonal_climatology_predicted_cpue
         ))
         model_mae = float(mean_absolute_error(
-            joined.actual_cpue, joined.predicted_cpue
+            joined.actual_cpue_archived, joined.predicted_cpue
         ))
         yearly = comparisons.loc[
             comparisons.species.eq(fish) &
