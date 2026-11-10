@@ -19,7 +19,7 @@ from .refresh_sources import download_bytes
 
 SOURCE_ROOT = "https://www.dfw.state.or.us/fish/OSCRP/CRM/sport_fishery_updates/docs"
 REPORT_YEARS = (2023, 2024, 2025, 2026)
-MONTHS = {"aug": 8, "sep": 9, "oct": 10, "nov": 11}
+MONTHS = {"jul": 7, "aug": 8, "sep": 9, "oct": 10, "nov": 11}
 DATE_RE = re.compile(r"^(\d{1,2})-([A-Za-z]{3})$", re.IGNORECASE)
 COLS = (
     "boats", "effort_count", "chinook_kept", "coho_kept",
