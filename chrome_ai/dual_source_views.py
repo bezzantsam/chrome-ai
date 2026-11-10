@@ -214,6 +214,17 @@ def paired_source_audit(views: dict[str, pd.DataFrame]) -> pd.DataFrame:
         "chinook_cpue": "wdfw_chinook_retained_cpue",
         "coho_cpue": "wdfw_coho_retained_cpue",
     }).copy()
+    # Preserve caught-fish evidence with illegal/ambiguous retention as a
+    # distinct retrospective audit signal, never combined with legal harvest.
+    raw_catch_col = "chinook_reported_kept_any_status_cpue_candidate"
+    if raw_catch_col in wdfw:
+        paired["wdfw_chinook_reported_kept_any_status_cpue_audit_only"] = (
+            wdfw[raw_catch_col]
+        )
+    if "chinook_illegal_retention_documented" in wdfw:
+        paired["wdfw_chinook_illegal_retention_documented"] = (
+            wdfw["chinook_illegal_retention_documented"]
+        )
     for label in ("odfw_sampled", "odfw_estimated"):
         if label not in views:
             continue
@@ -323,6 +334,20 @@ def write_views(
                 "coho_incomplete_or_closed_wdfw_days": (
                     int(block["coho_complete"].eq(False).sum())
                     if source_name == "wdfw" and "coho_complete" in block
+                    else None
+                ),
+                "chinook_documented_illegal_retention_days": (
+                    int(block["chinook_illegal_retention_documented"].eq(True).sum())
+                    if source_name == "wdfw"
+                    and "chinook_illegal_retention_documented" in block
+                    else None
+                ),
+                "chinook_research_only_raw_kept_signal_days": (
+                    int(block[
+                        "chinook_reported_kept_any_status_cpue_candidate"
+                    ].notna().sum())
+                    if source_name == "wdfw"
+                    and "chinook_reported_kept_any_status_cpue_candidate" in block
                     else None
                 ),
                 "coho_days_with_releases_reported": (
