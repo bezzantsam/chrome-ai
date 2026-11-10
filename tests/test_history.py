@@ -84,3 +84,49 @@ def test_missing_historical_year_is_reported_not_filled(tmp_path):
 def test_2027_cannot_be_passed_to_historical_backfill(tmp_path):
     with pytest.raises(ValueError, match="2014 and 2026"):
         historical_backfill(tmp_path, tmp_path / "out", end_year=2027)
+
+
+
+def test_2015_september_16_private_boat_rowspan_is_not_september_4():
+    html = """
+    <html><body><h2>2015</h2><table>
+    <tr><th>Date</th><th>Number of Boats</th><th>Number of Anglers</th>
+    <th>Chinook Kept</th><th>Coho Kept</th><th>Comments</th></tr>
+    <tr><td>16-Sep</td><td>1</td><td>10</td><td></td>
+    <td>1</td><td>Charters.</td></tr>
+    <tr><td>4</td><td>7</td><td></td><td>0</td>
+    <td>Private boats.</td></tr>
+    <tr><td>17-Sep</td><td>9</td><td>13</td><td></td>
+    <td>3</td><td></td></tr>
+    </table></body></html>
+    """
+    source, rejected = parse_wdfw(html, year=2015)
+    assert rejected.empty
+    assert list(source.date) == [
+        "2015-09-16", "2015-09-16", "2015-09-17"
+    ]
+    assert list(source.loc[source.date.eq("2015-09-16"), "boats"]) == [1, 4]
+    assert list(source.loc[source.date.eq("2015-09-16"), "anglers"]) == [10, 7]
+    daily = aggregate_wdfw(source).set_index("date")
+    assert daily.loc["2015-09-16", "source_rows"] == 2
+    assert daily.loc["2015-09-16", "coho_anglers"] == 17
+    assert daily.loc["2015-09-16", "coho_kept"] == 1
+    assert daily.loc["2015-09-16", "coho_cpue"] == pytest.approx(1 / 17)
+    assert pd.isna(daily.loc["2015-09-16", "chinook_cpue"])
+
+
+def test_stratum_continuation_requires_prior_complementary_stratum():
+    html = """
+    <html><body><h2>2015</h2><table>
+    <tr><th>Date</th><th>Number of Boats</th><th>Number of Anglers</th>
+    <th>Chinook Kept</th><th>Coho Kept</th><th>Comments</th></tr>
+    <tr><td>16-Sep</td><td>1</td><td>10</td><td></td>
+    <td>1</td><td>Charters.</td></tr>
+    <tr><td>4</td><td>7</td><td></td><td>0</td>
+    <td>Charters.</td></tr>
+    </table></body></html>
+    """
+    source, rejected = parse_wdfw(html, year=2015)
+    assert len(source) == 1
+    assert len(rejected) == 1
+    assert "Ambiguous date" in rejected.iloc[0].error
