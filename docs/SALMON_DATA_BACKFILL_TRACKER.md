@@ -108,3 +108,16 @@ The same ODFW index links **Lower Columbia River Recreational Fisheries Season a
 `chrome_ai/dual_source_views.py` creates three distinct **provisional** tables for WDFW retained catch per sampled angler, ODFW estimated encounter catch per estimated trip, and ODFW sampled encounter catch per sampled angler, with reviewed date-matched NOAA predicted tides. It also creates a same-calendar-date paired Oregon/Washington audit table **containing one row per calendar date**. The paired same-day catch data are **not** forecast features: doing so would leak post-fishing observations. The purpose is separate source-specific modeling/ablation and cross-agency consistency checks. The existing `chrome_ai.benchmark` now accepts both Oregon source methods as **different targets**; unit tests exercise the source-specific fit/evaluation path. **No model has yet been retrained on the new PDFs**, because the source tables, report methodology and current QA have not been approved. Do not treat independent creel samples of the same day's fishing as independent years.
 
 First live test: `git pull --ff-only && python -m pip install -r requirements-research.txt && python -m pytest tests -q && python -m chrome_ai.odfw_reports --start-year 2026 --end-year 2026`. After resolving any PDF/SSL/schema issues, import 2023–2025 and run `python -m chrome_ai.dual_source_views` to generate all verified-staged, still unapproved source-specific input views.
+
+
+### Oregon 2023–2026 PDF importer: live validation update (November 9, 2026)
+
+The user ran all 101 tests successfully and processed the four existing official PDF downloads from \`artifacts/historic_raw\`. **2023 imported 91 daily rows** (estimated method), **2024 imported 88 daily rows** (sampled method). **2025 and 2026 initially failed** only when PDF table extraction returned a bare \`1-Nov\` date with no associated numeric cells. The parser has since been revised to strictly audit/exclude this unparseable detached date label (with source table and source row), but never to fabricate effort/catch for that date. It still fails on incomplete August dates and other partial observations. Rerunning the user's local PDFs is required to confirm those 2025/2026 files now parse completely for August.
+
+**Source-revision discovery:** The currently publicly linked **2026 Oregon Buoy 10 PDF** at the same \`B10_2026.pdf\` URL is titled **Sample Summary Report** (sampled anglers, kept fish sampled, released fish reported), whereas a previous 2026 PDF/source identification treated the year as estimated. **Do not hardcode the report basis by calendar year**: classify each *actual downloaded PDF* from its title and header, preserve the raw SHA-256, and keep sampled vs estimated CPUE targets separate. Historic and updated versions may differ even for the same year/URL. All PDF-derived observations are still review-only, not approved for model fitting.
+
+Latest code changes have passing unit/CI tests; first confirm local 2025 and 2026 results with:
+
+~~~bash
+git pull --ff-only origin feature/staged-source-ingestion && python -m pytest tests -q && python -m chrome_ai.odfw_reports --start-year 2023 --end-year 2026 --local-pdf-dir artifacts/historic_raw
+~~~
