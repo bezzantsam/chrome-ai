@@ -110,3 +110,22 @@ User ran the SHA-linked research pipeline on original local WDFW history after r
 Caveats: model selection and feature screening occurred after repeated inspection of the same 2014–2026 archive, so the reported 11 year folds are **retrospective temporal holdouts, not pristine prospective validation**. Calendar years can have differing regulations/retention availability, source sampling and fishing intensity; random year differences may affect results. Neighboring fishing dates within a year are not independent replicates. The models are temporary unsaved research fits from source rows still explicitly unapproved for production.
 
 Next diagnostic tool: \`python -m chrome_ai.yearly_diagnostics\`, which verifies source-score output SHA hashes, compares annual MAE on identical fishing days for calendar Ridge/tree versus calendar+tide Ridge/tree, displays the strongest and weakest seasons, and saves \`outputs/first_historical_comparison/year_by_year_diagnostics.csv\`. Its chosen models are explicitly **post hoc**, and it cannot approve, refit or deploy anything. Inspect this before deciding whether a year or a model is genuinely stable.
+
+
+## Stronger historical benchmark: prior-year August climatology
+
+User's **actual Mac** retrospective WDFW year-by-year diagnostics confirm:
+
+- Chinook Ridge + NOAA predicted tidal heights/range beat the training-mean MAE in **10/11** held-out years (276 observed days); including tide features improved **the same Ridge** in **10/11** years. However, the Ridge+tides MAE was **0.130 vs baseline mean 0.123 in 2026** (about 6.4% worse), making 2026 a critical model stress test.
+- Coho calendar-only depth-2 tree beat the training mean in **9/11** held-out years (289 days); including predicted tides helped that same model in **only 3/11** years. Coho tree calendar-only did not beat the historical mean in 2016 or 2020.
+- **Do not interpret tides as the independent frozen sunrise high/low tidal-timing hypothesis**: these first models use only day-of-August, predicted high, low and daily tide range.
+
+The constant training mean is a weak comparator for seasonal salmon fishing with run timing. Added \`chrome_ai/seasonal_climatology.py\` to compare all **already-fitted** historical models to a **predeclared, stronger calendar-seasonal** baseline: for each held-out August fishing day, average CPUE across sampled August days in **earlier calendar years** within **±5 days of that day-of-month** (fallback to all prior-year training observations if fewer than five prior local samples). It uses exactly the same independently audited fishing-day labels and held-out dates as the prior model evaluation, independently checks source and result SHA-256 manifests, and refuses changed approval states or 2027 data. **The five-day window is fixed before seeing this new baseline's performance**, not selected to maximize results.
+
+Run on the user's Mac after fetching this update:
+
+~~~bash
+python -m chrome_ai.seasonal_climatology
+~~~
+
+Output \`outputs/seasonal_baseline_comparison/\`: \`seasonal_comparison_summary.csv\`, \`yearly_seasonal_comparison.csv\`, \`seasonal_baseline_daily_predictions.csv\`, and a SHA-linked \`seasonal_comparison_manifest.json\`. The script never alters the original research scores, trains any estimators, saves model binaries, marks inputs approved or deploys predictions. The previously best **Ridge + tides / Chinook** and **depth-2 tree + calendar / Coho** are *post-hoc historical selections*; skill against the stronger baseline must still be evaluated, and 2027 prospective results remain untouched.
