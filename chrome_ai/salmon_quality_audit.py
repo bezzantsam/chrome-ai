@@ -124,7 +124,25 @@ def audit_august(
                         f"{day}: {fish} retention conflict still has a model CPUE"
                     )
                 result[f"{fish}_retention_note_conflict"] = source_conflict
-                if block is None:
+                # 2020 opening and Chinook-retention dates are confirmed
+                # by the joint ODFW/WDFW August 27 fact sheet:
+                # https://wdfw.wa.gov/sites/default/files/2020-08/08-27-20_fall_fact_sheet_no3_final.pdf
+                # Aug 1–13 were *before the salmon season*, not unexplained
+                # catchless days. Chinook retention ended AFTER Aug 27;
+                # Coho retention stayed open. Never turn either into zero CPUE.
+                preopen_2020 = year == 2020 and day < "2020-08-14"
+                closed_2020_chinook = (
+                    year == 2020 and fish == "chinook" and day >= "2020-08-28"
+                )
+                if (preopen_2020 or closed_2020_chinook) and observed:
+                    raise SalmonQualityError(
+                        f"{day}: {fish} CPUE contradicts verified 2020 regulation"
+                    )
+                if preopen_2020:
+                    reason = "official_2020_preopening_no_salmon_fishery"
+                elif closed_2020_chinook:
+                    reason = "official_2020_chinook_retention_closed"
+                elif block is None:
                     reason = "not_listed_in_agency_report"
                 elif source_conflict:
                     reason = "retention_note_conflicts_with_kept_catch"
@@ -166,6 +184,12 @@ def audit_august(
             rec[f"{fish}_unsampled_august_days"] = int(
                 group[col].isin(["not_sampled_or_zero_effort",
                                  "partly_unsampled_strata"]).sum()
+            )
+            rec[f"{fish}_verified_2020_preopening_august_days"] = int(
+                group[col].eq("official_2020_preopening_no_salmon_fishery").sum()
+            )
+            rec[f"{fish}_verified_2020_closed_august_days"] = int(
+                group[col].eq("official_2020_chinook_retention_closed").sum()
             )
             rec[f"{fish}_unlisted_august_days"] = rec["unlisted_august_dates"]
         summaries.append(rec)
