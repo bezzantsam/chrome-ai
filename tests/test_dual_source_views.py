@@ -226,3 +226,92 @@ def test_coho_complete_requires_real_boolean_or_fails_closed():
     wa["coho_complete"] = ["False", "Unknown", "True"]
     with pytest.raises(IntegrationError, match="coho completeness flags"):
         build_review_only_views(_oregon(), wa, _tides())
+
+
+
+def _fixture_cpc_index(name):
+    seasons = ("DJF", "JFM", "FMA", "MAM", "AMJ", "MJJ",
+               "JJA", "JAS", "ASO", "SON", "OND", "NDJ")
+    header = "SEAS YR ANOM" if name == "roni" else "SEAS YR TOTAL ANOM"
+    lines = [header]
+    for year in range(1950, 2027):
+        for season in (seasons if year != 2026 else seasons[:9]):
+            val = 1.8 if year == 2023 else .1
+            if name == "roni":
+                lines.append(f"{season} {year} {val}")
+            else:
+                lines.append(f"{season} {year} 28.5 {val}")
+    return ("\n".join(lines) + "\n").encode()
+
+
+def test_enso_candidates_join_both_coho_and_chinook_views_without_approval(
+    tmp_path, monkeypatch
+):
+    import json
+    from chrome_ai.enso_history import snapshot_enso
+    from chrome_ai.dual_source_views import write_views
+    odfw = tmp_path / "odfw"
+    _make_four_year_odfw_fixture(odfw)
+    wdfw = tmp_path / "historical"
+    wdfw.mkdir()
+    years = range(2014, 2027)
+    wa = pd.DataFrame([
+        {"date": f"{year}-08-01", "chinook_anglers": 10,
+         "coho_anglers": 10, "chinook_kept": 2, "coho_kept": 3,
+         "chinook_complete": True, "coho_complete": True}
+        for year in years
+    ])
+    wa.to_csv(wdfw / "wdfw_daily_retained_cpue_2014_2026.csv", index=False)
+    (wdfw / "historical_audit.json").write_text(
+        json.dumps({"ready_for_modeling": False, "errors": []})
+    )
+    tides = pd.DataFrame([
+        {"date": f"{year}-08-{day:02d}", "tide_high_ft": 7.5,
+         "tide_low_ft": -1.0, "tide_range_ft": 8.5}
+        for year in years
+        for day in range(1, 32)
+    ])
+    monkeypatch.setattr(
+        "chrome_ai.dual_source_views.load_verified_tides",
+        lambda *_: tides,
+    )
+    climate_dir = tmp_path / "climate"
+    snap = snapshot_enso(
+        climate_dir,
+        fetch=lambda url: _fixture_cpc_index(
+            "roni" if "RONI" in url else "oni"
+        ),
+    )
+    assert snap["status"] == "staged_needs_review"
+    output_dir = tmp_path / "model_views"
+    outcome = write_views(
+        odfw, wdfw, tmp_path / "tides", output_dir,
+        climate_dir=climate_dir
+    )
+    assert outcome["enso_manifest_sha256"]
+    assert outcome["enso_lags_are_candidate_only"]
+    for name in ("wdfw", "odfw_sampled", "odfw_estimated"):
+        view = pd.read_csv(output_dir / f"model_view_{name}.csv")
+        assert "roni_peak_warm_lag2y" in view.columns
+        assert "roni_max_warm_2to5y" in view.columns
+        assert view["climate_candidate_only_not_forecast_approved"].all()
+        assert not view["climate_publication_vintage_verified"].any()
+        assert not view["approved_for_modeling"].any()
+        assert "coho_cpue" in view or "coho_encounter_cpue" in view or "coho_sample_encounter_cpue" in view
+    # 2025 salmon catches see the 2023 ENSO episode at lag2, no future values.
+    wa_view = pd.read_csv(output_dir / "model_view_wdfw.csv").set_index("date")
+    assert wa_view.loc["2025-08-01", "roni_peak_warm_lag2y"] == pytest.approx(1.8)
+
+
+def test_enso_candidate_join_rejects_corrupted_noaa_source(tmp_path):
+    from chrome_ai.enso_history import snapshot_enso
+    from chrome_ai.dual_source_views import load_enso_candidates
+    climate_dir = tmp_path / "climate"
+    snapshot_enso(
+        climate_dir,
+        fetch=lambda url: _fixture_cpc_index("roni" if "RONI" in url else "oni"),
+    )
+    original = climate_dir / "cpc_roni_raw.txt"
+    original.write_bytes(original.read_bytes() + b"\n")
+    with pytest.raises(IntegrationError, match="checksum mismatch"):
+        load_enso_candidates(climate_dir, {2023, 2024, 2025, 2026})
