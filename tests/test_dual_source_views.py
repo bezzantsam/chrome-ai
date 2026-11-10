@@ -88,3 +88,117 @@ def test_source_views_do_not_create_zero_target_when_effort_is_zero():
     data.loc[0, "chinook_released"] = 0
     views = build_review_only_views(data, _wa(), _tides())
     assert pd.isna(views["odfw_estimated"].loc[0, "chinook_encounter_cpue"])
+
+
+
+def _make_four_year_odfw_fixture(folder):
+    import hashlib
+    import json
+    folder.mkdir(parents=True)
+    for year in (2023, 2024, 2025, 2026):
+        basis = "sampled" if year == 2024 else "estimated"
+        rows = []
+        for day in range(1, 32):
+            rows.append({
+                "date": f"{year}-08-{day:02d}",
+                "report_year": year, "source_dataset": "odfw_" + basis,
+                "approved_for_modeling": False,
+                "sampling_status": "observed_effort",
+                "effort_count": 100, "chinook_kept": 12, "coho_kept": 18,
+                "chinook_released": 4, "coho_released": 8,
+            })
+        csv = folder / f"odfw_buoy10_{year}_staged.csv"
+        pdf = folder / f"odfw_buoy10_{year}_raw.pdf"
+        csv.write_text(pd.DataFrame(rows).to_csv(index=False))
+        pdf.write_bytes(b"%PDF-1.6 archive placeholder for checksum test")
+        digest = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
+        manifest = {
+            "year": year, "status": "staged_needs_review",
+            "report_basis": basis,
+            "source_url": f"https://agency.example/B10_{year}.pdf",
+            "raw_sha256": digest(pdf),
+            "staged_sha256": digest(csv),
+        }
+        (folder / f"odfw_buoy10_{year}_manifest.json").write_text(
+            json.dumps(manifest)
+        )
+
+
+def test_four_year_odfw_files_are_loaded_with_sha_and_basis_checks(tmp_path):
+    from chrome_ai.dual_source_views import load_odfw_reports
+    folder = tmp_path / "odfw"
+    _make_four_year_odfw_fixture(folder)
+    data, audit = load_odfw_reports(folder)
+    assert len(data) == 124
+    assert len(audit) == 4
+    assert {(a["year"], a["basis"]) for a in audit} == {
+        (2023, "estimated"), (2024, "sampled"),
+        (2025, "estimated"), (2026, "estimated")
+    }
+    assert all(a["raw_pdf_sha256"] for a in audit)
+    assert set(data["approved_for_modeling"]) == {False}
+
+
+def test_missing_oregon_year_or_tampered_stage_never_yields_partial_views(tmp_path):
+    from chrome_ai.dual_source_views import load_odfw_reports
+    folder = tmp_path / "odfw"
+    _make_four_year_odfw_fixture(folder)
+    (folder / "odfw_buoy10_2024_manifest.json").unlink()
+    with pytest.raises(IntegrationError, match="missing/unverified years"):
+        load_odfw_reports(folder)
+    _make_four_year_odfw_fixture(folder)
+    csv = folder / "odfw_buoy10_2025_staged.csv"
+    csv.write_bytes(csv.read_bytes() + b"\n")
+    with pytest.raises(IntegrationError, match="checksum mismatch"):
+        load_odfw_reports(folder)
+
+
+def test_end_to_end_review_only_views_include_four_years_and_paired_dates(
+    tmp_path, monkeypatch
+):
+    import json
+    from chrome_ai.dual_source_views import write_views
+
+    odfw = tmp_path / "odfw"
+    _make_four_year_odfw_fixture(odfw)
+    wdfw = tmp_path / "historical"
+    wdfw.mkdir()
+    wa = pd.DataFrame([
+        {
+            "date": f"{year}-08-01",
+            "chinook_anglers": 30, "coho_anglers": 30,
+            "chinook_kept": 6, "coho_kept": 3,
+        }
+        for year in range(2023, 2027)
+    ])
+    wa.to_csv(wdfw / "wdfw_daily_retained_cpue_2014_2026.csv", index=False)
+    (wdfw / "historical_audit.json").write_text(json.dumps({
+        "ready_for_modeling": False,
+        "errors": ["2025 effort anomaly requires review"],
+    }))
+    tides = pd.DataFrame([
+        {"date": f"{year}-08-{day:02d}", "tide_high_ft": 8,
+         "tide_low_ft": -1, "tide_range_ft": 9}
+        for year in range(2023, 2027)
+        for day in range(1, 32)
+    ])
+    monkeypatch.setattr(
+        "chrome_ai.dual_source_views.load_verified_tides",
+        lambda folder, years: tides,
+    )
+    output = tmp_path / "model_views"
+    result = write_views(odfw, wdfw, tmp_path / "tides", output)
+    assert set(result["views"]) == {"wdfw", "odfw_estimated", "odfw_sampled"}
+    assert result["views"]["odfw_estimated"]["rows"] == 93
+    assert result["views"]["odfw_sampled"]["rows"] == 31
+    assert result["views"]["wdfw"]["rows"] == 4
+    assert result["matched_agency_days"] == 4
+    assert result["approved_for_training"] is False
+    assert result["wdfw_source_audit_errors"]
+    qa = pd.read_csv(output / "source_year_coverage_review.csv")
+    assert len(qa) == 8
+    assert qa["review_required"].all()
+    paired = pd.read_csv(output / "matched_dates_cross_agency_audit.csv")
+    assert paired["date"].is_unique
+    assert len(paired) == 4
+    assert not paired["approved_for_modeling"].any()
