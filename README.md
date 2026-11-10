@@ -1,3 +1,10 @@
+# Chrome AI — Buoy 10 Salmon Fishing Research
+
+**Portfolio milestone (November 2026):** First real historical ML evaluation is complete. **Chinook Ridge regression + NOAA predicted tides** reduced retrospective MAE by **9.34%** against a stronger prior-year seasonal baseline (**9/11 held-out years**, 276 fishing days). For **Coho**, a shallow tree was essentially tied with the baseline (**0.10%** better, 6/11 years). This is **research-only**, not a trained/deployed forecast or prospective validation.
+
+**[Read the portfolio model results, experiment design, scores, and limitations](docs/PORTFOLIO_MODEL_RESULTS.md)** · [Historical evaluation method and pipeline](docs/FIRST_HISTORICAL_MODEL_COMPARISON.md) · [Data audit tracker](docs/SALMON_DATA_BACKFILL_TRACKER.md)
+
+---
 
 ---
 
