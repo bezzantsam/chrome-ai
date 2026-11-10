@@ -94,7 +94,7 @@ def test_source_views_do_not_create_zero_target_when_effort_is_zero():
 def _make_four_year_odfw_fixture(folder):
     import hashlib
     import json
-    folder.mkdir(parents=True)
+    folder.mkdir(parents=True, exist_ok=True)
     for year in (2023, 2024, 2025, 2026):
         basis = "sampled" if year == 2024 else "estimated"
         rows = []
