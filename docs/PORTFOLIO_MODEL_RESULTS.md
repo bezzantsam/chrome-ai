@@ -60,6 +60,22 @@ The 15.50% initial Coho headline **disappears** against a stronger seasonal base
 
 **Coho calendar tree** improved upon the constant historical mean in **9/11 years**, but only **6/11 years** versus the stronger seasonal history. A shallow tree is not justified for deployment on this evidence alone.
 
+## Year-block robustness findings (November 2026)
+
+The user's latest Mac run passed **167 tests** and recomputed the previously selected candidates against the archived ±5-day seasonal baseline on identical fishing dates. Crucially, the uncertainty analysis resampled **whole held-out fishing years**, not correlated daily observations.
+
+| Candidate | Improvement vs seasonal | Years better | Leave-one-year-out skill range | Whole-year resampling 2.5–97.5% range |
+| --- | ---: | ---: | ---: | ---: |
+| **Chinook Ridge + NOAA predicted tide heights/range** | **9.34%** | **9/11** | **+7.75% to +10.80%** | **+4.08% to +16.56%** |
+| **Coho depth-2 tree + calendar only** | **0.10%** | **6/11** | **−0.49% to +1.26%** | **−3.37% to +3.42%** |
+
+The *worst year versus the stronger seasonal baseline*, by absolute MAE gain, was **2022 for Chinook** and **2018 for Coho**. This is different from the earlier comparison with the weak training-mean reference, which flagged **2026 for Chinook**. Always identify the baseline when reporting a failure year.
+
+**Decision:** Ridge + predicted tides is a credible *research-only* Chinook packaging candidate; the Coho tree has not demonstrated a worthwhile advantage over seasonal climatology. The year-resampling distribution remained positive for the historical Chinook candidate, but these bounds are **not prospective confidence intervals or evidence of causal tide effects**, because model selection and feature comparisons used these same years. Adjacent years can also share correlated salmon cohorts.
+
+For complete reproducibility: [year-block sensitivity module](../chrome_ai/year_block_robustness.py), with generated results stored locally at \`outputs/year_block_robustness/\`. The raw and modeled datasets remain unapproved for operational forecasting.
+
+
 ## Explicit limitations and evidence level
 
 1. **Post-selection:** 2014–2026 have been explored repeatedly; choosing the best model/features on these years inflates apparent confidence even with time-forward folds. These are *retrospective* performance claims, not a prospective generalization estimate or calibrated catch probabilities.
