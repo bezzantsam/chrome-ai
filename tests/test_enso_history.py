@@ -38,13 +38,13 @@ def test_unrecognized_format_gaps_and_duplicate_seasons_fail_closed():
         parse_cpc_ascii(b"YEAR MONTH VALUE\n", index="roni")
     raw = cpc_fixture("roni").decode()
     with pytest.raises(EnsoFormatError, match="out of order or repeated"):
-        parse_cpc_ascii(raw.replace("JFM 1950", "DJF 1950"), index="roni")
+        parse_cpc_ascii(raw.replace("JFM 1950", "DJF 1950").encode(), index="roni")
     with pytest.raises(EnsoFormatError, match="incomplete historic year"):
-        parse_cpc_ascii(raw.replace("JJA 2018 0.10\n", ""), index="roni")
+        parse_cpc_ascii(raw.replace("JJA 2018 0.10\n", "").encode(), index="roni")
     with pytest.raises(EnsoFormatError, match="invalid numeric"):
-        parse_cpc_ascii(raw.replace("DJF 1950 0.10", "DJF 1950 nan"), index="roni")
+        parse_cpc_ascii(raw.replace("DJF 1950 0.10", "DJF 1950 nan").encode(), index="roni")
     with pytest.raises(EnsoFormatError, match="wrong field count"):
-        parse_cpc_ascii(raw + "JAS 2026 999 111\n", index="roni")
+        parse_cpc_ascii((raw + "JAS 2026 999 111\n").encode(), index="roni")
 
 
 def test_all_categories_are_descriptive_bands_not_official_enso_episodes():
