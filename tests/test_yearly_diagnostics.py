@@ -78,7 +78,7 @@ def test_compares_same_fishing_dates_and_labels(tmp_path):
     coho = report[report.species.eq("coho")]
     assert coho.historically_selected_feature_set.eq("season").all()
     assert coho.selected_mae.eq(0.15).all()
-    assert coho.selected_improvement_pct.eq(25).all()
+    assert coho.selected_improvement_pct.tolist() == pytest.approx([25.0] * 3)
 
 
 def test_original_research_outputs_must_match_hashes(tmp_path):
