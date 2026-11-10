@@ -22,11 +22,13 @@ class SalmonQualityError(ValueError):
 BOOLEAN_COLUMNS = (
     "sample_valid", "chinook_closed", "coho_closed",
     "chinook_retention_note_conflict", "coho_retention_note_conflict",
+    "chinook_illegal_retention_asterisk",
 )
 REQUIRED_SOURCE = {
     "date", "year", "source_row", "sample_valid", "chinook_closed",
     "coho_closed", "chinook_kept", "coho_kept", "anglers",
     "chinook_retention_note_conflict", "coho_retention_note_conflict",
+    "chinook_illegal_retention_asterisk",
     "retention_notes",
 }
 REQUIRED_DAILY = {
@@ -123,7 +125,16 @@ def audit_august(
                     raise SalmonQualityError(
                         f"{day}: {fish} retention conflict still has a model CPUE"
                     )
+                source_illegal_star = bool(
+                    fish == "chinook" and block is not None
+                    and block["chinook_illegal_retention_asterisk"].any()
+                )
+                if source_illegal_star and observed:
+                    raise SalmonQualityError(
+                        f"{day}: illegal starred Chinook still has a model CPUE"
+                    )
                 result[f"{fish}_retention_note_conflict"] = source_conflict
+                result[f"{fish}_illegal_retention_star"] = source_illegal_star
                 # 2020 opening and Chinook-retention dates are confirmed
                 # by the joint ODFW/WDFW August 27 fact sheet:
                 # https://wdfw.wa.gov/sites/default/files/2020-08/08-27-20_fall_fact_sheet_no3_final.pdf
@@ -144,6 +155,8 @@ def audit_august(
                     reason = "official_2020_chinook_retention_closed"
                 elif block is None:
                     reason = "not_listed_in_agency_report"
+                elif source_illegal_star:
+                    reason = "illegal_retained_chinook_reported_to_enforcement"
                 elif source_conflict:
                     reason = "retention_note_conflicts_with_kept_catch"
                 elif observed:
@@ -180,6 +193,9 @@ def audit_august(
             )
             rec[f"{fish}_retention_conflict_august_days"] = int(
                 group[col].eq("retention_note_conflicts_with_kept_catch").sum()
+            )
+            rec[f"{fish}_illegal_retention_star_august_days"] = int(
+                group[col].eq("illegal_retained_chinook_reported_to_enforcement").sum()
             )
             rec[f"{fish}_unsampled_august_days"] = int(
                 group[col].isin(["not_sampled_or_zero_effort",
