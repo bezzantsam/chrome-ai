@@ -13,7 +13,7 @@ from bs4 import BeautifulSoup
 import numpy as np
 import pandas as pd
 
-VERSION = "staging/0.4"
+VERSION = "staging/0.5"
 MONTHS = dict(jan=1, feb=2, mar=3, apr=4, may=5, jun=6, jul=7,
               aug=8, sep=9, sept=9, oct=10, nov=11, dec=12)
 
@@ -197,6 +197,16 @@ def parse_wdfw(html: bytes | str, year: int | None = None):
                 "coho_retention_note_conflict": coho_note_conflict,
                 "chinook_closure_notice_effective_after_day": future_effective_closure_notice,
                 "chinook_illegal_retention_asterisk": chinook_illegal_asterisk,
+                # Raw documented kept counts are distinct from legally kept
+                # CPUE. Illegal retention still confirms at least that many
+                # encountered fish. This is a lower-bound, reporting-biased
+                # observation, never the same target as lawful harvest.
+                "chinook_reported_kept_any_status": (
+                    numbers["chinook kept"] if sampled else np.nan
+                ),
+                "coho_reported_kept_any_status": (
+                    numbers["coho kept"] if sampled else np.nan
+                ),
                 "retention_notes": note, "raw_date": raw["date"],
             })
         except SourceFormatError as exc:
@@ -220,12 +230,57 @@ def aggregate_wdfw(rows: pd.DataFrame) -> pd.DataFrame:
             complete = bool(valid.all())
             kept = float(block[f"{species}_kept"].sum()) if complete else np.nan
             effort = float(block.anglers.sum()) if complete else np.nan
-            record.update({f"{species}_kept": kept, f"{species}_anglers": effort,
-                           f"{species}_cpue": kept / effort if complete and effort > 0 else np.nan,
-                           f"{species}_complete": complete,
-                           f"{species}_retention_note_conflict": bool(
-                               block[f"{species}_retention_note_conflict"].any()
-                           )})
+            # Keep *reported fish caught* even if they were illegally
+            # retained. Legal CPUE above is still NaN on prohibited days.
+            # The separate raw-kept rate is an exploratory observation
+            # signal, not a complete encounter rate (released fish unknown)
+            # and not eligible for standard benchmark training.
+            raw_col = f"{species}_reported_kept_any_status"
+            complete_raw = bool(
+                block.sample_valid.all()
+                and block[raw_col].notna().all()
+                and block.anglers.notna().all()
+                and block.anglers.gt(0).all()
+            )
+            raw_kept = float(block[raw_col].sum()) if complete_raw else np.nan
+            flagged_illegal = bool(
+                species == "chinook"
+                and block["chinook_illegal_retention_asterisk"].any()
+            )
+            flagged_count = (
+                float(block.loc[
+                    block["chinook_illegal_retention_asterisk"],
+                    "chinook_reported_kept_any_status",
+                ].sum())
+                if flagged_illegal and complete_raw else np.nan
+            )
+            # A closed-species zero retained count is not evidence that no
+            # fish were hooked and released. Preserve such a day as missing.
+            raw_rate_usable = (
+                complete_raw and raw_kept >= 0
+                and (raw_kept > 0 or complete)
+            )
+            record.update({
+                f"{species}_kept": kept,
+                f"{species}_anglers": effort,
+                f"{species}_cpue": (
+                    kept / effort if complete and effort > 0 else np.nan
+                ),
+                f"{species}_complete": complete,
+                f"{species}_reported_kept_any_status": raw_kept,
+                f"{species}_reported_kept_any_status_cpue_candidate": (
+                    raw_kept / float(block.anglers.sum())
+                    if raw_rate_usable else np.nan
+                ),
+                f"{species}_retention_note_conflict": bool(
+                    block[f"{species}_retention_note_conflict"].any()
+                ),
+            })
+            if species == "chinook":
+                record.update({
+                    "chinook_illegal_retention_documented": flagged_illegal,
+                    "chinook_documented_illegal_kept": flagged_count,
+                })
         records.append(record)
     return pd.DataFrame(records)
 
