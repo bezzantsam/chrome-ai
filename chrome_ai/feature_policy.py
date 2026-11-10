@@ -65,6 +65,14 @@ FEATURE_FAMILIES: dict[str, FeatureFamily] = {
         "historical_fishery", "publication_required",
         "One or more *completed prior seasons* only, source and definition matched.",
     ),
+    "enso_cohort_lag": FeatureFamily(
+        ("roni_peak_warm_lag2y", "roni_peak_warm_lag3y",
+         "roni_peak_warm_lag4y", "roni_peak_warm_lag5y"),
+        "climate_cohort_exposure", "publication_required",
+        "Official NOAA RONI ERSSTv6. Test 2-5-year salmon age/cohort "
+        "lags one at a time with forward-year ablations; do not assume "
+        "causal effects, historical vintages or extra independent days.",
+    ),
     "long_climate": FeatureFamily(
         ("pdo_last_published",),
         "low_frequency_climate", "publication_required",
