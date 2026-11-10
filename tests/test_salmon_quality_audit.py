@@ -164,8 +164,13 @@ def test_illegal_asterisk_chinook_not_a_valid_retained_label(year, date):
     assert day.chinook_reason == "illegal_retained_chinook_reported_to_enforcement"
     assert day.chinook_illegal_retention_star
     assert pd.isna(day.chinook_observed_cpue)
+    assert day.chinook_documented_illegal_kept == pytest.approx(2)
+    assert day.chinook_reported_kept_any_status == pytest.approx(2)
+    assert day.chinook_reported_kept_rate_candidate == pytest.approx(.02)
+    assert day.reported_kept_rate_is_research_only
     assert day.coho_observed_cpue == pytest.approx(0.3)
     assert summary.iloc[0].chinook_illegal_retention_star_august_days == 1
+    assert summary.iloc[0].chinook_kept_signal_even_if_retention_prohibited_days == 1
 
 
 def test_closure_conflict_with_existing_cpue_fails_closed():
@@ -173,3 +178,51 @@ def test_closure_conflict_with_existing_cpue_fails_closed():
     source.loc[source.date == "2026-08-01", "chinook_retention_note_conflict"] = True
     with pytest.raises(SalmonQualityError, match="retention conflict still has"):
         audit_august(source, daily, years=[2026])
+
+
+
+def test_illegal_chinook_catch_evidence_does_not_become_legal_cpue():
+    html = """
+    <html><body><h2>2019</h2><table>
+    <tr><th>Date</th><th>Number of Boats</th><th>Number of Anglers</th>
+    <th>Chinook Kept</th><th>Coho Kept</th><th>Comments</th></tr>
+    <tr><td>21-Aug</td><td>10</td><td>20</td><td>3*</td>
+    <td>7</td><td>Chinook retention closed</td></tr>
+    <tr><td>21-Aug</td><td>9</td><td>30</td><td>2</td>
+    <td>8</td><td>Chinook retention closed</td></tr>
+    </table></body></html>
+    """
+    source, rejects = parse_wdfw(html, year=2019)
+    assert rejects.empty
+    daily = aggregate_wdfw(source)
+    day = daily.iloc[0]
+    assert pd.isna(day.chinook_kept)
+    assert pd.isna(day.chinook_cpue)
+    assert day.chinook_illegal_retention_documented
+    assert day.chinook_documented_illegal_kept == pytest.approx(3)
+    assert day.chinook_reported_kept_any_status == pytest.approx(5)
+    assert day.chinook_reported_kept_any_status_cpue_candidate == pytest.approx(.1)
+    assert day.coho_cpue == pytest.approx(15 / 50)
+    detail, _ = audit_august(source, daily, years=[2019])
+    d = detail.loc[detail.date == "2019-08-21"].iloc[0]
+    assert d.chinook_reported_kept_rate_candidate == pytest.approx(.1)
+    assert d.chinook_reason == "illegal_retained_chinook_reported_to_enforcement"
+
+
+def test_closed_chinook_day_with_zero_kept_is_not_evidence_of_zero_encounters():
+    html = """
+    <html><body><h2>2019</h2><table>
+    <tr><th>Date</th><th>Number of Boats</th><th>Number of Anglers</th>
+    <th>Chinook Kept</th><th>Coho Kept</th><th>Comments</th></tr>
+    <tr><td>21-Aug</td><td>10</td><td>20</td><td>0</td>
+    <td>7</td><td>Chinook retention closed</td></tr>
+    </table></body></html>
+    """
+    source, rejects = parse_wdfw(html, year=2019)
+    assert rejects.empty
+    day = aggregate_wdfw(source).iloc[0]
+    assert pd.isna(day.chinook_cpue)
+    assert pd.isna(day.chinook_reported_kept_any_status_cpue_candidate)
+    assert day.chinook_reported_kept_any_status == 0.0
+    assert not day.chinook_illegal_retention_documented
+    assert pd.isna(day.chinook_documented_illegal_kept)
