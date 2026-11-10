@@ -139,3 +139,17 @@ def test_unexpected_report_methodology_for_known_year_fails_closed():
     )
     with pytest.raises(OdfwFormatError, match="differs from verified"):
         report_basis(misleading, 2024)
+
+
+
+def test_documented_2023_july31_zero_effort_row_stays_unlabeled():
+    tables = _tables()
+    tables[0].insert(0, [
+        "Week 31", "31-Jul", "0", "0", "0", "0", "0", "0",
+        "0.00", "0.00", "0.00", "0.00", "0", "0", "0",
+    ])
+    rows = parse_odfw_table_rows(tables, year=2023, basis="estimated")
+    assert len(rows) == 32
+    assert rows.iloc[0].date == "2023-07-31"
+    assert rows.iloc[0].sampling_status == "zero_effort_not_model_label"
+    assert rows.date.str.slice(5, 7).eq("08").sum() == 31
