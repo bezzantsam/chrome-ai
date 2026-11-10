@@ -119,8 +119,8 @@ def test_non_pdf_download_is_preserved_as_failed_not_approved(tmp_path):
      "Anglers Sampled Kept Fish Sampled Released Fish Reported"),
     (2025, "estimated", "Catch Summary Report",
      "Est. Angler Trips Estimated Retained Catch Estimated Released Catc"),
-    (2026, "estimated", "Catch Summary Report",
-     "Est. Angler Trips Estimated Retained Catch Estimated Released Catc"),
+    (2026, "sampled", "Sample Summary Report",
+     "Anglers Sampled Kept Fish Sampled Released Fish Reported"),
 ])
 def test_official_title_report_basis_survives_pdf_multicolumn_header_interleaving(
     year, basis, title, phrases,
@@ -132,13 +132,21 @@ def test_official_title_report_basis_survives_pdf_multicolumn_header_interleavin
     assert report_basis(text, year) == basis
 
 
-def test_unexpected_report_methodology_for_known_year_fails_closed():
-    misleading = (
-        "2024 Oregon Buoy 10 Catch Summary Report Estimated Angler Trips "
+def test_report_methodology_is_read_from_actual_pdf_not_assumed_by_year():
+    original = (
+        "2026 Oregon Buoy 10 Catch Summary Report Estimated Angler Trips "
         "Estimated Retained Catch Estimated Released Catch"
     )
-    with pytest.raises(OdfwFormatError, match="differs from verified"):
-        report_basis(misleading, 2024)
+    current = (
+        "2026 Oregon Buoy 10 Sample Summary Report Boats Sampled "
+        "Anglers Sampled Kept Fish Sampled Released Fish Reported"
+    )
+    # The agency's URL may be updated with a different method/version.
+    # Both variants stay distinct in the target metadata and raw hash.
+    assert report_basis(original, 2026) == "estimated"
+    assert report_basis(current, 2026) == "sampled"
+    with pytest.raises(OdfwFormatError, match="uniquely distinguish"):
+        report_basis(original + " " + current, 2026)
 
 
 
@@ -153,3 +161,33 @@ def test_documented_2023_july31_zero_effort_row_stays_unlabeled():
     assert rows.iloc[0].date == "2023-07-31"
     assert rows.iloc[0].sampling_status == "zero_effort_not_model_label"
     assert rows.date.str.slice(5, 7).eq("08").sum() == 31
+
+
+
+@pytest.mark.parametrize("year", [2025, 2026])
+def test_detached_november1_date_is_audited_without_fake_catch(year):
+    rows = _tables()
+    rows[0].append(["Week 44", "1-Nov"])
+    frame = parse_odfw_table_rows(rows, year=year, basis="sampled")
+    assert len(frame) == 31
+    assert frame.date.str.slice(5, 7).eq("08").sum() == 31
+    assert "1-Nov" not in frame.date.tolist()
+    assert frame.attrs["excluded_incomplete_date_labels"] == [
+        {"source_table": 1, "source_table_row": 32,
+         "date_label": "1-Nov",
+         "reason": "detached_nov1_date_without_numeric_cells"}
+    ]
+
+
+def test_incomplete_august_date_still_fails_closed():
+    rows = _tables()
+    rows[0][0] = ["", "1-Aug"]
+    with pytest.raises(OdfwFormatError, match="13 numeric columns"):
+        parse_odfw_table_rows(rows, year=2026, basis="sampled")
+
+
+def test_partial_november1_with_nonempty_measurement_fails_closed():
+    rows = _tables()
+    rows[0].append(["Week 44", "1-Nov", "9"])
+    with pytest.raises(OdfwFormatError, match="13 numeric columns"):
+        parse_odfw_table_rows(rows, year=2026, basis="sampled")
