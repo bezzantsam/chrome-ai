@@ -121,3 +121,8 @@ Latest code changes have passing unit/CI tests; first confirm local 2025 and 202
 ~~~bash
 git pull --ff-only origin feature/staged-source-ingestion && python -m pytest tests -q && python -m chrome_ai.odfw_reports --start-year 2023 --end-year 2026 --local-pdf-dir artifacts/historic_raw
 ~~~
+
+
+### Local ODFW PDF import status after user re-run (November 10, 2026)
+
+The local PDFs downloaded in the user's long-haul harvest produced **2023: 91 estimated daily rows, 2024: 88 sampled daily rows, 2026: 92 estimated daily rows** (271 total), all staged but unapproved. The current archived **2026 local PDF is explicitly classified as estimated by its own title/header**, regardless of reports/versions seen at the same public URL elsewhere. Its SHA should be used as the identity for this interpretation. **2025 failed on sequential date-only November rows**: first \`1-Nov\` and, after fixing that label, \`2-Nov\`. Parser was generalized to audit every wholly empty 2025/2026 November date-label row, recording dates/source table positions and *never interpreting blank cells as zero*. The August date coverage, fully populated catch columns, arithmetic cross-checks, and human approval gates are unchanged. User must re-run real 2025 file to confirm no other source-layout issue is present. New per-year model views are not yet built nor trained.
