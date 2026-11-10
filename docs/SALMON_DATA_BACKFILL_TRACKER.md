@@ -141,3 +141,23 @@ git pull --ff-only origin feature/staged-source-ingestion && python -m pytest te
 ~~~
 
 This command creates CSV audit and provisional model views; it **does not fit/retrain** any model. Review source quality, suspicious WDFW 2015/2025 observations, calendar/tides and ODFW report semantics before authorizing a model benchmark.
+
+
+## NOAA ENSO climate index — NEW review-only source
+
+El Niño / La Niña data **was not in Chrome AI's staged data**; the historic source inventory previously mentioned PDO and regional SST only. The new \`chrome_ai/enso_history.py\` collects two official NOAA CPC seasonal index series, **RONI ERSSTv6** (current operational ENSO index) and **ONI ERSSTv6** (legacy comparison), from:
+
+- https://www.cpc.ncep.noaa.gov/data/indices/RONI.ascii.txt
+- https://www.cpc.ncep.noaa.gov/data/indices/oni.ascii.txt
+
+Both extend from **1950 into 2026** and have season, calendar-year and observed Celsius anomaly columns. They are downloaded once and SHA-256 archived, parsed with 12 season/year coverage checks and summarized by completed **prior** calendar years to create **2014–2026 fishery-year research candidates**. For each fishing year, lag1–lag5 is exclusively from the prior calendar year; \`roni_peak_warm_lag2y\` to \`roni_peak_warm_lag5y\` and \`roni_max_warm_2to5y\` represent the specific user hypothesis that strong El Niño ocean regimes may be associated with poor Chinook/Coho returns **2–5 years later**. NOAA's official ENSO *episode* classification requires multiple overlapping seasons; a single warm-index threshold is only a descriptive signal, not a confirmed episode.
+
+The new \`--climate-dir artifacts/climate\` option on \`chrome_ai.dual_source_views\` **verifies original RONI and ONI SHA-256 files and their staged data**, then attaches annual lag candidates by the matching calendar year separately to all three provisional Oregon/Washington Chinook and Coho research tables. **No contemporary ENSO future index is used**. Neither NOAA's historical issue-timestamp series nor original unrevised vintages have been verified; as-of availability remains \`False\`. The ENSO values remain exploratory candidates, are **not** inputs to the current calendar+tide benchmark, and do not constitute a trained model or proven association. RONI and ONI are correlated alternate measures, not independent training examples. See \`docs/ENSO_SALMON_COHORT_HYPOTHESIS.md\` for model evaluation, confounding and source details.
+
+**Next local step after the user encountered \`fatal: Cannot fast-forward to multiple branches\` from \`git pull --ff-only origin feature/staged-source-ingestion\`:** replace pull with a one-ref fetch and separate fast-forward merge. Then run tests, ENSO staging and joint model-view export:
+
+~~~bash
+git fetch origin refs/heads/feature/staged-source-ingestion && git merge --ff-only FETCH_HEAD && python -m pytest tests -q && python -m chrome_ai.enso_history && python -m chrome_ai.dual_source_views --climate-dir artifacts/climate
+~~~
+
+No data is automatically approved and no models train. Await the actual Mac output before claiming completed live import/joins.
