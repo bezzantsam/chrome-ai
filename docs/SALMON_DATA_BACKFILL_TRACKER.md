@@ -167,3 +167,31 @@ No data is automatically approved and no models train. Await the actual Mac outp
 User's terminal run of `git fetch origin refs/heads/feature/staged-source-ingestion && git merge --ff-only FETCH_HEAD && python -m pytest tests -q && python -m chrome_ai.enso_history && python -m chrome_ai.dual_source_views --climate-dir artifacts/climate` succeeded. There were **124 passing local tests**; NOAA CPC RONI and ONI each staged **921 overlapping three-month seasonal index rows over 1950–2026**, and the derived climate candidate table has **13 retrospective fishing-year lag rows (2014–2026)**. Source-specific tide-joined candidate model views now have **742 WDFW retained-CPUE rows**, **275 ODFW estimated encounter rows** (2023, 2025, 2026) and **88 ODFW sampled encounter rows** (2024). **197 calendar dates** matched between the independent state reporting datasets. The NOAA ENSO variables are **candidate-only** for both Chinook and Coho: no source is automatically approved for training and the calendar/tides baseline is unchanged.
 
 Next: inspect `artifacts/model_views/source_year_coverage_review.csv`, `source_model_views_manifest.json` and `matched_dates_cross_agency_audit.csv`. Audit species-specific Chinook/Coho observed coverage, WDFW 2015/2025 anomalies, ODFW November excluded labels and closures/effort before fitting models. Retrospective ENSO vintages do not prove a delayed salmon-return association.
+
+## Confirmed species-level model-view coverage (user's Mac, November 10, 2026)
+
+User ran `python -m chrome_ai.dual_source_views --climate-dir artifacts/climate` successfully with **124 passing tests** and then inspected `artifacts/model_views/source_year_coverage_review.csv`. The following counts are **days with nonmissing CPUE labels** from the review-only output, **not independent fishery-day replicates across agencies**, **not approved training data**, and not proof that catch reporting/retention rules are correct.
+
+| Source | Year | Calendar rows | August rows | Chinook valid labels | Coho valid labels | Coho incomplete/closed days | Days reporting Coho releases |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| ODFW estimated | 2023 | 91 | 31 | 67 | 67 | — | 58 |
+| ODFW sampled | 2024 | 88 | 31 | 84 | 84 | — | 76 |
+| ODFW estimated | 2025 | 92 | 31 | 84 | 84 | — | 78 |
+| ODFW estimated | 2026 | 92 | 31 | 84 | 84 | — | 73 |
+| WDFW | 2014 | 61 | 31 | 29 | 55 | 6 | — |
+| WDFW | 2015 | 61 | 31 | 25 | 53 | 8 | — |
+| WDFW | 2016 | 61 | 31 | 50 | 50 | 11 | — |
+| WDFW | 2017 | 61 | 31 | 24 | 24 | **37** | — |
+| WDFW | 2018 | 61 | 31 | 40 | 41 | 20 | — |
+| WDFW | 2019 | 60 | 31 | 53 | 54 | 6 | — |
+| WDFW | 2020 | 49 | **22** | 13 | 13 | **36** | — |
+| WDFW | 2021 | 61 | 31 | 23 | 53 | 8 | — |
+| WDFW | 2022 | 70 | 31 | 33 | 52 | 18 | — |
+| WDFW | 2023 | 52 | 31 | 41 | 41 | 11 | — |
+| WDFW | 2024 | **25** | **25** | 24 | 24 | 1 | — |
+| WDFW | 2025 | 59 | 31 | 33 | 50 | 9 | — |
+| WDFW | 2026 | 61 | 31 | 35 | 60 | 1 | — |
+
+**Coverage checkpoints:** WDFW currently has **423 Chinook and 570 Coho valid-label day rows** across 2014–2026, but these span variable coverage and closures. Oregon contributes **319 valid-label day rows per species** across 2023–2026 (235 estimated-method and 84 sampled-method). Do not pool these two states' CPUE definitions or inflate sample size with duplicate calendar dates. Investigate WDFW's anomalous **2017 Coho 37 incomplete/closed days**, **2020 Coho 36 incomplete/closed days with only 22 August dates**, and **2024 25 August dates**. WDFW 2015 and 2025 also already carry separate audit warnings. Check closure schedules, season sampling, report gaps and species denominators against the agency tables before approval.
+
+For Oregon the report shows **24 (2023), 4 (2024), 8 (2025), 8 (2026)** zero-effort days. Their CPUE labels remain missing, not zero. The original CPUE coverage CSV remains local; these counts in the tracker are reproducible output observations from the user's printed run, not independently inspected raw files. NOAA ENSO 1950–2026 RONI/ONI staging plus **13 lagged research climate-year rows** succeeded, but as-of publication vintage remains unverified and no model has been trained.
