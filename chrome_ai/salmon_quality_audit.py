@@ -29,6 +29,7 @@ REQUIRED_SOURCE = {
     "coho_closed", "chinook_kept", "coho_kept", "anglers",
     "chinook_retention_note_conflict", "coho_retention_note_conflict",
     "chinook_illegal_retention_asterisk",
+    "chinook_reported_kept_any_status", "coho_reported_kept_any_status",
     "retention_notes",
 }
 REQUIRED_DAILY = {
@@ -36,6 +37,12 @@ REQUIRED_DAILY = {
     "chinook_complete", "coho_complete",
     "chinook_cpue", "coho_cpue",
     "chinook_retention_note_conflict", "coho_retention_note_conflict",
+    "chinook_reported_kept_any_status",
+    "chinook_reported_kept_any_status_cpue_candidate",
+    "coho_reported_kept_any_status",
+    "coho_reported_kept_any_status_cpue_candidate",
+    "chinook_illegal_retention_documented",
+    "chinook_documented_illegal_kept",
 }
 
 
@@ -72,7 +79,8 @@ def audit_august(
     source = _require_booleans(source, BOOLEAN_COLUMNS)
     daily = _require_booleans(daily, (
         "chinook_complete", "coho_complete",
-        "chinook_retention_note_conflict", "coho_retention_note_conflict"
+        "chinook_retention_note_conflict", "coho_retention_note_conflict",
+        "chinook_illegal_retention_documented",
     ))
     for name, frame in (("source", source), ("daily", daily)):
         parsed = pd.to_datetime(frame["date"], errors="coerce")
@@ -110,7 +118,14 @@ def audit_august(
                 "source_strata_count": 0 if block is None else len(block),
                 "source_notes": notes[:400],
                 "sampled_strata": 0 if block is None else int(block.sample_valid.sum()),
+                "chinook_documented_illegal_kept": (
+                    float(record["chinook_documented_illegal_kept"])
+                    if record is not None
+                    and pd.notna(record["chinook_documented_illegal_kept"])
+                    else None
+                ),
                 "approved_for_modeling": False,
+                "reported_kept_rate_is_research_only": True,
             }
             for fish in ("chinook", "coho"):
                 observed = record is not None and pd.notna(record[f"{fish}_cpue"])
@@ -175,6 +190,22 @@ def audit_august(
                 result[f"{fish}_observed_cpue"] = (
                     float(record[f"{fish}_cpue"]) if observed else None
                 )
+                # Reported retained fish count is still biological evidence,
+                # even if retention was prohibited or the regulation note
+                # conflicts. It is NOT the full encounter count and MUST
+                # NOT replace lawful harvest CPUE as a model target.
+                result[f"{fish}_reported_kept_any_status"] = (
+                    float(record[f"{fish}_reported_kept_any_status"])
+                    if record is not None
+                    and pd.notna(record[f"{fish}_reported_kept_any_status"])
+                    else None
+                )
+                result[f"{fish}_reported_kept_rate_candidate"] = (
+                    float(record[f"{fish}_reported_kept_any_status_cpue_candidate"])
+                    if record is not None
+                    and pd.notna(record[f"{fish}_reported_kept_any_status_cpue_candidate"])
+                    else None
+                )
             rows.append(result)
     detail = pd.DataFrame(rows)
     summaries = []
@@ -196,6 +227,10 @@ def audit_august(
             )
             rec[f"{fish}_illegal_retention_star_august_days"] = int(
                 group[col].eq("illegal_retained_chinook_reported_to_enforcement").sum()
+            )
+            rec[f"{fish}_kept_signal_even_if_retention_prohibited_days"] = int(
+                group[f"{fish}_reported_kept_rate_candidate"].notna().sum()
+                - group[col].eq("observed_retained_cpue").sum()
             )
             rec[f"{fish}_unsampled_august_days"] = int(
                 group[col].isin(["not_sampled_or_zero_effort",
