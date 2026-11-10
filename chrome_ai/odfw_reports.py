@@ -122,8 +122,13 @@ def _daily_cells(table: list[list[str | None]], *, year: int,
         while fields and not fields[-1]:
             fields.pop()
         if len(fields) != len(COLS):
+            preceding_cells = [x for x in cells[:i] if x]
+            left_is_week_label = all(
+                re.fullmatch(r"Week\s*\d{1,2}", x, re.IGNORECASE)
+                for x in preceding_cells
+            )
             if (year in {2025, 2026} and cells[i].lower() == "1-nov"
-                    and not fields and not any(cells[:i])):
+                    and not fields and left_is_week_label):
                 skipped_rows.append({
                     "source_table_row": position, "date_label": cells[i],
                     "reason": "detached_nov1_date_without_numeric_cells",
