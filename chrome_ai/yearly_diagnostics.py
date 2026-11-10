@@ -77,9 +77,9 @@ def compare_by_year(metrics: pd.DataFrame, preds: pd.DataFrame):
             selected = species.loc[species.holdout_year.eq(year)]
             required = [
                 ("season", "training_mean"),
+                ("season_tides", "training_mean"),
                 ("season", name),
                 ("season_tides", name),
-                (preferred, "training_mean"),
             ]
             samples = {}
             for feature, model in required:
