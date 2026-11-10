@@ -13,7 +13,7 @@ from bs4 import BeautifulSoup
 import numpy as np
 import pandas as pd
 
-VERSION = "staging/0.5"
+VERSION = "staging/0.6"
 MONTHS = dict(jan=1, feb=2, mar=3, apr=4, may=5, jun=6, jul=7,
               aug=8, sep=9, sept=9, oct=10, nov=11, dec=12)
 
@@ -100,35 +100,61 @@ def parse_wdfw(html: bytes | str, year: int | None = None):
                      if col in {"comment", "comments", "retention allowed", "notes"}), None)
     rows, rejects = [], []
     previous_date = None
+    previous_stratum_note = None
     for pos, element in enumerate(tr[1:], start=2):
         cells = [c.get_text(" ", strip=True)
                  for c in element.find_all(["td", "th"], recursive=False)]
         if not any(cells):
             continue
         try:
-            # Some 2014-2015 tables display private-boat and charter strata
-            # on consecutive lines with a row-spanned date.
-            is_charter_continuation = (
-                previous_date is not None and cells
-                and (
-                    (len(cells) == len(headers) - 1
-                     and re.fullmatch(r"\d[\d,]*", cells[0]))
-                    or (len(cells) == len(headers) and not cells[0])
-                )
-                and re.search(r"charter", " ".join(cells[-2:]), re.I)
+            # 2014-2015 report HTML uses row-spanned dates for a
+            # second charter OR private-boat stratum. The 2015-09-16
+            # continuation is "4 | 7 | [blank] | 0 | Private boats."
+            # after a dated "Charters." row. The leading 4 is BOATS,
+            # not an August/September day. Require a recognizable
+            # complementary stratum, shape, and an immediately preceding
+            # dated sampling stratum before assigning the same date.
+            stratum_label = (
+                cells[-1].strip() if cells and cells[-1] else ""
             )
-            if is_charter_continuation and len(cells) == len(headers) - 1:
+            stratum_name = re.fullmatch(
+                r"(?:private boats?|charters?)\.?\s*",
+                stratum_label, re.I
+            )
+            prior_stratum_name = (
+                re.fullmatch(
+                    r"(?:private boats?|charters?)\.?\s*",
+                    previous_stratum_note or "", re.I
+                ) if previous_date is not None else None
+            )
+            short_continuation = bool(
+                len(cells) == len(headers) - 1 and cells
+                and re.fullmatch(r"\d[\d,]*", cells[0])
+            )
+            blank_date_continuation = bool(
+                len(cells) == len(headers) and cells and not cells[0]
+            )
+            is_stratum_continuation = bool(
+                stratum_name and prior_stratum_name
+                and (short_continuation or blank_date_continuation)
+                and stratum_name.group(0).lower().rstrip(". ")
+                != prior_stratum_name.group(0).lower().rstrip(". ")
+            )
+            if is_stratum_continuation and short_continuation:
                 cells = [""] + cells
             if len(cells) <= max(indices.values()):
                 raise SourceFormatError("Missing WDFW columns")
             raw = {field: cells[i] for field, i in indices.items()}
             if not raw["date"]:
-                if not is_charter_continuation:
-                    raise SourceFormatError("Undated row is not a recognized charter stratum")
+                if not is_stratum_continuation:
+                    raise SourceFormatError(
+                        "Undated row is not a recognized charter/private-boat stratum"
+                    )
                 day = previous_date
             else:
                 day = date_from_report(raw["date"], selected)
                 previous_date = day
+                previous_stratum_note = None
             numbers = {key: nonnegative_number(raw[key], key)
                        for key in ["boats", "anglers", "chinook kept", "coho kept"]}
             note = cells[note_idx] if note_idx is not None and len(cells) > note_idx else ""
@@ -185,6 +211,10 @@ def parse_wdfw(html: bytes | str, year: int | None = None):
                 coho_closed and np.isfinite(numbers["coho kept"])
                 and numbers["coho kept"] > 0
             )
+            if stratum_name:
+                previous_stratum_note = stratum_label
+            else:
+                previous_stratum_note = None
             rows.append({
                 "date": day, "year": selected, "source_row": pos,
                 "anglers": numbers["anglers"] if sampled else np.nan,
