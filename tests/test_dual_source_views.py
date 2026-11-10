@@ -315,3 +315,29 @@ def test_enso_candidate_join_rejects_corrupted_noaa_source(tmp_path):
     original.write_bytes(original.read_bytes() + b"\n")
     with pytest.raises(IntegrationError, match="checksum mismatch"):
         load_enso_candidates(climate_dir, {2023, 2024, 2025, 2026})
+
+
+
+def test_illegally_retained_chinook_catch_signal_survives_cross_agency_audit():
+    wa = _wa()
+    wa["chinook_kept"] = [float("nan"), 0, 9]
+    wa["chinook_complete"] = [False, True, True]
+    wa["chinook_reported_kept_any_status_cpue_candidate"] = [
+        3 / 20, 0, 9 / 30
+    ]
+    wa["chinook_illegal_retention_documented"] = [True, False, False]
+    wa["chinook_documented_illegal_kept"] = [3.0, float("nan"), float("nan")]
+    views = build_review_only_views(_oregon(), wa, _tides())
+    wdfw = views["wdfw"]
+    assert pd.isna(wdfw.loc[0, "chinook_cpue"])
+    assert wdfw.loc[0, "chinook_reported_kept_any_status_cpue_candidate"] == pytest.approx(0.15)
+    assert wdfw.loc[0, "chinook_illegal_retention_documented"]
+    paired = paired_source_audit(views).set_index("date")
+    day = paired.loc["2025-08-01"]
+    assert pd.isna(day["wdfw_chinook_retained_cpue"])
+    assert day["wdfw_chinook_reported_kept_any_status_cpue_audit_only"] == pytest.approx(0.15)
+    assert day["wdfw_chinook_illegal_retention_documented"]
+    assert day["audit_only_no_prediction_feature"]
+    assert not day["approved_for_modeling"]
+    # Oregon's encounter observation is independent and unmodified.
+    assert day["odfw_estimated_chinook_released"] == 20
