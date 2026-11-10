@@ -127,7 +127,7 @@ def test_implausible_catch_day_flags_review(tmp_path):
 
 
 
-def test_wdfw_2020_singular_comment_header_flags_retention_contradiction():
+def test_wdfw_2020_singular_comment_header_reports_next_day_closure():
     html = """
     <html><body><h2>2020</h2><table>
     <tr><th>Date</th><th>Number of Boats</th><th>Number of Anglers</th>
@@ -140,13 +140,14 @@ def test_wdfw_2020_singular_comment_header_flags_retention_contradiction():
     assert rejected.empty
     assert len(rows) == 1
     assert rows.iloc[0].retention_notes == "Chinook retention closed"
-    assert rows.iloc[0].chinook_closed
-    assert rows.iloc[0].chinook_retention_note_conflict
+    assert not rows.iloc[0].chinook_closed
+    assert not rows.iloc[0].chinook_retention_note_conflict
+    assert rows.iloc[0].chinook_closure_notice_effective_after_day
     assert not rows.iloc[0].coho_retention_note_conflict
     daily = aggregate_wdfw(rows).iloc[0]
-    assert pd.isna(daily.chinook_cpue)
-    assert not daily.chinook_complete
-    assert daily.chinook_retention_note_conflict
+    assert daily.chinook_cpue == pytest.approx(106 / 384)
+    assert daily.chinook_complete
+    assert not daily.chinook_retention_note_conflict
     assert daily.coho_cpue == pytest.approx(36 / 384)
 
 
