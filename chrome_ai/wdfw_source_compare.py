@@ -12,10 +12,13 @@ import json
 from pathlib import Path
 
 import pandas as pd
+from bs4 import BeautifulSoup
 
 from .history import published_years
 from .refresh_sources import download_bytes
-from .staging import aggregate_wdfw, parse_wdfw
+from .staging import (
+    SourceFormatError, aggregate_wdfw, date_from_report, parse_wdfw
+)
 
 OFFICIAL_URL = "https://wdfw.wa.gov/fishing/reports/creel/buoy10"
 
@@ -106,6 +109,85 @@ def compare_source_versions(
     }
 
 
+def diagnose_wdfw_html(raw: bytes, *, years=(2015, 2024)) -> list[dict]:
+    """Inspect ALL tables under each year heading, not only the first one.
+
+    This is diagnostic only. A report may visually have all days but place
+    them in multiple HTML tables, so comparing the current parser output
+    against itself cannot detect the missing second table.
+    """
+    soup = BeautifulSoup(raw, "html.parser")
+    result = []
+    for year in years:
+        heads = [
+            h for h in soup.find_all(["h1", "h2", "h3", "h4", "h5", "h6"])
+            if h.get_text(" ", strip=True) == str(year)
+        ]
+        if len(heads) != 1:
+            raise WdfwRevisionError(
+                f"{year}: expected exactly one year heading, got {len(heads)}"
+            )
+        sections = []
+        for node in heads[0].find_all_next(
+            ["table", "h1", "h2", "h3", "h4", "h5", "h6"]
+        ):
+            if node.name.startswith("h") and node.get_text(" ", strip=True).isdigit():
+                if len(node.get_text(" ", strip=True)) == 4:
+                    break
+            if node.name != "table":
+                continue
+            tr = node.find_all("tr")
+            header = (
+                [cell.get_text(" ", strip=True)
+                 for cell in tr[0].find_all(["td", "th"], recursive=False)]
+                if tr else []
+            )
+            date_labels = []
+            parsed_dates = []
+            for row in tr[1:]:
+                cells = row.find_all(["td", "th"], recursive=False)
+                if not cells:
+                    continue
+                label = cells[0].get_text(" ", strip=True)
+                if not label:
+                    continue
+                try:
+                    parsed = date_from_report(label, year)
+                except SourceFormatError:
+                    continue
+                date_labels.append(label)
+                parsed_dates.append(parsed)
+            sections.append({
+                "table_number": len(sections) + 1,
+                "header": header,
+                "raw_table_rows": max(len(tr) - 1, 0),
+                "date_row_count": len(parsed_dates),
+                "first_date": parsed_dates[0] if parsed_dates else None,
+                "last_date": parsed_dates[-1] if parsed_dates else None,
+                "late_august_dates": [
+                    d for d in parsed_dates if d.startswith(f"{year}-08-")
+                    and int(d[-2:]) >= 26
+                ],
+            })
+        rows, rejected = parse_wdfw(raw, year=year)
+        parsed = aggregate_wdfw(rows)
+        parsed_days = set(parsed.date.astype(str))
+        html_days = set().union(
+            *(set(section["late_august_dates"]) for section in sections)
+        )
+        result.append({
+            "year": year, "source_sha256": digest(raw),
+            "parser_daily_rows": len(parsed),
+            "html_tables_in_year_section": len(sections),
+            "tables": sections,
+            "late_august_html_dates_missing_from_parser": sorted(
+                html_days - parsed_days
+            ),
+            "rejected_source_rows": rejected.to_dict(orient="records"),
+        })
+    return result
+
+
 def stage_comparison(
     old_snapshot_dir: Path, output_dir: Path, *,
     fetch=download_bytes,
@@ -156,7 +238,32 @@ def main(argv=None):
     p.add_argument("--output-dir", type=Path, default=Path("artifacts/wdfw_revision_review"))
     p.add_argument("--local-html", type=Path, default=None,
                    help="Optional browser-saved WDFW Buoy 10 webpage HTML if fetch is blocked")
+    p.add_argument("--diagnose", action="store_true",
+                   help="Inspect 2015 rejected rows and every 2024 HTML table "
+                        "in already-downloaded fresh report, no network or writes")
     args = p.parse_args(argv)
+    if args.diagnose:
+        fresh_path = args.output_dir / "wdfw_buoy10_fresh.html"
+        if not fresh_path.is_file():
+            raise SystemExit("Missing fresh saved WDFW snapshot; first run "
+                             "python -m chrome_ai.wdfw_source_compare")
+        results = diagnose_wdfw_html(fresh_path.read_bytes())
+        for item in results:
+            print(f"YEAR {item['year']}: parser={item['parser_daily_rows']} "
+                  f"dates; {item['html_tables_in_year_section']} HTML tables")
+            for table in item["tables"]:
+                print(f" table {table['table_number']}: "
+                      f"{table['date_row_count']} date rows "
+                      f"({table['first_date']} .. {table['last_date']}); "
+                      f"late-Aug dates={table['late_august_dates']}")
+                print(f"   headers={table['header']}")
+            print("late August dates present in raw HTML but missed by "
+                  "parser:", item["late_august_html_dates_missing_from_parser"])
+            print("rejected source rows:", json.dumps(
+                item["rejected_source_rows"], ensure_ascii=False
+            ))
+        print("Diagnosis only: archived source, staged data and models unchanged.")
+        return
     fetch = download_bytes
     if args.local_html is not None:
         fetch = lambda _url: args.local_html.read_bytes()
