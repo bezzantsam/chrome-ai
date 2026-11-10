@@ -58,11 +58,32 @@ def load_odfw_reports(folder: Path) -> tuple[pd.DataFrame, list[dict]]:
             raise IntegrationError(f"ODFW {year}: source method or year mismatch")
         if not data["approved_for_modeling"].eq(False).all():
             raise IntegrationError("Unexpected change to ODFW source approval status")
+        dates = pd.to_datetime(data["date"], errors="coerce")
+        if (dates.isna().any() or not dates.dt.year.eq(year).all()
+                or dates.dt.strftime("%Y-%m-%d").duplicated().any()
+                or dates.dt.month.eq(8).sum() != 31):
+            raise IntegrationError(f"ODFW {year}: invalid or incomplete daily date coverage")
+        if not data["sampling_status"].isin(
+            ["observed_effort", "zero_effort_not_model_label"]
+        ).all():
+            raise IntegrationError(f"ODFW {year}: unrecognized sampling status")
         frames.append(data)
-        audit.append({"year": year, "status": "verified_staged",
-                      "basis": basis, "daily_rows": len(data)})
-    if not frames:
-        raise IntegrationError("No verified ODFW PDF reports available")
+        audit.append({
+            "year": year, "status": "verified_staged",
+            "basis": basis, "daily_rows": len(data),
+            "raw_pdf_sha256": info["raw_sha256"],
+            "source_url": info.get("source_url"),
+            "excluded_incomplete_date_labels": info.get(
+                "excluded_incomplete_date_labels", []
+            ),
+        })
+    if len(frames) != len(REPORT_YEARS):
+        missing = [item["year"] for item in audit
+                   if item["status"] != "verified_staged"]
+        raise IntegrationError(
+            f"ODFW expected all {len(REPORT_YEARS)} official report years; "
+            f"missing/unverified years: {missing}. No partial-source model views."
+        )
     result = pd.concat(frames, ignore_index=True).sort_values("date")
     if result.date.duplicated().any():
         raise IntegrationError("ODFW dates duplicated across year reports")
@@ -176,6 +197,12 @@ def write_views(
     if audit.get("ready_for_modeling") is not False:
         raise IntegrationError("Expected unapproved WDFW research backfill")
     wdfw = pd.read_csv(wdfw_file)
+    if not set(["date", "chinook_kept", "coho_kept",
+                "chinook_anglers", "coho_anglers"]).issubset(wdfw.columns):
+        raise IntegrationError("WDFW historical source lacks required catch/effort columns")
+    if (pd.to_datetime(wdfw["date"], errors="coerce").isna().any()
+            or wdfw["date"].duplicated().any()):
+        raise IntegrationError("WDFW historical source has invalid/duplicate dates")
     years = set(pd.to_datetime(pd.concat(
         [odfw.date, wdfw.date], ignore_index=True
     )).dt.year.astype(int))
@@ -196,12 +223,41 @@ def write_views(
         }
     matched_path = out / "matched_dates_cross_agency_audit.csv"
     paired.to_csv(matched_path, index=False)
+    qa_rows = []
+    for source_name, frame in views.items():
+        dates = pd.to_datetime(frame["date"])
+        for year, block in frame.groupby(dates.dt.year, sort=True):
+            qa_rows.append({
+                "source": source_name,
+                "year": int(year),
+                "daily_rows": len(block),
+                "august_rows": int(pd.to_datetime(block["date"]).dt.month.eq(8).sum()),
+                "chinook_target_observed_days": int(
+                    block["chinook_cpue" if source_name == "wdfw" else
+                          ("chinook_sample_encounter_cpue" if source_name == "odfw_sampled"
+                           else "chinook_encounter_cpue")].notna().sum()
+                ),
+                "coho_target_observed_days": int(
+                    block["coho_cpue" if source_name == "wdfw" else
+                          ("coho_sample_encounter_cpue" if source_name == "odfw_sampled"
+                           else "coho_encounter_cpue")].notna().sum()
+                ),
+                "review_required": True,
+            })
+    qa_path = out / "source_year_coverage_review.csv"
+    pd.DataFrame(qa_rows).sort_values(["source", "year"]).to_csv(
+        qa_path, index=False
+    )
     manifest = {
         "created_utc": datetime.now(timezone.utc).isoformat(),
         "approved_for_training": False,
         "review_required": True,
         "sources": odfw_sources,
+        "wdfw_historical_audit_sha256": _digest(audit_path),
+        "wdfw_staged_daily_sha256": _digest(wdfw_file),
+        "wdfw_source_audit_errors": audit.get("errors", []),
         "views": entries,
+        "source_year_coverage_sha256": _digest(qa_path),
         "matched_agency_days": len(paired),
         "matched_agency_audit_sha256": _digest(matched_path),
         "warning": "The same dates must not be counted as independent fishing "
