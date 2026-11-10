@@ -203,7 +203,7 @@ def year_block_sensitivity(
         if (n < MIN_INDEPENDENT_YEARS
                 or group.holdout_year.duplicated().any()
                 or not group.test_days.ge(3).all()
-                or not group[["seasonal_mae", "model_mae"]].ge(0).all()
+                or not group[["seasonal_mae", "model_mae"]].ge(0).all().all()
                 or group[["seasonal_mae", "model_mae"]].isna().any().any()):
             raise EvaluationReportError("Insufficient/invalid year-cluster scores")
         days = group.test_days.to_numpy(dtype=float)
