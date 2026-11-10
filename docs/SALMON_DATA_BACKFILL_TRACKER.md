@@ -213,3 +213,12 @@ git fetch origin refs/heads/feature/staged-source-ingestion && git merge --ff-on
 ~~~
 
 Await the user's actual local WDFW QA summary to interpret the 2017 Coho 37 invalid-label days, 2020 incomplete August coverage, 2024 25/31 listed August dates, and 2015/2025 WDFW anomalies before any model approvals. The existing Oregon 2023–2026 (363 rows) and NOAA ENSO candidate integrations remain unchanged.
+
+
+## Source QA follow-up: 2020 singular Comment column and closure/kept conflict
+
+**November 10, 2026 Mac QA:** all 128 tests passed; source-based WDFW August QA showed 2015 25 Chinook/27 Coho observed August days, 2017 24/24, 2020 13/13, 2024 24/24 and 2025 29/29; 2020 source lists **22/31 August days**, 2024 lists **25/31**. The earlier 2017 figure of 37 Coho incomplete/closed rows covered its full report duration, not August alone.
+
+An additional check of the official WDFW Buoy 10 creel page exposed a genuine parsing vulnerability: **the 2020 table labels its regulation notes column \`Comment\` (singular)**, which our prior parser ignored. The 2020 August 27 source row reports **106 Chinook kept** yet has **\`Chinook retention closed\`** in the source note. This is **contradictory/ambiguous source text**, not automatically a proven closure effective date. Current revised staging catches singular \`Comment\`, flags positive kept fish plus closure language as \`chinook_retention_note_conflict\` (or Coho equivalent), excludes the resulting catch observation from model labels, and emits a distinct \`retention_note_conflicts_with_kept_catch\` audit reason for manual check against historical emergency rules. Older staged CSVs must be **reparsed from the verified original source HTML** to benefit; current script offers \`python -m chrome_ai.salmon_quality_audit --refresh-historical\` to accomplish that without stopping at known historical warning exit codes. The 2020 report also identifies **August 14 as its opener**; do not infer pre-opener daily catch from dates not listed. Official preliminary source: https://wdfw.wa.gov/fishing/reports/creel/buoy10.
+
+After regeneration, \`artifacts/model_views\` is stale until \`python -m chrome_ai.dual_source_views --climate-dir artifacts/climate\` regenerates its WDFW labels and the independent Oregon/ENSO research views. **No model training or approval**. Investigate 2024's six unlisted August days and 2015/2025 anomaly source rows next, with original effective regulation dates before any claims.
