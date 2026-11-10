@@ -93,6 +93,12 @@ def historical_backfill(
                 "suspicious_days": len(suspect),
                 "retention_note_conflict_days": len(contradictory_notes),
                 "retention_note_conflict_dates": contradictory_notes.date.tolist(),
+                "chinook_documented_illegal_retention_days": int(
+                    daily["chinook_illegal_retention_documented"].eq(True).sum()
+                ),
+                "chinook_documented_illegal_kept_fish": float(
+                    daily["chinook_documented_illegal_kept"].sum(min_count=1)
+                ) if daily["chinook_documented_illegal_kept"].notna().any() else None,
                 "chinook_observed_days": int(daily["chinook_cpue"].notna().sum()),
                 "coho_observed_days": int(daily["coho_cpue"].notna().sum()),
                 "chinook_missing_days": int(daily["chinook_cpue"].isna().sum()),
