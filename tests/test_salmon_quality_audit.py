@@ -1,0 +1,109 @@
+import hashlib
+import json
+
+import pandas as pd
+import pytest
+
+from chrome_ai.salmon_quality_audit import (
+    SalmonQualityError, audit_august, write_quality_audit,
+)
+from chrome_ai.staging import aggregate_wdfw, parse_wdfw
+
+
+WDFW_HTML = """
+<html><body><h2>2026</h2><table>
+<tr><th>Date</th><th>Boats</th><th>Anglers</th>
+<th>Chinook Kept</th><th>Coho Kept</th><th>Comments</th></tr>
+<tr><td>Aug 1</td><td>3</td><td>10</td><td>2</td><td>0</td><td></td></tr>
+<tr><td>Aug 2</td><td>0</td><td>No Sample</td>
+<td>No Sample</td><td>No Sample</td><td></td></tr>
+<tr><td>Aug 3</td><td>3</td><td>8</td><td>Retention closed</td>
+<td>3</td><td>Chinook retention closed</td></tr>
+<tr><td>Aug 4</td><td>3</td><td>10</td><td>2</td>
+<td>Retention closed</td><td>Coho retention closed</td></tr>
+</table></body></html>
+"""
+
+
+def source_and_daily():
+    source, rejects = parse_wdfw(WDFW_HTML, 2026)
+    assert rejects.empty
+    return source, aggregate_wdfw(source)
+
+
+def test_august_species_specific_reasons_do_not_turn_missing_into_zeros():
+    source, daily = source_and_daily()
+    detail, summary = audit_august(source, daily, years=[2026])
+    assert len(detail) == 31
+    assert not detail.approved_for_modeling.any()
+    table = detail.set_index("date")
+    assert table.loc["2026-08-01", "coho_reason"] == "observed_retained_cpue"
+    assert table.loc["2026-08-01", "coho_observed_cpue"] == 0.0
+    assert table.loc["2026-08-02", "coho_reason"] == "not_sampled_or_zero_effort"
+    assert pd.isna(table.loc["2026-08-02", "coho_observed_cpue"])
+    assert table.loc["2026-08-03", "chinook_reason"] == "retention_closed_or_release_only"
+    assert table.loc["2026-08-03", "coho_reason"] == "observed_retained_cpue"
+    assert table.loc["2026-08-04", "coho_reason"] == "retention_closed_or_release_only"
+    assert table.loc["2026-08-05", "coho_reason"] == "not_listed_in_agency_report"
+    assert not table.loc["2026-08-05", "listed_in_wdfw_source"]
+    assert pd.isna(table.loc["2026-08-05", "chinook_observed_cpue"])
+    assert int(summary.iloc[0].coho_observed_august_days) == 2
+    assert int(summary.iloc[0].coho_closed_or_release_only_august_days) == 1
+    assert int(summary.iloc[0].unlisted_august_dates) == 27
+    assert "Chinook retention closed" in table.loc["2026-08-03", "source_notes"]
+
+
+def test_cannot_use_wrong_completeness_or_unmatched_source_rows():
+    source, daily = source_and_daily()
+    changed = daily.copy()
+    changed.loc[0, "chinook_complete"] = False
+    with pytest.raises(SalmonQualityError, match="CPUE populated despite incomplete"):
+        audit_august(source, changed, years=[2026])
+    changed = daily.iloc[:-1]
+    with pytest.raises(SalmonQualityError, match="unmatched"):
+        audit_august(source, changed, years=[2026])
+    changed = source.copy()
+    changed["sample_valid"] = "FALSEISH"
+    with pytest.raises(SalmonQualityError, match="boolean"):
+        audit_august(changed, daily, years=[2026])
+
+
+def test_reject_mismatched_years_and_duplicate_daily_records():
+    source, daily = source_and_daily()
+    bad = daily.copy()
+    bad.loc[0, "year"] = 2025
+    with pytest.raises(SalmonQualityError, match="date/year mismatch"):
+        audit_august(source, bad, years=[2026])
+    with pytest.raises(SalmonQualityError, match="Duplicate"):
+        audit_august(source, pd.concat([daily, daily.iloc[[0]]]), years=[2026])
+    with pytest.raises(SalmonQualityError, match="2014"):
+        audit_august(source, daily, years=[2027])
+
+
+def test_review_manifest_validates_original_html_and_writes_no_model(tmp_path):
+    snapshot = tmp_path / "source_refresh"
+    historical = tmp_path / "historical"
+    output = tmp_path / "audit"
+    snapshot.mkdir()
+    historical.mkdir()
+    origin = snapshot / "wdfw_buoy10_index.html"
+    origin.write_text(WDFW_HTML)
+    source, daily = source_and_daily()
+    source.to_csv(historical / "wdfw_all_years_source_rows.csv", index=False)
+    daily.to_csv(historical / "wdfw_daily_retained_cpue_2014_2026.csv", index=False)
+    historical_audit = historical / "historical_audit.json"
+    historical_audit.write_text(json.dumps({
+        "source_sha256": hashlib.sha256(origin.read_bytes()).hexdigest(),
+        "ready_for_modeling": False,
+        "errors": ["2025: suspicious WDFW sample requires review"],
+    }))
+    report = write_quality_audit(historical, snapshot, output)
+    assert len(report["detail"]) == 13 * 31
+    assert report["manifest"]["status"] == "review_required"
+    assert not report["manifest"]["approved_for_modeling"]
+    assert report["manifest"]["historical_warnings"]
+    assert (output / "wdfw_august_date_reasons.csv").is_file()
+    assert (output / "wdfw_august_year_summary.csv").is_file()
+    origin.write_text(WDFW_HTML + "<!-- tampered -->")
+    with pytest.raises(SalmonQualityError, match="differs"):
+        write_quality_audit(historical, snapshot, output)
