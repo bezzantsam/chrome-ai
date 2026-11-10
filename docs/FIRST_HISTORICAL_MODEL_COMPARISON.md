@@ -129,3 +129,20 @@ python -m chrome_ai.seasonal_climatology
 ~~~
 
 Output \`outputs/seasonal_baseline_comparison/\`: \`seasonal_comparison_summary.csv\`, \`yearly_seasonal_comparison.csv\`, \`seasonal_baseline_daily_predictions.csv\`, and a SHA-linked \`seasonal_comparison_manifest.json\`. The script never alters the original research scores, trains any estimators, saves model binaries, marks inputs approved or deploys predictions. The previously best **Ridge + tides / Chinook** and **depth-2 tree + calendar / Coho** are *post-hoc historical selections*; skill against the stronger baseline must still be evaluated, and 2027 prospective results remain untouched.
+
+
+## Verified real-data seasonal-baseline comparison (Mac)
+
+The user's Mac completed `python -m chrome_ai.seasonal_climatology` with **163 passing tests**. Against the **prior-year ±5-August-day seasonal CPUE baseline** (instead of the weaker training mean):
+
+| Outcome | Historical model selected from the same test years | Historical holdout years | Days scored | Seasonal baseline pooled MAE | Model pooled MAE | MAE reduction vs seasonal | Years beating seasonal |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| WDFW Chinook retained CPUE | Ridge + calendar and predicted tide heights/range | 11 | 276 | 0.1127 | 0.1022 | **9.34%** | **9/11** |
+| WDFW Coho retained CPUE | Depth-2 tree + calendar | 11 | 289 | 0.1586 | 0.1585 | **0.10%** | **6/11** |
+
+Among alternative Chinook models, gradient boosting + tides achieved **8.37%**, random forest + tides **8.24%**, and depth-3 tree + tides **7.35%** lower MAE than the seasonal baseline; each is provisional. For Coho, the alternatives printed all scored *worse* than the seasonal baseline.
+
+**Interpretation:** Historical Ridge + predicted tides is the present leading Chinook research candidate, but not a production or prospective winner. Coho's near-tie does not justify replacing a simpler seasonal benchmark. Ridge/tide height results must not be conflated with the separately frozen **2027 sunrise tidal-phase test**.
+
+See **[Chrome AI portfolio scorecard and model interpretation](PORTFOLIO_MODEL_RESULTS.md)** for the public-facing report, including sampling limits, conservation of illegal-retention catch evidence, historical data/season caveats, and audit trail.
+
