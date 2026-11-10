@@ -94,3 +94,19 @@ ignored by Git and stay on the user's Mac.
    reproducible final training and serialization, versioned model card,
    CLI/API predictions, scheduled source refresh, user-facing deployment, and
    prospective 2027 test reporting.
+
+
+## Verified real-data Mac run — first historical scores
+
+User ran the SHA-linked research pipeline on original local WDFW history after resolving the 2015 two-strata continuation; **154 synthetic tests passed** on Mac, then \`chrome_ai.provisional_eval\` completed with the following **real retrospective WDFW retained-CPUE** results:
+
+| Species | Historical holdout fishing years | Held-out fishing days | Mean-only pooled MAE | Best observed algorithm | Best observed features | Best pooled MAE | Lower MAE vs mean | Years beating mean |
+| --- | ---: | ---: | ---: | --- | --- | ---: | ---: | ---: |
+| Chinook | 11 | 276 | 0.1133 | Ridge | August calendar + NOAA predicted high, low and tide range | 0.1022 | ~9.8% | 10/11 |
+| Coho | 11 | 289 | 0.1876 | Depth-2 tree | August calendar day only | 0.1585 | ~15.5% | 9/11 |
+
+**Within-model tides comparison:** Chinook Ridge calendar-only MAE **0.1122** vs calendar+tides **0.1022** (about 8.9% less). Coho depth-2 tree calendar-only **0.1585** vs calendar+tides **0.1735** (about 9.5% *more* error). The simple mean baseline can be weak for salmon with seasonal run peaks, so this is not evidence that all ML models or tide features will beat a strong preseason seasonal baseline. These are different source-targets and historical model choices; **do not generalize as a quantified chance to catch a salmon**. The tides here are predicted daily **heights/range**, not the separately frozen *sunrise high/low-tide timing* hypothesis. That 2027 prospective experiment remains untouched.
+
+Caveats: model selection and feature screening occurred after repeated inspection of the same 2014–2026 archive, so the reported 11 year folds are **retrospective temporal holdouts, not pristine prospective validation**. Calendar years can have differing regulations/retention availability, source sampling and fishing intensity; random year differences may affect results. Neighboring fishing dates within a year are not independent replicates. The models are temporary unsaved research fits from source rows still explicitly unapproved for production.
+
+Next diagnostic tool: \`python -m chrome_ai.yearly_diagnostics\`, which verifies source-score output SHA hashes, compares annual MAE on identical fishing days for calendar Ridge/tree versus calendar+tide Ridge/tree, displays the strongest and weakest seasons, and saves \`outputs/first_historical_comparison/year_by_year_diagnostics.csv\`. Its chosen models are explicitly **post hoc**, and it cannot approve, refit or deploy anything. Inspect this before deciding whether a year or a model is genuinely stable.
