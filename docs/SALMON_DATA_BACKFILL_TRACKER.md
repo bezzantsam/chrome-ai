@@ -161,3 +161,9 @@ git fetch origin refs/heads/feature/staged-source-ingestion && git merge --ff-on
 ~~~
 
 No data is automatically approved and no models train. Await the actual Mac output before claiming completed live import/joins.
+
+## Verified Mac milestone — Oregon/Washington plus ENSO integrated (November 10, 2026)
+
+User's terminal run of `git fetch origin refs/heads/feature/staged-source-ingestion && git merge --ff-only FETCH_HEAD && python -m pytest tests -q && python -m chrome_ai.enso_history && python -m chrome_ai.dual_source_views --climate-dir artifacts/climate` succeeded. There were **124 passing local tests**; NOAA CPC RONI and ONI each staged **921 overlapping three-month seasonal index rows over 1950–2026**, and the derived climate candidate table has **13 retrospective fishing-year lag rows (2014–2026)**. Source-specific tide-joined candidate model views now have **742 WDFW retained-CPUE rows**, **275 ODFW estimated encounter rows** (2023, 2025, 2026) and **88 ODFW sampled encounter rows** (2024). **197 calendar dates** matched between the independent state reporting datasets. The NOAA ENSO variables are **candidate-only** for both Chinook and Coho: no source is automatically approved for training and the calendar/tides baseline is unchanged.
+
+Next: inspect `artifacts/model_views/source_year_coverage_review.csv`, `source_model_views_manifest.json` and `matched_dates_cross_agency_audit.csv`. Audit species-specific Chinook/Coho observed coverage, WDFW 2015/2025 anomalies, ODFW November excluded labels and closures/effort before fitting models. Retrospective ENSO vintages do not prove a delayed salmon-return association.
