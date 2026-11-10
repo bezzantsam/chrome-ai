@@ -202,3 +202,27 @@ def test_end_to_end_review_only_views_include_four_years_and_paired_dates(
     assert paired["date"].is_unique
     assert len(paired) == 4
     assert not paired["approved_for_modeling"].any()
+
+
+
+def test_washington_unsampled_or_closed_coho_is_missing_not_zero():
+    wa = _wa()
+    wa["coho_complete"] = [False, True, False]
+    # One day closed/incomplete with retained count 0, a second legitimately
+    # sampled zero, and a third with apparent catches but invalid coverage.
+    wa["coho_kept"] = [0, 0, 3]
+    views = build_review_only_views(_oregon(), wa, _tides())
+    coho = views["wdfw"]["coho_cpue"]
+    assert pd.isna(coho.iloc[0])
+    assert coho.iloc[1] == 0.0
+    assert pd.isna(coho.iloc[2])
+    # Oregon encounters are independently observed; a WA closure cannot
+    # suppress Oregon's released Coho reports on the same day.
+    assert views["odfw_estimated"].iloc[0]["coho_encounter_cpue"] == pytest.approx(.3)
+
+
+def test_coho_complete_requires_real_boolean_or_fails_closed():
+    wa = _wa()
+    wa["coho_complete"] = ["False", "Unknown", "True"]
+    with pytest.raises(IntegrationError, match="coho completeness flags"):
+        build_review_only_views(_oregon(), wa, _tides())
