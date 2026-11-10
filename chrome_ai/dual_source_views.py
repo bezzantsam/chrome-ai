@@ -147,7 +147,19 @@ def build_review_only_views(
                 # WDFW retained CPUE only; never impute unreported releases.
                 denom = pd.to_numeric(joined[f"{fish}_anglers"], errors="coerce")
                 kept = pd.to_numeric(joined[f"{fish}_kept"], errors="coerce")
-                joined[f"{fish}_cpue"] = kept / denom.where(denom > 0)
+                valid = denom.gt(0) & kept.notna()
+                # WDFW aggregate marks unsampled, incomplete, or retention
+                # restriction days as invalid. These must not become "zero
+                # Coho" (or Chinook) training targets, even when catch is 0.
+                complete_col = f"{fish}_complete"
+                if complete_col in joined:
+                    complete = joined[complete_col]
+                    if not complete.isin([True, False]).all():
+                        raise IntegrationError(
+                            f"WDFW {fish} completeness flags are not boolean"
+                        )
+                    valid &= complete.eq(True)
+                joined[f"{fish}_cpue"] = (kept / denom.where(valid))
         grouped[name] = joined.sort_values("date").reset_index(drop=True)
     return grouped
 
@@ -241,6 +253,19 @@ def write_views(
                     block["coho_cpue" if source_name == "wdfw" else
                           ("coho_sample_encounter_cpue" if source_name == "odfw_sampled"
                            else "coho_encounter_cpue")].notna().sum()
+                ),
+                "coho_incomplete_or_closed_wdfw_days": (
+                    int(block["coho_complete"].eq(False).sum())
+                    if source_name == "wdfw" and "coho_complete" in block
+                    else None
+                ),
+                "coho_days_with_releases_reported": (
+                    int(pd.to_numeric(block["coho_released"], errors="coerce").gt(0).sum())
+                    if source_name.startswith("odfw") else None
+                ),
+                "coho_zero_effort_odfw_days": (
+                    int(pd.to_numeric(block["effort_count"], errors="coerce").eq(0).sum())
+                    if source_name.startswith("odfw") else None
                 ),
                 "review_required": True,
             })
