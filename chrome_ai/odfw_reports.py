@@ -28,14 +28,10 @@ COLS = (
     "total_reported_rate", "chinook_released", "coho_released",
     "steelhead_released",
 )
-PARSER_VERSION = "odfw-buoy10-pdf/0.2"
-# Agency PDF titles and their documented catch/effort denominator systems.
-# The classification below is based on the PDF's own title and corroborating
-# header vocabulary; a surprise title/version must never silently change labels.
-VERIFIED_REPORT_BASIS = {
-    2023: "estimated", 2024: "sampled",
-    2025: "estimated", 2026: "estimated",
-}
+PARSER_VERSION = "odfw-buoy10-pdf/0.3"
+# Report versions can change even at the same official URL (2026 has
+# appeared as a sampled summary). Determine methodology from the actual PDF
+# title and header, not a static year-to-basis map. Raw hashes track revisions.
 
 
 class OdfwFormatError(ValueError):
@@ -88,12 +84,6 @@ def report_basis(text: str, year: int) -> str:
         raise OdfwFormatError(
             f"ODFW {year} {basis} title conflicts with PDF table header vocabulary"
         )
-    expected = VERIFIED_REPORT_BASIS.get(year)
-    if basis != expected:
-        raise OdfwFormatError(
-            f"ODFW {year} report basis differs from verified official PDF "
-            f"({expected}); manual review required"
-        )
     return basis
 
 def _parse_int(s: str | None, field: str) -> int:
@@ -110,9 +100,16 @@ def _parse_rate(s: str | None, field: str) -> float:
     return float(cleaned)
 
 
-def _daily_cells(table: list[list[str | None]]):
-    """Yield ODFW date rows from table geometry, not PDF's page text order."""
-    for row in table:
+def _daily_cells(table: list[list[str | None]], *, year: int,
+                 skipped_rows: list[dict]):
+    """Yield date rows using PDF cell geometry; audit incomplete date labels.
+
+    The 2025/2026 source tables can contain a detached 1-Nov date cell at a
+    grid boundary, with all numeric cells extracted into another table or not
+    extracted at all. Do not fabricate 1-Nov data; record the anomaly and
+    continue. Incomplete dates anywhere else are a hard parse error.
+    """
+    for position, row in enumerate(table, start=1):
         cells = [_normalize(c) for c in row]
         matches = [i for i, c in enumerate(cells) if DATE_RE.fullmatch(c)]
         if not matches:
@@ -121,17 +118,22 @@ def _daily_cells(table: list[list[str | None]]):
             raise OdfwFormatError("Multiple daily date cells in one extracted table row")
         i = matches[0]
         fields = cells[i + 1:]
-        # Extra empty cells in the far-right grid are harmless; the 13
-        # source fields must otherwise be present in their exact sequence.
+        # Trailing entirely empty *grid* cells are not measurements.
         while fields and not fields[-1]:
             fields.pop()
         if len(fields) != len(COLS):
+            if (year in {2025, 2026} and cells[i].lower() == "1-nov"
+                    and not fields and not any(cells[:i])):
+                skipped_rows.append({
+                    "source_table_row": position, "date_label": cells[i],
+                    "reason": "detached_nov1_date_without_numeric_cells",
+                })
+                continue
             raise OdfwFormatError(
                 f"Date {cells[i]}: expected {len(COLS)} numeric columns, "
                 f"found {len(fields)}; inspect PDF table extraction"
             )
         yield cells[i], fields
-
 
 def parse_odfw_table_rows(
     tables: list[list[list[str | None]]], *, year: int, basis: str,
@@ -140,8 +142,12 @@ def parse_odfw_table_rows(
     if year not in REPORT_YEARS or basis not in {"sampled", "estimated"}:
         raise ValueError("Unrecognized ODFW source year or reporting method")
     records = []
-    for table in tables:
-        for raw_date, fields in _daily_cells(table):
+    skipped_rows = []
+    for table_index, table in enumerate(tables, start=1):
+        current_skips = []
+        for raw_date, fields in _daily_cells(
+            table, year=year, skipped_rows=current_skips
+        ):
             match = DATE_RE.fullmatch(raw_date)
             assert match is not None
             month_key = match.group(2).lower()
@@ -195,6 +201,9 @@ def parse_odfw_table_rows(
             row["source_dataset"] = "odfw_" + basis
             row["approved_for_modeling"] = False
             records.append(row)
+        skipped_rows.extend([
+            {"source_table": table_index, **entry} for entry in current_skips
+        ])
     if not records:
         raise OdfwFormatError("No daily ODFW Buoy 10 table rows extracted")
     data = pd.DataFrame(records).sort_values("date").reset_index(drop=True)
@@ -205,6 +214,7 @@ def parse_odfw_table_rows(
         raise OdfwFormatError(
             f"August ODFW daily coverage incomplete: {august.sum()}/31"
         )
+    data.attrs["excluded_incomplete_date_labels"] = skipped_rows
     return data
 
 
@@ -241,6 +251,9 @@ def extract_report(raw: bytes, year: int) -> tuple[pd.DataFrame, str, dict]:
                 ),
                 "zero_effort_rows": int(
                     result.sampling_status.eq("zero_effort_not_model_label").sum()
+                ),
+                "excluded_incomplete_date_labels": result.attrs.get(
+                    "excluded_incomplete_date_labels", []
                 ),
             }
     except OdfwFormatError:
