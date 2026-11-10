@@ -41,7 +41,7 @@ def test_identifies_sampled_vs_estimated_tables_from_headers():
     with pytest.raises(OdfwFormatError, match="year/area"):
         report_basis(est, 2026)
     with pytest.raises(OdfwFormatError, match="uniquely distinguish"):
-        report_basis(est + " " + sampled, 2025)
+        report_basis(est + " " + sampled.replace("2024", "2025"), 2025)
 
 
 def test_2023_to_2026_official_pdf_addresses_only():
@@ -109,3 +109,33 @@ def test_non_pdf_download_is_preserved_as_failed_not_approved(tmp_path):
     assert not item["approved_for_modeling"]
     assert (tmp_path / "odfw_buoy10_2026_raw.pdf").exists()
     assert not (tmp_path / "odfw_buoy10_2026_staged.csv").exists()
+
+
+
+@pytest.mark.parametrize("year,basis,title,phrases", [
+    (2023, "estimated", "Catch Summary Report",
+     "Est. Angler Trips Estimated Retained Catch Estimated Released Catc"),
+    (2024, "sampled", "Sample Summary Report",
+     "Anglers Sampled Kept Fish Sampled Released Fish Reported"),
+    (2025, "estimated", "Catch Summary Report",
+     "Est. Angler Trips Estimated Retained Catch Estimated Released Catc"),
+    (2026, "estimated", "Catch Summary Report",
+     "Est. Angler Trips Estimated Retained Catch Estimated Released Catc"),
+])
+def test_official_title_report_basis_survives_pdf_multicolumn_header_interleaving(
+    year, basis, title, phrases,
+):
+    # PDF reading-order can break exact consecutive phrases; verification
+    # looks at the agency title plus required *un-ordered* header vocabulary.
+    scrambled = " ".join(reversed(phrases.split()))
+    text = f"{year} Oregon Buoy 10 {title} Date Chinook Coho Total {scrambled}"
+    assert report_basis(text, year) == basis
+
+
+def test_unexpected_report_methodology_for_known_year_fails_closed():
+    misleading = (
+        "2024 Oregon Buoy 10 Catch Summary Report Estimated Angler Trips "
+        "Estimated Retained Catch Estimated Released Catch"
+    )
+    with pytest.raises(OdfwFormatError, match="differs from verified"):
+        report_basis(misleading, 2024)
