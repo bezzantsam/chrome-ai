@@ -19,16 +19,21 @@ class SalmonQualityError(ValueError):
     """The WDFW research source or its audit lineage is inconsistent."""
 
 
-BOOLEAN_COLUMNS = ("sample_valid", "chinook_closed", "coho_closed")
+BOOLEAN_COLUMNS = (
+    "sample_valid", "chinook_closed", "coho_closed",
+    "chinook_retention_note_conflict", "coho_retention_note_conflict",
+)
 REQUIRED_SOURCE = {
     "date", "year", "source_row", "sample_valid", "chinook_closed",
     "coho_closed", "chinook_kept", "coho_kept", "anglers",
+    "chinook_retention_note_conflict", "coho_retention_note_conflict",
     "retention_notes",
 }
 REQUIRED_DAILY = {
     "date", "year", "sample_rows",
     "chinook_complete", "coho_complete",
     "chinook_cpue", "coho_cpue",
+    "chinook_retention_note_conflict", "coho_retention_note_conflict",
 }
 
 
@@ -63,7 +68,10 @@ def audit_august(
     if not REQUIRED_DAILY.issubset(daily.columns):
         raise SalmonQualityError(f"Missing WDFW daily fields: {sorted(REQUIRED_DAILY - set(daily))}")
     source = _require_booleans(source, BOOLEAN_COLUMNS)
-    daily = _require_booleans(daily, ("chinook_complete", "coho_complete"))
+    daily = _require_booleans(daily, (
+        "chinook_complete", "coho_complete",
+        "chinook_retention_note_conflict", "coho_retention_note_conflict"
+    ))
     for name, frame in (("source", source), ("daily", daily)):
         parsed = pd.to_datetime(frame["date"], errors="coerce")
         if (parsed.isna().any()
@@ -107,8 +115,19 @@ def audit_august(
                 completed = record is not None and bool(record[f"{fish}_complete"])
                 if observed and not completed:
                     raise SalmonQualityError(f"{day}: {fish} CPUE populated despite incomplete flag")
+                source_conflict = bool(
+                    block is not None
+                    and block[f"{fish}_retention_note_conflict"].any()
+                )
+                if source_conflict and observed:
+                    raise SalmonQualityError(
+                        f"{day}: {fish} retention conflict still has a model CPUE"
+                    )
+                result[f"{fish}_retention_note_conflict"] = source_conflict
                 if block is None:
                     reason = "not_listed_in_agency_report"
+                elif source_conflict:
+                    reason = "retention_note_conflicts_with_kept_catch"
                 elif observed:
                     reason = "observed_retained_cpue"
                 elif block[f"{fish}_closed"].any():
@@ -140,6 +159,9 @@ def audit_august(
             )
             rec[f"{fish}_closed_or_release_only_august_days"] = int(
                 group[col].eq("retention_closed_or_release_only").sum()
+            )
+            rec[f"{fish}_retention_conflict_august_days"] = int(
+                group[col].eq("retention_note_conflicts_with_kept_catch").sum()
             )
             rec[f"{fish}_unsampled_august_days"] = int(
                 group[col].isin(["not_sampled_or_zero_effort",
@@ -202,7 +224,17 @@ def main(argv=None) -> None:
     parser.add_argument("--historical-dir", type=Path, default=Path("artifacts/historical"))
     parser.add_argument("--snapshot-dir", type=Path, default=Path("artifacts/source_refresh"))
     parser.add_argument("--output-dir", type=Path, default=Path("artifacts/quality_audit"))
+    parser.add_argument("--refresh-historical", action="store_true",
+                        help="Reparse verified WDFW source HTML into review-only history before the audit")
     args = parser.parse_args(argv)
+    if args.refresh_historical:
+        from .history import historical_backfill
+        history = historical_backfill(
+            args.snapshot_dir, args.historical_dir
+        )
+        print("WDFW historical reparse complete; "
+              f"{len(history['errors'])} source QA warnings retained. "
+              "Unapproved data only.")
     report = write_quality_audit(
         args.historical_dir, args.snapshot_dir, args.output_dir
     )
