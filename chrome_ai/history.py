@@ -80,12 +80,19 @@ def historical_backfill(
             # sampled angler; keep the anomalous raw row for inspection.
             suspect = daily.loc[(daily["chinook_cpue"] > 2.0)
                                 | (daily["coho_cpue"] > 3.0)].copy()
-            status = ("needs_review" if not rejected.empty or not suspect.empty
+            contradictory_notes = daily.loc[
+                daily["chinook_retention_note_conflict"]
+                | daily["coho_retention_note_conflict"]
+            ].copy()
+            status = ("needs_review" if not rejected.empty
+                      or not suspect.empty or not contradictory_notes.empty
                       else "staged_needs_review")
             audits.append({
                 "year": year, "status": status, "source_rows": len(rows),
                 "daily_rows": len(daily), "rejected_rows": len(rejected),
                 "suspicious_days": len(suspect),
+                "retention_note_conflict_days": len(contradictory_notes),
+                "retention_note_conflict_dates": contradictory_notes.date.tolist(),
                 "chinook_observed_days": int(daily["chinook_cpue"].notna().sum()),
                 "coho_observed_days": int(daily["coho_cpue"].notna().sum()),
                 "chinook_missing_days": int(daily["chinook_cpue"].isna().sum()),
@@ -98,6 +105,11 @@ def historical_backfill(
                 errors.append(f"{year}: {len(rejected)} rejected source rows")
             if not suspect.empty:
                 errors.append(f"{year}: {len(suspect)} suspect fish-per-angler observations")
+            if not contradictory_notes.empty:
+                errors.append(
+                    f"{year}: {len(contradictory_notes)} retention-note/catch "
+                    f"conflicts on {', '.join(contradictory_notes.date)}"
+                )
             rows_frames.append(rows)
             daily_frames.append(daily)
         except (ValueError, KeyError) as exc:
