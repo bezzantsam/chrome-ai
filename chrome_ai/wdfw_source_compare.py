@@ -88,6 +88,11 @@ def compare_source_versions(
         rows.append({
             "year": year,
             "old_dates": len(before), "new_dates": len(after),
+            "august_expected_days": 31,
+            "new_august_unlisted_dates": [
+                f"{year}-08-{day:02d}" for day in range(1, 32)
+                if f"{year}-08-{day:02d}" not in after.index
+            ],
             "old_source_rows": old["source_rows"],
             "new_source_rows": new["source_rows"],
             "old_rejected_rows": old["rejected_rows"],
@@ -284,6 +289,17 @@ def main(argv=None):
                     print(f"  {item['date']}: Chinook kept={item['chinook_kept']}, "
                           f"Coho kept={item['coho_kept']}, "
                           f"sampled anglers={item['sampled_anglers']}")
+    recent = next(
+        (record for record in report["year_comparison"]
+         if record["year"] == 2024), None
+    )
+    if recent and recent["new_august_unlisted_dates"]:
+        print("2024 WDFW source still lacks these August dates even after "
+              "refresh:", recent["new_august_unlisted_dates"])
+        print("Official indexed text may include updates absent from this "
+              "download. Obtain independently verifiable original HTML "
+              "before changing staged 2024 records; --local-html accepts "
+              "a browser-saved copy.")
     print("New WDFW source kept separately for inspection. "
           "No historical data overwritten or models trained.")
 
