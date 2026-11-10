@@ -110,7 +110,7 @@ def test_review_manifest_validates_original_html_and_writes_no_model(tmp_path):
 
 
 
-def test_2020_retention_note_catch_conflict_is_not_a_chinook_label():
+def test_verified_2020_chinook_last_legal_day_remains_a_valid_sample():
     html = """
     <html><body><h2>2020</h2><table>
     <tr><th>Date</th><th>Number of Boats</th><th>Number of Anglers</th>
@@ -123,14 +123,49 @@ def test_2020_retention_note_catch_conflict_is_not_a_chinook_label():
     assert rejects.empty
     daily = aggregate_wdfw(source)
     review, summary = audit_august(source, daily, years=[2020])
-    day = review.set_index("date").loc["2020-08-27"]
-    assert day.chinook_reason == "retention_note_conflicts_with_kept_catch"
-    assert day.chinook_retention_note_conflict
-    assert pd.isna(day.chinook_observed_cpue)
-    assert day.coho_reason == "observed_retained_cpue"
+    by_day = review.set_index("date")
+    day = by_day.loc["2020-08-27"]
+    assert day.chinook_reason == "observed_retained_cpue"
+    assert not day.chinook_retention_note_conflict
+    assert day.chinook_observed_cpue == pytest.approx(106 / 384)
     assert day.coho_observed_cpue == pytest.approx(36 / 384)
-    assert summary.iloc[0].chinook_retention_conflict_august_days == 1
-    assert summary.iloc[0].chinook_observed_august_days == 0
+    assert by_day.loc["2020-08-01", "chinook_reason"] == (
+        "official_2020_preopening_no_salmon_fishery"
+    )
+    assert by_day.loc["2020-08-13", "coho_reason"] == (
+        "official_2020_preopening_no_salmon_fishery"
+    )
+    assert by_day.loc["2020-08-28", "chinook_reason"] == (
+        "official_2020_chinook_retention_closed"
+    )
+    assert by_day.loc["2020-08-28", "coho_reason"] == "not_listed_in_agency_report"
+    assert summary.iloc[0].chinook_verified_2020_preopening_august_days == 13
+    assert summary.iloc[0].chinook_verified_2020_closed_august_days == 4
+    assert summary.iloc[0].chinook_retention_conflict_august_days == 0
+    assert summary.iloc[0].chinook_observed_august_days == 1
+
+
+@pytest.mark.parametrize("year,date", [(2018, "25-Aug"), (2019, "21-Aug")])
+def test_illegal_asterisk_chinook_not_a_valid_retained_label(year, date):
+    html = f"""
+    <html><body><h2>{year}</h2><table>
+    <tr><th>Date</th><th>Number of Boats</th><th>Number of Anglers</th>
+    <th>Chinook Kept</th><th>Coho Kept</th><th>Comments</th></tr>
+    <tr><td>{date}</td><td>50</td><td>100</td><td>2*</td>
+    <td>30</td><td>Chinook retention closed</td></tr>
+    </table></body></html>
+    """
+    source, rejects = parse_wdfw(html, year=year)
+    assert rejects.empty
+    assert source.iloc[0].chinook_illegal_retention_asterisk
+    daily = aggregate_wdfw(source)
+    detail, summary = audit_august(source, daily, years=[year])
+    day = detail[detail.listed_in_wdfw_source].iloc[0]
+    assert day.chinook_reason == "illegal_retained_chinook_reported_to_enforcement"
+    assert day.chinook_illegal_retention_star
+    assert pd.isna(day.chinook_observed_cpue)
+    assert day.coho_observed_cpue == pytest.approx(0.3)
+    assert summary.iloc[0].chinook_illegal_retention_star_august_days == 1
 
 
 def test_closure_conflict_with_existing_cpue_fails_closed():
