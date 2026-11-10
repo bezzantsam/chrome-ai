@@ -13,7 +13,7 @@ from bs4 import BeautifulSoup
 import numpy as np
 import pandas as pd
 
-VERSION = "staging/0.1"
+VERSION = "staging/0.2"
 MONTHS = dict(jan=1, feb=2, mar=3, apr=4, may=5, jun=6, jul=7,
               aug=8, sep=9, sept=9, oct=10, nov=11, dec=12)
 
@@ -97,7 +97,7 @@ def parse_wdfw(html: bytes | str, year: int | None = None):
             raise SourceFormatError(f"Unknown or ambiguous WDFW {canonical} column: {headers}")
         indices[canonical] = matches[0]
     note_idx = next((i for i, col in enumerate(headers)
-                     if col in {"comments", "retention allowed", "notes"}), None)
+                     if col in {"comment", "comments", "retention allowed", "notes"}), None)
     rows, rejects = [], []
     previous_date = None
     for pos, element in enumerate(tr[1:], start=2):
@@ -144,13 +144,25 @@ def parse_wdfw(html: bytes | str, year: int | None = None):
             # WDFW's older "Comments" tables may say "Hatchery Coho"
             # when that is the *only* legal retained species. Such rows
             # are not observed zero Chinook fishing-quality outcomes.
-            if (note_idx is not None and headers[note_idx] in {"comments", "notes"}
+            if (note_idx is not None and headers[note_idx] in {"comment", "comments", "notes"}
                     and re.fullmatch(r"(?:hatchery )?coho", lower)):
                 chinook_closed = True
             coho_closed = bool(
                 (explicit and "coho" not in lower)
                 or re.search(r"chinook only|release all coho|coho retention closed", lower)
                 or re.search(r"retention closed|closed", raw["coho kept"], re.I)
+            )
+            # Source notes can contradict the recorded catch counts,
+            # e.g., a "Chinook retention closed" note alongside 106 kept.
+            # Flag ambiguity for agency verification rather than assuming
+            # an enforcement date or treating a closed fishery as good CPUE.
+            chinook_note_conflict = bool(
+                chinook_closed and np.isfinite(numbers["chinook kept"])
+                and numbers["chinook kept"] > 0
+            )
+            coho_note_conflict = bool(
+                coho_closed and np.isfinite(numbers["coho kept"])
+                and numbers["coho kept"] > 0
             )
             rows.append({
                 "date": day, "year": selected, "source_row": pos,
@@ -160,6 +172,8 @@ def parse_wdfw(html: bytes | str, year: int | None = None):
                 "coho_kept": numbers["coho kept"] if sampled and not coho_closed else np.nan,
                 "sample_valid": sampled, "chinook_closed": chinook_closed,
                 "coho_closed": coho_closed,
+                "chinook_retention_note_conflict": chinook_note_conflict,
+                "coho_retention_note_conflict": coho_note_conflict,
                 "retention_notes": note, "raw_date": raw["date"],
             })
         except SourceFormatError as exc:
@@ -185,7 +199,10 @@ def aggregate_wdfw(rows: pd.DataFrame) -> pd.DataFrame:
             effort = float(block.anglers.sum()) if complete else np.nan
             record.update({f"{species}_kept": kept, f"{species}_anglers": effort,
                            f"{species}_cpue": kept / effort if complete and effort > 0 else np.nan,
-                           f"{species}_complete": complete})
+                           f"{species}_complete": complete,
+                           f"{species}_retention_note_conflict": bool(
+                               block[f"{species}_retention_note_conflict"].any()
+                           )})
         records.append(record)
     return pd.DataFrame(records)
 
