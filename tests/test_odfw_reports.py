@@ -175,7 +175,7 @@ def test_detached_november1_date_is_audited_without_fake_catch(year):
     assert frame.attrs["excluded_incomplete_date_labels"] == [
         {"source_table": 1, "source_table_row": 32,
          "date_label": "1-Nov",
-         "reason": "detached_nov1_date_without_numeric_cells"}
+         "reason": "november_date_label_without_numeric_cells"}
     ]
 
 
@@ -191,3 +191,28 @@ def test_partial_november1_with_nonempty_measurement_fails_closed():
     rows[0].append(["Week 44", "1-Nov", "9"])
     with pytest.raises(OdfwFormatError, match="13 numeric columns"):
         parse_odfw_table_rows(rows, year=2026, basis="sampled")
+
+
+
+@pytest.mark.parametrize("year", [2025, 2026])
+def test_consecutive_empty_november_date_labels_are_audited_separately(year):
+    tables = _tables()
+    tables[0].extend([
+        ["Week 44", "1-Nov", "", "", ""],
+        ["", "2-Nov", "", "", ""],
+        ["", "3-Nov", None, None, None],
+    ])
+    frame = parse_odfw_table_rows(tables, year=year, basis="estimated")
+    assert frame.date.str.slice(5, 7).eq("08").sum() == 31
+    empty = frame.attrs["excluded_incomplete_date_labels"]
+    assert [x["date_label"] for x in empty] == ["1-Nov", "2-Nov", "3-Nov"]
+    assert all(x["reason"] == "november_date_label_without_numeric_cells"
+               for x in empty)
+    assert frame.approved_for_modeling.eq(False).all()
+
+
+def test_non_november_date_only_row_never_silently_dropped():
+    tables = _tables()
+    tables[0].append(["", "15-Oct", None, None])
+    with pytest.raises(OdfwFormatError, match="13 numeric columns"):
+        parse_odfw_table_rows(tables, year=2025, basis="estimated")
