@@ -8,7 +8,7 @@
 
 Chrome AI turns messy official fishery reports and NOAA tide predictions into source-audited, species-specific experiments. Its first real-data, full-year historical holdouts reveal an important difference:
 
-> **Chinook:** A regularized **Ridge regression** using August calendar day and precomputed NOAA Astoria tide heights/range reduces mean absolute error (MAE) by **9.34%** versus a stronger seasonal-history baseline, and wins in **9 of 11** held-out years.
+> **Chinook:** A regularized **Ridge regression** using August calendar day and precomputed NOAA Astoria tide heights/range reduces mean absolute error (MAE) by **9.18%** versus a stronger seasonal-history baseline, and wins in **9 of 11** held-out years.
 >
 > **Coho:** A shallow decision tree is **essentially tied** with that baseline (**0.10% lower MAE**, 6/11 years). Complex ML has **not yet shown a meaningful advantage** for Coho.
 
@@ -18,7 +18,7 @@ This is a **promising retrospective research finding, not a verified future-fish
 
 | Outcome | Historically selected candidate | Seasonal-history baseline MAE | Model MAE | Change vs seasonal baseline | Held-out years beating seasonal | Held-out days |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| **Chinook** | **Ridge; calendar + predicted tides** | **0.1127** | **0.1022** | **9.34% less error** | **9/11** | **276** |
+| **Chinook** | **Ridge; calendar + predicted tides** | **0.1116** | **0.1014** | **9.18% less error** | **9/11** | **275** |
 | **Coho** | Depth-2 decision tree; calendar only | 0.1586 | 0.1585 | 0.10% less error (near tie) | 6/11 | 289 |
 
 MAE units are **WDFW retained fish per sampled angler**. Lower is better. These values describe an index of reported retained catch, **not the probability of an individual angler catching a fish**.
@@ -27,7 +27,7 @@ MAE units are **WDFW retained fish per sampled angler**. Lower is better. These 
 
 | Species and model | Calendar-only MAE | Calendar + predicted-tides MAE | Tides improved that model in |
 | --- | ---: | ---: | ---: |
-| Chinook Ridge | 0.1122 | **0.1022** | **10/11 held-out years** |
+| Chinook Ridge | 0.1113 | **0.1014** | **10/11 held-out years** |
 | Coho depth-2 tree | **0.1585** | 0.1735 | Only **3/11 years** |
 
 **Interpretation:** Tide height and range add useful retrospective information to **Chinook** Ridge forecasts beyond day-of-August timing. Coho performance appears substantially accounted for by seasonal timing alone. This does **not** mean tides cannot influence Coho bite windows: the tested features are daily predicted high/low/range, not exact tidal phase at sunrise, moon phase, or bite-time effects.
@@ -36,7 +36,7 @@ MAE units are **WDFW retained fish per sampled angler**. Lower is better. These 
 
 | Species | Historical overall-mean MAE | Historically best ML MAE | Reduction |
 | --- | ---: | ---: | ---: |
-| Chinook | 0.1133 | 0.1022 | 9.83% |
+| Chinook | 0.1123 | 0.1014 | 9.74% |
 | Coho | 0.1876 | 0.1585 | 15.50% |
 
 The 15.50% initial Coho headline **disappears** against a stronger seasonal baseline; the small **0.10%** remaining advantage is more informative. This was a useful scientific correction, not a failed project.
@@ -62,11 +62,11 @@ The 15.50% initial Coho headline **disappears** against a stronger seasonal base
 
 ## Year-block robustness findings (November 2026)
 
-The user's latest Mac run passed **167 tests** and recomputed the previously selected candidates against the archived ±5-day seasonal baseline on identical fishing dates. Crucially, the uncertainty analysis resampled **whole held-out fishing years**, not correlated daily observations.
+The user's latest Mac run passed **201 tests** and recomputed the previously selected candidates against the archived ±5-day seasonal baseline on identical fishing dates. Crucially, the uncertainty analysis resampled **whole held-out fishing years**, not correlated daily observations.
 
 | Candidate | Improvement vs seasonal | Years better | Leave-one-year-out skill range | Whole-year resampling 2.5–97.5% range |
 | --- | ---: | ---: | ---: | ---: |
-| **Chinook Ridge + NOAA predicted tide heights/range** | **9.34%** | **9/11** | **+7.75% to +10.80%** | **+4.08% to +16.56%** |
+| **Chinook Ridge + NOAA predicted tide heights/range** | **9.18%** | **9/11** | **+7.56% to +10.74%** | **+3.83% to +16.55%** |
 | **Coho depth-2 tree + calendar only** | **0.10%** | **6/11** | **−0.49% to +1.26%** | **−3.37% to +3.42%** |
 
 The *worst year versus the stronger seasonal baseline*, by absolute MAE gain, was **2022 for Chinook** and **2018 for Coho**. This is different from the earlier comparison with the weak training-mean reference, which flagged **2026 for Chinook**. Always identify the baseline when reporting a failure year.
@@ -84,7 +84,7 @@ For complete reproducibility: [year-block sensitivity module](../chrome_ai/year_
 4. **Source gaps:** The downloaded WDFW 2024 table ends August 25. Officially indexed later August entries require separately verified archival provenance before staging. 2025 source anomalies and September retention-note contradictions remain under review. Missing/closed is **not** zero catch.
 5. **Candidate ENSO features are not approved:** NOAA RONI/ONI history and the proposed El Niño/La Niña **2–5-year lag** hypothesis are staged **research-only**; source publication vintage and causal relevance have not been independently validated. Dam-passage and contemporaneous marine/river observations were also excluded from this benchmark because of forecast-time leakage risk.
 6. **Frozen future test:** An independent sunrise-tidal-state hypothesis for August **2027** was defined before any 2027 catch outcomes. It must not be redefined after seeing results. **Daily tide high/low/range regression is not that hypothesis.**
-7. **Serial correlation:** Adjacent fishing days within the same season are not independent. 276 and 289 scoring days do not imply 276 and 289 independent years of ecological evidence.
+7. **Serial correlation:** Adjacent fishing days within the same season are not independent. 275 and 289 scoring days do not imply 275 and 289 independent years of ecological evidence.
 
 ## Reproducibility (local original datasets required)
 
@@ -107,6 +107,13 @@ Relevant source: [initial research fitting](../chrome_ai/provisional_eval.py), [
 - `outputs/seasonal_baseline_comparison/seasonal_comparison_summary.csv`
 - `outputs/seasonal_baseline_comparison/yearly_seasonal_comparison.csv`
 - `outputs/seasonal_baseline_comparison/seasonal_comparison_manifest.json`
+
+
+## Post-correction and shadow-forecast platform milestone — November 11, 2026
+
+After documenting WDFW Chinook closure dates August 29–31, 2015, **201 tests passed** and the full local historical research pipeline reproduced Chinook MAE **0.1014** versus seasonal **0.1116**, skill **9.18%**, on **275** matched held-out fishing dates. Coho's depth-2 tree was essentially tied with its seasonal baseline (0.10% difference). The 2015 closure correction affected *classification*, not WDFW catch measurements or the valid sample dates. No live model was approved.
+
+A distinct **prospective shadow model** and **NOAA future-date issuance recorder** have been added under `chrome_ai/shadow_model.py` and `chrome_ai/shadow_forecast.py`. They require local user execution against audited sources and issue archived research-only predictions for strictly future days. **Neither a deployed service nor independent prospective results exist yet.** The operational plan, external timestamping, scheduling and future outcome-scoring gates are in [ML operations roadmap](ML_OPERATIONS_ROADMAP.md). The original frozen 2027 sunrise hypothesis remains separate and unchanged.
 
 ## Next engineering milestones
 
