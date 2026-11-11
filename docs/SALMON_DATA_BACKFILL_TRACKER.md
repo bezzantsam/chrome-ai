@@ -296,3 +296,12 @@ The user's run of `chrome_ai.river_flow_lag_ablation` passed **186 tests** and c
 Next candidate, fixed before results: **NOAA NDBC station 46243 significant wave height** (daily average meters, **UTC observation date D-3**). In `chrome_ai.wave_height_lag_ablation`, verify original archive hashes, station identity, values, duplicated dates and per-day measurement counts; compare same fixed Ridge model with and without one extra `wave_height_lag3d` feature, on the same training/test rows. 2014–2025 archives only; 2027 untouched. One or more observations per UTC day is not evidence of forecast-time availability or complete within-day coverage; historical archive values may have been updated after the fact. **Research only, no feature authorization.**
 
 Local command: `git fetch origin refs/heads/feature/staged-source-ingestion && git merge --ff-only FETCH_HEAD && python -m pytest tests -q && python -m chrome_ai.wave_height_lag_ablation`.
+
+
+## November 2026: NOAA 46243 wave height lag rejected
+
+The user's local `python -m chrome_ai.wave_height_lag_ablation` completed with **190 tests passed**. WDFW Chinook retained CPUE, matched retrospective 2016–2025 holdout fishing dates (243 days): fixed calendar+predicted-tides Ridge **MAE 0.09796**, Ridge with NOAA 46243 D-3 UTC daily wave-height mean **MAE 0.10030**, candidate **2.385% worse**, beating Ridge in **3/10** years. One eligible fishing date lacked a matched lagged wave value. Original Ridge was refit on *exactly the same wave-eligible rows* as the candidate. Unlike prior tests ending in 2026, this test ends in 2025 due to current NDBC archive coverage; comparisons require matching years and dates.
+
+**Decision:** reject the D-3 wave feature for the current Chinook benchmark, as with D-3 USGS flow (-3.412%); retain historical experiment outputs and provenance. Avoid repeated ad hoc lag/feature selection on the same holdouts. These exploratory environmental values still lack verified forecast-time publication timestamps.
+
+**Higher priority next:** review the already downloaded 52 FPC adult-fish-passage source-year series (2014–2026), especially the 136 negative source values and their distribution across year/station/species and August. Do not zero-fill negative records, assume downstream predictive relevance of upstream counts, or fit new passage features until validation of missingness, station/stock alignment, and as-of publication timing.
