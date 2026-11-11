@@ -26,6 +26,10 @@ SPECIES = ("chinook", "coho")
 FEATURE_CHOICES = ("season", "season_tides")
 MIN_TRAIN_YEARS = 2
 MAX_VALID_CPUE = {"chinook": 2.0, "coho": 3.0}
+# Preserve original source records, but exclude these independently reviewed
+# inconsistent sample-effort dates from BOTH species during research fitting.
+# WDFW 2025-08-27 reports 124 boats, 5 anglers, and 141 kept Coho.
+QUARANTINED_SOURCE_DATES = {"2025-08-27": "inconsistent_cross_species_sample_effort"}
 REQUIRED_TIDE = ("tide_high_ft", "tide_low_ft", "tide_range_ft")
 
 
@@ -177,10 +181,14 @@ def select_audited_august(
         raise ResearchEvaluationError("CPUE disagrees with caught fish and sampled effort")
     if (expected[observed] < 0).any():
         raise ResearchEvaluationError("Negative source catch rates")
-    excluded_implausible = observed & recorded.gt(MAX_VALID_CPUE[fish])
-    # The 2025 suspect source row is excluded by a predeclared species-wise
-    # plausibility threshold. No data deletion occurs; its date is documented.
-    retained = observed & ~excluded_implausible
+    # A single suspect angler denominator affects BOTH species, even when the
+    # Chinook CPUE itself falls below its species-specific plausibility limit.
+    # Keep the raw source and QA unchanged; record this source-wide exclusion.
+    excluded_source = observed & frame["date"].isin(QUARANTINED_SOURCE_DATES)
+    excluded_implausible = (
+        observed & recorded.gt(MAX_VALID_CPUE[fish]) & ~excluded_source
+    )
+    retained = observed & ~excluded_source & ~excluded_implausible
     selected = frame.loc[retained].copy()
     selected["august_day"] = pd.to_datetime(selected["date"]).dt.day
     for col in FEATURE_SETS["season_tides"]:
@@ -197,6 +205,12 @@ def select_audited_august(
         "excluded_missing_or_closed": int((~observed).sum()),
         "excluded_implausible": int(excluded_implausible.sum()),
         "excluded_implausible_dates": frame.loc[excluded_implausible, "date"].tolist(),
+        "excluded_source_anomaly": int(excluded_source.sum()),
+        "excluded_source_anomaly_dates": frame.loc[excluded_source, "date"].tolist(),
+        "source_anomaly_reasons": {
+            day: QUARANTINED_SOURCE_DATES[day]
+            for day in frame.loc[excluded_source, "date"]
+        },
         "research_rows": len(selected),
         "years": sorted(map(int, selected.year.unique())),
         "legal_retained_cpue_only": True,
