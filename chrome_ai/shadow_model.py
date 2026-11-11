@@ -95,10 +95,18 @@ def create_spec(selected: pd.DataFrame, lineage: dict, *, created_utc: str) -> d
 
 def validate_spec(spec: dict) -> None:
     if (spec.get("schema") != SCHEMA or spec.get("model_id") != MODEL_ID
+            or spec.get("source") != "wdfw" or spec.get("species") != "chinook"
+            or spec.get("target") != TARGET
+            or spec.get("tide_station") != "9439040"
+            or spec.get("tide_datum") != "MLLW"
+            or spec.get("tide_height_units") != "feet"
             or spec.get("status") != "frozen_shadow_candidate_research_only"
             or spec.get("features_in_order") != list(FEATURES)
             or spec.get("max_training_year") != 2026
             or spec.get("training_years") != list(range(2014, 2027))
+            or not isinstance(spec.get("training_rows"), int)
+            or spec.get("training_rows") < 26
+            or not isinstance(spec.get("training_lineage_sha256"), dict)
             or spec.get("shadow_inference_enabled") is not True
             or spec.get("prospective_2027_outcomes_used") is not False
             or spec.get("frozen_sunrise_2027_experiment_modified") is not False
