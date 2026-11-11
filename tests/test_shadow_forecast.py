@@ -66,7 +66,7 @@ def test_shadow_predictions_are_2027_only_and_fixed_feature_order():
     with pytest.raises(ValueError, match="future year"):
         shadow_predict(spec, features, year=2026)
     with pytest.raises(ValueError, match="fixed"):
-        shadow_predict(spec, features[reversed(list(FEATURES))], year=2027)
+        shadow_predict(spec, features[list(reversed(FEATURES))], year=2027)
 
 
 def test_complete_noaa_tides_required_for_all_august_dates():
