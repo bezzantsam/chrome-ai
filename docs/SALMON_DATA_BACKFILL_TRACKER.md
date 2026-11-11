@@ -262,3 +262,10 @@ git fetch origin refs/heads/feature/staged-source-ingestion && git merge --ff-on
 ~~~
 
 Output files are `outputs/first_historical_comparison/{year_holdout_metrics.csv,year_holdout_predictions.csv,overall_model_comparison.csv,research_manifest.json}`. See `docs/FIRST_HISTORICAL_MODEL_COMPARISON.md`. After the user returns the actual scores, compare independent-year skill versus the training-mean baseline, examine years that deteriorate, and only then plan further features and a model package. No numerical skill estimates have been observed yet.
+
+
+## November 2026: quarantined WDFW 2025-08-27 effort anomaly
+
+The WDFW 2025-08-27 source table reports **124 boats, only 5 anglers, 3 retained Chinook and 141 retained Coho**, implying 0.6 Chinook/angler and an implausible 28.2 Coho/angler. Because the same suspect effort denominator affects both species, `chrome_ai.provisional_eval.select_audited_august` now excludes that **specific source date** from both Chinook and Coho research training and evaluation. The original WDFW HTML and staged daily records are **not edited or deleted**; the filter records `excluded_source_anomaly_dates` and a reason in the evaluation manifest. This is a documented data-quality exclusion, not removal of genuinely strong late-August Coho fishing.
+
+The user's matched-day Chinook Ridge sensitivity comparison before committing the exclusion produced MAE **0.10140 with the source observation allowed versus 0.10138 without it**, +0.015% relative improvement. This is retrospective, post-selection, and not a new prospective performance estimate. Re-run dependent exploratory evaluations after updating local code; previously generated outputs and coefficient packages retain their original source-selection version until regenerated. No approved source, WDFW QA source hash, or frozen 2027 prospective experiment is changed.
