@@ -226,3 +226,51 @@ def test_closed_chinook_day_with_zero_kept_is_not_evidence_of_zero_encounters():
     assert day.chinook_reported_kept_any_status == 0.0
     assert not day.chinook_illegal_retention_documented
     assert pd.isna(day.chinook_documented_illegal_kept)
+
+
+
+def test_verified_2015_chinook_release_only_august_29_through_31():
+    # August 30–31 lack Chinook-kept values, yet Coho sampling continues.
+    # The agency regulation (effective Aug 29) wins over ambiguous missing
+    # Chinook count cells; 2015 August 28 remains a lawful retained label.
+    html = """
+    <html><body><h2>2015</h2><table>
+    <tr><th>Date</th><th>Number of Boats</th><th>Number of Anglers</th>
+    <th>Chinook Kept</th><th>Coho Kept</th><th>Comments</th></tr>
+    <tr><td>28-Aug</td><td>20</td><td>40</td><td>12</td><td>7</td><td></td></tr>
+    <tr><td>29-Aug</td><td>0</td><td>No Sample</td>
+    <td>No Sample</td><td>No Sample</td>
+    <td>No effort (windy). All Chinook must be released through Sept. 30.</td></tr>
+    <tr><td>30-Aug</td><td>12</td><td>30</td><td></td><td>13</td><td></td></tr>
+    <tr><td>31-Aug</td><td>8</td><td>19</td><td></td><td>6</td><td></td></tr>
+    </table></body></html>
+    """
+    source, rejects = parse_wdfw(html, year=2015)
+    assert rejects.empty
+    daily = aggregate_wdfw(source)
+    detail, summary = audit_august(source, daily, years=[2015])
+    by_day = detail.set_index("date")
+    assert by_day.loc["2015-08-28", "chinook_reason"] == "observed_retained_cpue"
+    for date in ("2015-08-29", "2015-08-30", "2015-08-31"):
+        assert by_day.loc[date, "chinook_reason"] == (
+            "official_2015_chinook_retention_closed"
+        )
+        assert pd.isna(by_day.loc[date, "chinook_observed_cpue"])
+    for date in ("2015-08-30", "2015-08-31"):
+        assert by_day.loc[date, "coho_reason"] == "observed_retained_cpue"
+    assert summary.iloc[0].chinook_verified_2015_closed_august_days == 3
+    assert summary.iloc[0].coho_verified_2015_closed_august_days == 0
+
+
+def test_verified_2015_illegally_populated_chinook_cpue_fails_closed():
+    html = """
+    <html><body><h2>2015</h2><table>
+    <tr><th>Date</th><th>Number of Boats</th><th>Number of Anglers</th>
+    <th>Chinook Kept</th><th>Coho Kept</th><th>Comments</th></tr>
+    <tr><td>30-Aug</td><td>10</td><td>30</td><td>8</td><td>4</td><td></td></tr>
+    </table></body></html>
+    """
+    source, rejects = parse_wdfw(html, year=2015)
+    assert rejects.empty
+    with pytest.raises(SalmonQualityError, match="verified 2015 closure"):
+        audit_august(source, aggregate_wdfw(source), years=[2015])
