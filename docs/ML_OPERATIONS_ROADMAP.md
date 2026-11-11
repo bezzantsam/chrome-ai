@@ -69,3 +69,20 @@ The earliest model registration and issuance should happen before August 2027; a
 **Stop** 2024 WDFW backfill after one final independently verifiable official-source attempt. The locally diagnosed fresh raw HTML itself has only 25 dates through Aug 25, 2024, so this is not a parser problem. If authentic primary document rows for Aug 26–31 cannot be obtained, leave those six days unresolved, explicitly record missing/closed statuses where sourced, and freeze dataset v1. Do not spend weeks optimizing this research table.
 
 **Next action:** Pull and run tests; register the one-time shadow model artifact. Then run first 2027 NOAA tide forecast issuance and inspect all 31 dated rows. The following engineering task is remote immutable persistence and unattended scheduling, not more historical feature ablations. Do not claim the job is automated in the cloud until that stage is genuinely operational.
+
+
+## Immediate GitHub attestation of the FIRST 2027 shadow issuance
+
+The user's Mac run on 2026-11-11 finished successfully with **206 tests passed** and created the frozen `chinook-wdfw-ridge-2014-2026-shadow-v1` from **328** audited observations, SHA-256 `7450d0115e4e2209c30e288045fc78ff766644e89b33cde048b211a97f077cdd`. NOAA source SHA-256 `fecdac1d4602eca1f3ac2105e336d6435fe26292961668b5f5bcbabff410b73c`. Issued 31 August 2027 shadow predictions at 2026-11-11T08:34:14.941082+00:00 under `outputs/prospective_shadow/2027/20261111T083414941082Z-7450d011-fecdac1d`. No future outcomes were used. These first records are stored locally only.
+
+`chrome_ai.forecast_attestation` verifies the model JSON and its hash against the original NOAA and JSONL files and the issuance manifest, checks that all predictions are for future dates, then writes a **public hash-only JSON commitment** to a *tracked* `attestations/2027/` path. It does **not** reveal model coefficients, daily predicted CPUE or sensitive credentials. The attestation uses exclusive file creation and rejects missing/tampered issue bytes. Committing the attestation to GitHub creates independent server-time evidence that the hashed records existed at the commit; it is not a guarantee against later admin deletion or force-push and it is not a substitute for durable raw-file backups. The later Postgres ledger and immutable remote object backup remain required for full automation.
+
+Command from repo root after pulling branch:
+
+```bash
+python -m chrome_ai.forecast_attestation --issuance-dir outputs/prospective_shadow/2027/20261111T083414941082Z-7450d011-fecdac1d && git add attestations/2027 && git commit -m "Attest first 2027 Chinook shadow forecasts" && git push origin feature/staged-source-ingestion
+```
+
+This does not issue another forecast or train a different model. After the push, independently verify the GitHub commit and the exact `attestations/2027/` JSON. Continue the separate Cloud DB and scheduled issuance implementation next.
+
+**Infrastructure isolation:** the connected Supabase account currently contains only an inactive `rate-my-guides` project. Do not reuse, restart or mutate that unrelated project for Chrome-AI. A separate Chrome-AI database/project must be provisioned intentionally before connecting scheduled issuance. The operational persistence layer has not yet been provisioned.
