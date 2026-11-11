@@ -287,3 +287,12 @@ Created `chrome_ai.river_flow_lag_ablation` to compare the already selected **Ch
 **Critical limit:** USGS measurements returned from today's archive might have been corrected or published later. A three-day calendar lag does not itself prove the particular values were available when a fishing forecast would have been issued. No observed same-day data enters the experimental feature, but the new model is exploratory and categorically **not approved for production forecasting**.
 
 Next local command, once the code is available: `git fetch origin refs/heads/feature/staged-source-ingestion && git merge --ff-only FETCH_HEAD && python -m pytest tests -q && python -m chrome_ai.river_flow_lag_ablation`. Evaluate matched yearly and pooled MAE against unchanged Ridge. Keep the original model if extra flow does not show robust improvement; verify historical as-of publication records before any future promotion.
+
+
+## November 2026: river-flow ablation interpreted, next ocean test
+
+The user's run of `chrome_ai.river_flow_lag_ablation` passed **186 tests** and compared 244 matched days, held-out 2016–2025: **Ridge MAE 0.09772** versus **Ridge + USGS D-3 flow MAE 0.10105** (**3.412% worse**, despite 6/10 years individually improved). Year-by-year deterioration was concentrated in **2016 (-22.554%)** and **2025 (-23.155%)**, while 2021 (+12.537%) and 2024 (+19.440%) improved; these gains are relative per-year decreases in MAE. Ridge pipeline already applies StandardScaler, so large flow measurement units are not an unscaled-regression problem. **Do not promote D-3 flow.** Retain its record for research and do not tune many lag windows against already viewed holdouts.
+
+Next candidate, fixed before results: **NOAA NDBC station 46243 significant wave height** (daily average meters, **UTC observation date D-3**). In `chrome_ai.wave_height_lag_ablation`, verify original archive hashes, station identity, values, duplicated dates and per-day measurement counts; compare same fixed Ridge model with and without one extra `wave_height_lag3d` feature, on the same training/test rows. 2014–2025 archives only; 2027 untouched. One or more observations per UTC day is not evidence of forecast-time availability or complete within-day coverage; historical archive values may have been updated after the fact. **Research only, no feature authorization.**
+
+Local command: `git fetch origin refs/heads/feature/staged-source-ingestion && git merge --ff-only FETCH_HEAD && python -m pytest tests -q && python -m chrome_ai.wave_height_lag_ablation`.
