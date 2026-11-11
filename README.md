@@ -1,10 +1,12 @@
 # Chrome AI — Buoy 10 Salmon Fishing Research
 
-**Portfolio milestone (November 2026):** First real historical ML evaluation is complete. **Chinook Ridge regression + NOAA predicted tides** reduced retrospective MAE by **9.34%** against a stronger prior-year seasonal baseline (**9/11 held-out years**, 276 fishing days). For **Coho**, a shallow tree was essentially tied with the baseline (**0.10%** better, 6/11 years). This is **research-only**, not a trained/deployed forecast or prospective validation.
+**Portfolio milestone (November 2026):** First real historical ML evaluation is complete. **Chinook Ridge regression + NOAA predicted tides** reduced retrospective MAE by **9.18%** against a stronger prior-year seasonal baseline (**9/11 held-out years**, 275 fishing days). For **Coho**, a shallow tree was essentially tied with the baseline (**0.10%** better, 6/11 years). This is **research-only**, not a trained/deployed forecast or prospective validation.
 
-**[Read the portfolio model results, experiment design, scores, and limitations](docs/PORTFOLIO_MODEL_RESULTS.md)** · [Historical evaluation method and pipeline](docs/FIRST_HISTORICAL_MODEL_COMPARISON.md) · [Data audit tracker](docs/SALMON_DATA_BACKFILL_TRACKER.md)
+**[Read the portfolio model results, experiment design, scores, and limitations](docs/PORTFOLIO_MODEL_RESULTS.md)** · [Historical evaluation method and pipeline](docs/FIRST_HISTORICAL_MODEL_COMPARISON.md) · [Data audit tracker](docs/SALMON_DATA_BACKFILL_TRACKER.md) · **[ML operations roadmap and shadow-forecast issuance](docs/ML_OPERATIONS_ROADMAP.md)**
 
 ---
+
+> **Platform milestone (November 2026):** The repository now includes a **one-time audited Chinook shadow model registry** (`python -m chrome_ai.shadow_model`) and a **future-date NOAA forecast issuance tool** (`python -m chrome_ai.shadow_forecast --year 2027`). These are *local, research-only foundations*, not a live cloud deployment. Each issued forecast retains source/model hashes and a timestamped JSONL ledger; independent durable storage, scheduled operation, outcome ingestion and a dashboard are still to be built. The frozen 2027 sunrise hypothesis is separate and unmodified.
 
 ---
 
@@ -211,7 +213,7 @@ If ODFW's legacy HTTPS certificate chain fails on macOS, download official \`B10
 
 ### Experimental model packaging and the sunrise 'daily double'
 
-The **first year-block sensitivity analysis** found Chinook Ridge + predicted tide features retained a historical **+7.75% to +10.80%** improvement when any one held-out year was omitted, with a **+4.08% to +16.56%** whole-year resampling sensitivity range. This is retrospective, post-selection evidence; Coho's depth-2 tree remained essentially tied with a seasonal baseline. See [portfolio scorecard](docs/PORTFOLIO_MODEL_RESULTS.md).
+The **first year-block sensitivity analysis** found Chinook Ridge + predicted tide features retained a historical **+7.56% to +10.74%** improvement when any one held-out year was omitted, with a **+3.83% to +16.55%** whole-year resampling sensitivity range. This is retrospective, post-selection evidence; Coho's depth-2 tree remained essentially tied with a seasonal baseline. See [portfolio scorecard](docs/PORTFOLIO_MODEL_RESULTS.md).
 
 Research workflows **do not make public forecasts**:
 
