@@ -150,6 +150,20 @@ def audit_august(
                     )
                 result[f"{fish}_retention_note_conflict"] = source_conflict
                 result[f"{fish}_illegal_retention_star"] = source_illegal_star
+                # 2015: the joint-state ODFW/WDFW August 27 action closed
+                # Chinook retention at Buoy 10 August 29–September 30,
+                # while hatchery Coho remained legal. Official references:
+                # https://www.dfw.state.or.us/agency/commission/minutes/15/09_september/index.asp
+                # https://www.dfw.state.or.us/fish/OSCRP/CRM/FS/15/15_08_27_f5.pdf
+                # These closed dates must not become zero-catch labels even
+                # when the 2015 WDFW table says 'missing retained catch'.
+                closed_2015_chinook = (
+                    year == 2015 and fish == "chinook" and day >= "2015-08-29"
+                )
+                if closed_2015_chinook and observed:
+                    raise SalmonQualityError(
+                        f"{day}: {fish} CPUE contradicts verified 2015 closure"
+                    )
                 # 2020 opening and Chinook-retention dates are confirmed
                 # by the joint ODFW/WDFW August 27 fact sheet:
                 # https://wdfw.wa.gov/sites/default/files/2020-08/08-27-20_fall_fact_sheet_no3_final.pdf
@@ -164,7 +178,9 @@ def audit_august(
                     raise SalmonQualityError(
                         f"{day}: {fish} CPUE contradicts verified 2020 regulation"
                     )
-                if preopen_2020:
+                if closed_2015_chinook:
+                    reason = "official_2015_chinook_retention_closed"
+                elif preopen_2020:
                     reason = "official_2020_preopening_no_salmon_fishery"
                 elif closed_2020_chinook:
                     reason = "official_2020_chinook_retention_closed"
@@ -236,6 +252,9 @@ def audit_august(
                 group[col].isin(["not_sampled_or_zero_effort",
                                  "partly_unsampled_strata"]).sum()
             )
+            rec[f"{fish}_verified_2015_closed_august_days"] = int(
+                group[col].eq("official_2015_chinook_retention_closed").sum()
+            )
             rec[f"{fish}_verified_2020_preopening_august_days"] = int(
                 group[col].eq("official_2020_preopening_no_salmon_fishery").sum()
             )
@@ -283,10 +302,11 @@ def write_quality_audit(
         "year_summary_sha256": _digest(summary_path),
         "historical_warnings": upstream.get("errors", []),
         "august_day_audit_rows": len(detail),
-        "warning": "Categories are parser-derived audit cues, not confirmed "
-                   "official regulations. A date missing from an agency table "
-                   "does not mean fishery closed or fish absent. Review actual "
-                   "retention notes and agency source for each flagged date.",
+        "warning": "Most categories are parser-derived audit cues; 2015 "
+                   "Aug 29–31 Chinook retention closure and the 2020 dates "
+                   "are independently documented agency regulations. A date "
+                   "missing from an agency table is not automatically closed "
+                   "or fish-absent. Review all other source-specific flags.",
     }
     (output_dir / "wdfw_august_quality_manifest.json").write_text(
         json.dumps(manifest, indent=2) + "\n"
