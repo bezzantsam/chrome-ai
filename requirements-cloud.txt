@@ -1,0 +1,3 @@
+# Explicit optional dependency set for server-side Postgres imports.
+-r requirements-research.txt
+psycopg[binary]==3.3.8
