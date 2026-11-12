@@ -259,7 +259,10 @@ def upload(payload: dict, conninfo: str) -> dict:
     import psycopg
     from psycopg.types.json import Jsonb
     # A single transaction protects against partially imported forecasters.
-    with psycopg.connect(conninfo, sslmode="require",
+    # Never downgrade a caller's verify-ca / verify-full configuration.
+    from psycopg.conninfo import conninfo_to_dict
+    tls_mode = conninfo_to_dict(conninfo).get("sslmode", "require")
+    with psycopg.connect(conninfo, sslmode=tls_mode,
                          connect_timeout=15, application_name="chrome_ai_import_v1") as conn:
         with conn.transaction():
             marker = conn.execute(
