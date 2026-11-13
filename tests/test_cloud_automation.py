@@ -87,3 +87,17 @@ def test_model_bytes_must_match_pinned_sha_and_project(monkeypatch):
 def test_aware_clock_required():
     with pytest.raises(ValueError, match="timezone-aware"):
         cloud.run(clock=lambda: datetime(2027, 7, 25, 13))
+
+
+def test_bootstrap_uri_percent_encodes_reserved_password_characters():
+    from chrome_ai.setup_forecast_secret import pooler_uri
+    from psycopg.conninfo import conninfo_to_dict
+
+    password = "Aa%?/,:#@+$whatever"
+    for role in ("postgres", cloud.WRITER_ROLE):
+        uri = pooler_uri(role, password)
+        parsed = conninfo_to_dict(uri)
+        assert parsed["password"] == password
+        assert parsed["user"] == f"{role}.{cloud.PROJECT_REF}"
+        assert parsed["host"] == cloud.POOLER_HOST
+        assert parsed["sslmode"] == "require"
