@@ -14,7 +14,8 @@ create table chrome_ai.source_captures (
   capture_id text primary key check (capture_id ~ '^[0-9a-f]{64}$'),
   source_key text not null check (source_key in (
     'wdfw_buoy10_index', 'odfw_creel_index',
-    'astoria_tide_predictions', 'noaa_ndbc_46029_realtime'
+    'odfw_columbia_weekly_report', 'astoria_tide_predictions',
+    'noaa_ndbc_46029_realtime'
   )),
   source_url text not null check (left(source_url, 8) = 'https://'),
   sha256 text not null references chrome_ai.source_blobs(sha256),
@@ -32,7 +33,7 @@ Both tables have FORCE RLS, no anonymous/authenticated grants or policies, and b
 
 `chrome_ai.cloud_source_archive` fetches four existing approved HTTPS endpoints from `chrome_ai.refresh_sources.source_specs()`, preserves original bytes, checks the URL/source key/response format and SHA-256, inserts the content once by digest and records a new immutable capture for each retrieval with both `retrieved_at_utc` and Supabase `accepted_at_utc`. A second capture of unchanged source content reuses the stored blob but records a new retrieval time.
 
-The four sources are WDFW Buoy 10 index, ODFW Columbia sport fishery index, NOAA Astoria high/low **predicted** tides, and NDBC buoy 46029 recent observations.
+The four actively collected sources are WDFW Buoy 10 daily-index HTML, **ODFW Columbia Zone weekly recreation report on current `myodfw.com`**, NOAA Astoria high/low **predicted** tides, and NDBC buoy 46029 recent observations. The previous `www.dfw.state.or.us/.../columbia.asp` daily-creel index uses a TLS certificate that fails hostname validation on the GitHub Actions runner; it is **excluded** rather than fetched insecurely. The weekly replacement is NOT equivalent to ODFW's original daily Buoy 10 PDF/sample data and must never be parsed as a daily training label. The legacy source key remains a permissible historical schema value but the active runner does not fetch it.
 
 **All raw captures explicitly remain unreviewed.** No caught fish/effort denominators are auto-approved, no missing day becomes a zero, no 2027 outcome enters the frozen model, and the WDFW retained-CPUE target is not pooled with Oregon's encounter-based targets.
 
