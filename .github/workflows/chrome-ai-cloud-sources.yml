@@ -38,10 +38,10 @@ jobs:
       - name: Check out tested SHA-pinned private source archiver
         uses: actions/checkout@v4
         with:
-          ref: 7b45eaf1f2769eb40cda73ba0cbd918e903417a9
+          ref: b2236d7726a5fc43c8743f2047075c02f1e258e9
           persist-credentials: false
       - name: Verify reviewed code revision
-        run: test "$(git rev-parse HEAD)" = "7b45eaf1f2769eb40cda73ba0cbd918e903417a9"
+        run: test "$(git rev-parse HEAD)" = "b2236d7726a5fc43c8743f2047075c02f1e258e9"
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
