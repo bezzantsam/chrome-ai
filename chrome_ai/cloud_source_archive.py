@@ -23,11 +23,26 @@ from .staging import parse_noaa_predictions
 
 MAX_SOURCE_BYTES = 5_000_000
 SOURCE_KEYS = frozenset({
-    "odfw_creel_index",
+    "odfw_columbia_weekly_report",
     "wdfw_buoy10_index",
     "astoria_tide_predictions",
     "noaa_ndbc_46029_realtime",
 })
+
+
+def approved_source_specs(today: date) -> dict:
+    """Current TLS-verified providers; the retired ODFW legacy host is excluded.
+
+    The replacement is a WEEKLY Columbia report, not ODFW's old daily creel
+    index. It cannot produce a WDFW-style daily fishing outcome.
+    """
+    specs = source_specs(today)
+    specs.pop("odfw_creel_index", None)  # legacy host has invalid TLS hostname
+    specs["odfw_columbia_weekly_report"] = {
+        "url": "https://myodfw.com/recreation-report/fishing-report/columbia-zone",
+        "type": "weekly_summary_research_only",
+    }
+    return specs
 
 
 def canonical(value: dict) -> bytes:
@@ -41,19 +56,21 @@ def sha256(raw: bytes) -> str:
 
 def validate_source(key: str, url: str, raw: bytes, today: date) -> dict:
     """Fail closed on unexpected source, provider error response, or format."""
-    specs = source_specs(today)
+    specs = approved_source_specs(today)
     if key not in SOURCE_KEYS or key not in specs or url != specs[key]["url"]:
         raise ValueError("Unapproved source key or changed URL")
     if (not isinstance(raw, bytes) or not (1 <= len(raw) <= MAX_SOURCE_BYTES)
             or not raw.strip()):
         raise ValueError("Empty, oversized or non-byte source")
     # Only a narrowly chosen provider response format is archived.
-    if key in {"wdfw_buoy10_index", "odfw_creel_index"}:
+    if key in {"wdfw_buoy10_index", "odfw_columbia_weekly_report"}:
         sample = raw[:20_000].lower()
         if b"<html" not in sample and b"<!doctype html" not in sample:
             raise ValueError("Official creel source did not return HTML")
         if (key == "wdfw_buoy10_index" and b"buoy" not in raw.lower()):
             raise ValueError("WDFW source does not identify Buoy 10")
+    if key == "odfw_columbia_weekly_report" and b"columbia" not in raw.lower():
+        raise ValueError("ODFW weekly page does not identify Columbia River")
     if key == "astoria_tide_predictions":
         sample = raw[:3000].decode("utf-8-sig", errors="replace")
         if not sample.lstrip().startswith("Date Time") or '"error"' in sample.lower():
@@ -170,7 +187,7 @@ def run(*, preflight: bool = False, fetch=download_bytes,
             return {"status": "source_archive_preflight_no_write"}
 
         today = clock().astimezone(timezone.utc).date()
-        sources = source_specs(today)
+        sources = approved_source_specs(today)
         successes, failures = [], []
         # Independent transactions: an unavailable ODFW webpage cannot erase
         # a valid WDFW or NOAA capture.
