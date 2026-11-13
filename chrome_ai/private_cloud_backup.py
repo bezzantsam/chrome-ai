@@ -16,7 +16,6 @@ import json
 import os
 from pathlib import Path
 import shutil
-import tempfile
 
 from .cloud_automation import ENV_NAME, MODEL_SHA, validate_writer_connection, read_frozen_model
 from .cloud_source_archive import verify_connection, canonical
@@ -189,6 +188,11 @@ def verify_bundle(folder: Path) -> dict:
             or manifest.get("source_project_ref") != PROJECT_REF
             or set(manifest.get("tables", {})) != set(TABLE_PK)):
         raise ValueError("Backup manifest format, project or table coverage mismatch")
+    schema_file = folder / "schema.json"
+    if (schema_file.is_symlink() or not schema_file.is_file()
+            or hashlib.sha256(schema_file.read_bytes()).hexdigest()
+            != manifest.get("schema_sha256")):
+        raise ValueError("Schema metadata digest mismatch")
     total_bytes = 0
     for table, meta in manifest["tables"].items():
         if meta["file"] != f"{table}.jsonl.gz":
