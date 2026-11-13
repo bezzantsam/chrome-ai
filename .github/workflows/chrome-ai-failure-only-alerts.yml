@@ -64,7 +64,7 @@ jobs:
         run: python -m chrome_ai.pipeline_alerts --failed-run
 
   missing-expected-schedule:
-    if: github.repository == 'bezzantsam/chrome-ai' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    if: github.repository == 'bezzantsam/chrome-ai' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || github.event_name == 'push')
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
