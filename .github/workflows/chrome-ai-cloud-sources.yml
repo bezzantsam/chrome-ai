@@ -1,0 +1,59 @@
+name: Chrome AI permanent official-source archive
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/chrome-ai-cloud-sources.yml
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Archive approved raw sources, or run a read-only preflight'
+        type: choice
+        required: true
+        default: preflight
+        options:
+          - preflight
+          - archive
+  schedule:
+    # 06:23 PDT: daily during August and September, weekly otherwise.
+    - cron: '23 13 * 8,9 *'
+    - cron: '23 13 * 1-7,10-12 1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: chrome-ai-source-archive
+  cancel-in-progress: false
+
+jobs:
+  archive-official-raw-sources:
+    if: github.repository == 'bezzantsam/chrome-ai'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CHROME_AI_FORECAST_DATABASE_URL: ${{ secrets.CHROME_AI_FORECAST_DATABASE_URL }}
+    steps:
+      - name: Check out tested SHA-pinned private source archiver
+        uses: actions/checkout@v4
+        with:
+          ref: 7b45eaf1f2769eb40cda73ba0cbd918e903417a9
+          persist-credentials: false
+      - name: Verify reviewed code revision
+        run: test "$(git rev-parse HEAD)" = "7b45eaf1f2769eb40cda73ba0cbd918e903417a9"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements-cloud.txt
+      - name: Install pinned cloud dependencies
+        run: python -m pip install -r requirements-cloud.txt
+      - name: Run offline source-integrity and forecast-safety tests
+        run: python -m pytest tests/test_cloud_source_archive.py tests/test_cloud_automation.py tests/test_cloud_import.py -q
+      - name: Read-only archive preflight
+        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'preflight'
+        run: python -m chrome_ai.cloud_source_archive --preflight
+      - name: Capture source bytes, hash and server timestamps
+        if: github.event_name == 'schedule' || github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'archive')
+        run: python -m chrome_ai.cloud_source_archive --archive
