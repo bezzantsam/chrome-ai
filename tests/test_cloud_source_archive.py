@@ -9,7 +9,7 @@ from chrome_ai.refresh_sources import source_specs
 
 
 DAY = date(2026, 11, 12)
-SOURCES = source_specs(DAY)
+SOURCES = a.approved_source_specs(DAY)
 RAW = b"<!DOCTYPE html><html><body>Buoy 10 official 2026 index</body></html>"
 
 
@@ -51,8 +51,8 @@ def test_reject_empty_and_non_html_source():
 
 def test_realistic_validated_source_shapes_and_noaa_errors():
     assert a.validate_source(
-        "odfw_creel_index", SOURCES["odfw_creel_index"]["url"],
-        b"<html>columbia river creel</html>", DAY,
+        "odfw_columbia_weekly_report", SOURCES["odfw_columbia_weekly_report"]["url"],
+        b"<html>Columbia weekly fishing report</html>", DAY,
     )["review_required"] is True
     raw = b"Date Time,Prediction,Type\n2026-11-12 04:00,8.2,H\n2026-11-12 09:00,-0.2,L\n"
     assert a.validate_source(
@@ -135,3 +135,16 @@ def test_archive_rejects_conflicting_raw_bytes():
     conn.objects[payload["sha256"]] = b"corrupt"
     with pytest.raises(ValueError, match="integrity"):
         a.archive_capture(conn, payload)
+
+
+def test_retired_tls_invalid_odfw_daily_source_excluded():
+    assert "odfw_creel_index" not in SOURCES
+    assert "odfw_columbia_weekly_report" in SOURCES
+    assert SOURCES["odfw_columbia_weekly_report"]["type"] == "weekly_summary_research_only"
+    with pytest.raises(ValueError, match="Unapproved source"):
+        a.make_capture(
+            "odfw_creel_index",
+            source_specs(DAY)["odfw_creel_index"]["url"],
+            b"<html>old site</html>",
+            datetime.now(timezone.utc), today=DAY,
+        )
