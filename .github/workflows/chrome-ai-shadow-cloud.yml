@@ -1,0 +1,49 @@
+name: Chrome AI frozen Chinook shadow forecast
+
+on:
+  # GitHub only runs scheduled workflows from the default branch.
+  # Python gates issuance to July 25–August 24, 2027, America/Los_Angeles.
+  schedule:
+    - cron: '0 13 * 7,8 *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Preflight checks the frozen model without generating predictions'
+        required: true
+        type: choice
+        default: preflight
+        options:
+          - preflight
+          - issue
+
+permissions:
+  contents: read
+
+concurrency:
+  group: chrome-ai-2027-shadow-cloud-issuance
+  cancel-in-progress: false
+
+jobs:
+  frozen-shadow-issuer:
+    name: Private model + NOAA future tides + append-only cloud ledger
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CHROME_AI_FORECAST_DATABASE_URL: ${{ secrets.CHROME_AI_FORECAST_DATABASE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements-cloud.txt
+      - name: Install pinned cloud dependencies
+        run: python -m pip install -r requirements-cloud.txt
+      - name: Offline safeguards
+        run: python -m pytest tests/test_cloud_automation.py tests/test_cloud_import.py tests/test_shadow_forecast.py -q
+      - name: Read-only credential and immutable model preflight
+        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'preflight'
+        run: python -m chrome_ai.cloud_automation --preflight
+      - name: Scheduled or manually approved issuance
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'issue')
+        run: python -m chrome_ai.cloud_automation --issue
