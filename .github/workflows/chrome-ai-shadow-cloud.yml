@@ -18,6 +18,9 @@ on:
           - preflight
           - issue
   schedule:
+    # Read-only heartbeat twice daily for the Free project's low-activity risk.
+    # This does NOT guarantee that the provider will never pause the database.
+    - cron: '7 9,21 * * *'
     # 06:00 Pacific daylight time; 7-day-ahead August 2027 target window.
     - cron: '0 13 25-31 7 *'
     - cron: '0 13 1-24 8 *'
@@ -54,8 +57,8 @@ jobs:
       - name: Offline forecast safety tests
         run: python -m pytest tests/test_cloud_automation.py tests/test_cloud_import.py tests/test_shadow_forecast.py -q
       - name: Read-only first-run / manual preflight
-        if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'preflight')
+        if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'preflight') || (github.event_name == 'schedule' && github.event.schedule == '7 9,21 * * *')
         run: python -m chrome_ai.cloud_automation --preflight
       - name: Issue research-only future-dated shadow forecasts
-        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'issue')
+        if: (github.event_name == 'schedule' && github.event.schedule != '7 9,21 * * *') || (github.event_name == 'workflow_dispatch' && inputs.mode == 'issue')
         run: python -m chrome_ai.cloud_automation --issue
