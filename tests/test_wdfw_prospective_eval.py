@@ -1,0 +1,206 @@
+"""No-network, no-database prospective-evaluation integrity regression tests."""
+from datetime import date, datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
+
+import pytest
+
+from chrome_ai import wdfw_prospective_eval as p
+
+
+WDFW_2027 = b"""
+<html><body><h2>2027</h2><table>
+<tr><th>Date</th><th>Boats</th><th>Anglers</th>
+<th>Chinook Kept</th><th>Coho Kept</th><th>Comments</th></tr>
+<tr><td>Aug 1</td><td>12</td><td>20</td><td>4</td><td>3</td><td></td></tr>
+<tr><td>Aug 1</td><td>6</td><td>10</td><td>1</td><td>2</td><td></td></tr>
+<tr><td>Aug 2</td><td>0</td><td>No Sample</td><td>No Sample</td>
+<td>No Sample</td><td></td></tr>
+<tr><td>Aug 3</td><td>8</td><td>12</td><td>Retention closed</td>
+<td>3</td><td>Chinook retention closed</td></tr>
+<tr><td>Aug 4</td><td>10</td><td>12</td><td>3</td>
+<td>2</td><td></td></tr>
+</table></body></html>
+"""
+
+
+def accepted(day: int, year=2027):
+    return datetime(year, 8, day, 14, tzinfo=timezone.utc)
+
+
+def _candidate(day: date, cpue, status="observed_unverified_regulations",
+               capture_id="wdfw1", suffix="a"):
+    return (
+        f"obs-{suffix}", capture_id, day, status, cpue,
+        datetime(2027, 9, 2, tzinfo=timezone.utc),
+    )
+
+
+def _forecast(day: date, cpue=0.2, baseline=0.1, *,
+              days_ahead=7, run="run1", sha=None, accepted_hour=14):
+    issue_day = day - timedelta(days=days_ahead)
+    server_timestamp = datetime(
+        issue_day.year, issue_day.month, issue_day.day,
+        accepted_hour, tzinfo=timezone.utc,
+    )
+    return (
+        day, cpue, baseline, run, server_timestamp,
+        p.MODEL_SHA if sha is None else sha, True, True,
+    )
+
+
+def test_preseason_existing_2026_source_not_misidentified_as_2027_outcomes():
+    assert p.candidates_from_source(
+        WDFW_2027.replace(b"2027", b"2026"), "snapshot1",
+        datetime(2026, 11, 13, tzinfo=timezone.utc),
+    ) == []
+
+
+def test_correct_statuses_multistrata_no_sample_closed_and_same_day():
+    results = p.candidates_from_source(WDFW_2027, "capture1", accepted(4))
+    assert [r["forecast_date_local"] for r in results] == [
+        "2027-08-01", "2027-08-02", "2027-08-03",
+    ]
+    observed, absent, closed = results
+    assert observed["sample_status"] == "observed_unverified_regulations"
+    assert observed["sampled_anglers"] == 30
+    assert observed["chinook_kept"] == 5
+    assert observed["observed_retained_cpue"] == pytest.approx(5 / 30)
+    assert observed["scoring_approved"] is False
+    assert absent["sample_status"] == "not_sampled"
+    assert absent["observed_retained_cpue"] is None
+    assert closed["sample_status"] == "retention_closed_or_release_only"
+    assert closed["observed_retained_cpue"] is None
+
+
+def test_same_day_and_future_observations_never_staged():
+    assert p.candidates_from_source(WDFW_2027, "capture1", accepted(1)) == []
+    assert len(p.candidates_from_source(WDFW_2027, "capture1", accepted(2))) == 1
+
+
+def test_source_schema_drift_causes_explicit_failure():
+    with pytest.raises(ValueError, match="rejected|Unrecognized|Unknown"):
+        p.candidates_from_source(
+            WDFW_2027.replace(b"<td>Aug 2</td>", b"<td>not-a-day</td>"),
+            "capture1", accepted(5),
+        )
+
+
+def test_no_2027_source_no_fabricated_zero_or_fake_history():
+    assert p.candidates_from_source(
+        b"<html><body><h2>2026</h2><table></table></body></html>",
+        "capture1", accepted(4),
+    ) == []
+
+
+def test_provisional_scoring_selects_exact_seven_local_calendar_days():
+    d = date(2027, 8, 1)
+    good = _forecast(d, run="first")
+    later_same_day = _forecast(d, run="later", accepted_hour=18)
+    early_november_original = (
+        d, 0.1, 0.1, "original_2026", datetime(2026, 11, 11, tzinfo=timezone.utc),
+        p.MODEL_SHA, True, True,
+    )
+    six_days = _forecast(d, days_ahead=6, run="too_late")
+    eight_days = _forecast(d, days_ahead=8, run="too_early")
+    selected = p.choose_seven_day_forecasts([
+        early_november_original, later_same_day, good, six_days, eight_days
+    ])
+    assert selected[d]["run_id"] == "first"
+
+
+def test_server_acceptance_not_claimed_issuance_and_pacific_date_boundary():
+    d = date(2027, 8, 1)
+    # 2027-07-26 at 01:00 UTC is *July 25 PDT*, valid seven days ahead.
+    valid = (
+        d, 0.2, 0.1, "on_date",
+        datetime(2027, 7, 26, 1, tzinfo=timezone.utc),
+        p.MODEL_SHA, True, True,
+    )
+    # 2027-07-26 at 14:00 UTC is July 26 PDT, six days ahead.
+    invalid = (
+        d, 0.2, 0.1, "off_date",
+        datetime(2027, 7, 26, 14, tzinfo=timezone.utc),
+        p.MODEL_SHA, True, True,
+    )
+    assert p.choose_seven_day_forecasts([valid, invalid])[d]["run_id"] == "on_date"
+
+
+def test_reject_wrong_model_and_outcome_contaminated_vintage():
+    d = date(2027, 8, 2)
+    incorrect = _forecast(d, sha="f"*64)
+    used_outcomes = (*_forecast(d)[:7], False)
+    assert p.choose_seven_day_forecasts([incorrect, used_outcomes]) == {}
+
+
+def test_missing_actual_is_not_zero_or_model_success():
+    d = date(2027, 8, 1)
+    value = p.evaluate([_forecast(d)], [])
+    assert value["paired_diagnostic_days"] == 0
+    assert value["provisional_model_mae"] is None
+    assert value["provisional_baseline_mae"] is None
+    assert value["scoring_approved"] is False
+    assert value["evidence"]["days"][0]["observation_status"] == "not_yet_published"
+    assert value["evidence"]["days"][0]["diagnostic_pair_only"] is False
+
+
+def test_closed_or_unsampled_not_scored_even_with_seven_day_prediction():
+    d = date(2027, 8, 1)
+    for status in ("not_sampled", "retention_closed_or_release_only",
+                   "illegal_retention_flagged", "retention_note_conflict",
+                   "implausible_cpue_review", "incomplete_strata"):
+        obs = _candidate(d, None, status=status)
+        result = p.evaluate([_forecast(d)], [obs])
+        assert result["paired_diagnostic_days"] == 0
+        assert result["provisional_model_mae"] is None
+
+
+def test_revisions_in_observed_value_are_quarantined_from_diagnostics():
+    d = date(2027, 8, 1)
+    a = _candidate(d, 0.2)
+    b = _candidate(d, 0.3, capture_id="wdfw2", suffix="b")
+    result = p.evaluate([_forecast(d)], [a, b])
+    assert result["revision_conflict_days"] == 1
+    assert result["paired_diagnostic_days"] == 0
+    assert result["evidence"]["days"][0]["source_revision_conflict"] is True
+
+
+def test_identical_retrievals_do_not_create_revision_disagreement():
+    d = date(2027, 8, 1)
+    a = _candidate(d, 0.2)
+    b = _candidate(d, 0.2, capture_id="wdfw2", suffix="b")
+    result = p.evaluate([_forecast(d, cpue=0.15, baseline=0.1)], [a, b])
+    assert result["paired_diagnostic_days"] == 1
+    assert result["revision_conflict_days"] == 0
+    assert result["provisional_model_mae"] == pytest.approx(0.05)
+    assert result["provisional_baseline_mae"] == pytest.approx(0.1)
+    assert result["scoring_approved"] is False
+
+
+def test_evaluation_is_deterministic_and_never_reports_verified_skill():
+    d = date(2027, 8, 1)
+    rows = [_forecast(d)]
+    obs = [_candidate(d, 0.15)]
+    first = p.evaluate(rows, obs)
+    second = p.evaluate(rows, obs)
+    assert first["snapshot_id"] == second["snapshot_id"]
+    assert first["evidence"]["prospective_reporting_approved"] is False
+    assert first["evaluation_version"] == "seven-day-retained-chinook-v1"
+
+
+def test_invalid_status_missingness_or_pre_day_source_is_rejected():
+    day = date(2027, 8, 1)
+    with pytest.raises(ValueError, match="Invalid observation"):
+        p.evaluate([_forecast(day)], [_candidate(day, None)])
+    too_early = (
+        "o", "capture", day, "observed_unverified_regulations", 0.3,
+        datetime(2027, 8, 1, 14, tzinfo=timezone.utc),
+    )
+    with pytest.raises(ValueError, match="before its sample day ended"):
+        p.evaluate([_forecast(day)], [too_early])
+
+
+def test_offseason_job_exits_without_requesting_credentials(monkeypatch):
+    monkeypatch.delenv(p.ENV_NAME, raising=False)
+    assert p.run(now=datetime(2026, 11, 12, tzinfo=timezone.utc)) == {
+        "status": "outside_2027_outcome_window_no_write"
+    }
