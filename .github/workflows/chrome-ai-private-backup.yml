@@ -1,0 +1,55 @@
+name: Chrome AI independent private app-data backup
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/chrome-ai-private-backup.yml
+  workflow_dispatch:
+  schedule:
+    # Every Sunday 16:47 UTC. Kept at GitHub, separate from Supabase.
+    - cron: '47 16 * * 0'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: chrome-ai-private-appdata-backup
+  cancel-in-progress: false
+
+jobs:
+  backed-up-and-verified:
+    if: github.repository == 'bezzantsam/chrome-ai' && github.event.repository.private == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out pinned and tested private backup implementation
+        uses: actions/checkout@v4
+        with:
+          ref: f417ce90eb8a455370ca4807b7fce9f0e2c356c0
+          persist-credentials: false
+      - name: Require exact reviewed backup revision
+        run: test "$(git rev-parse HEAD)" = "f417ce90eb8a455370ca4807b7fce9f0e2c356c0"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements-cloud.txt
+      - name: Install database and test dependencies
+        run: python -m pip install -r requirements-cloud.txt
+      - name: Prove backup and monitor safeguards without accessing live data
+        run: python -m pytest tests/test_private_cloud_backup.py tests/test_pipeline_alerts.py tests/test_cloud_source_archive.py tests/test_cloud_automation.py -q
+      - name: Export and verify consistent READ ONLY PostgreSQL app-data snapshot
+        env:
+          CHROME_AI_FORECAST_DATABASE_URL: ${{ secrets.CHROME_AI_FORECAST_DATABASE_URL }}
+        run: |
+          python -m chrome_ai.private_cloud_backup --output artifacts/private_cloud_backup
+          python -m chrome_ai.private_cloud_backup --verify-dir artifacts/private_cloud_backup
+      - name: Archive PRIVATE backup at GitHub (separate from Supabase)
+        uses: actions/upload-artifact@v4
+        with:
+          name: chrome-ai-cloud-backup-${{ github.run_id }}
+          path: artifacts/private_cloud_backup/
+          if-no-files-found: error
+          retention-days: 90
+          compression-level: 6
