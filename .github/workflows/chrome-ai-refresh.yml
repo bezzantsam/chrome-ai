@@ -1,11 +1,9 @@
 name: Chrome AI source refresh snapshots
 
 on:
+  # Legacy 30-day artifact workflow is available manually for comparison.
+  # Permanent scheduled original-byte captures now run in cloud-sources.yml.
   workflow_dispatch:
-  schedule:
-    # GitHub Actions uses UTC; daily during Buoy 10 season, weekly otherwise.
-    - cron: '23 13 * 8,9 *'
-    - cron: '23 13 * 1-7,10-12 1'
 
 permissions:
   contents: read
