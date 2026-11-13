@@ -1,0 +1,60 @@
+name: Chrome AI 2027 WDFW prospective outcome evaluator
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/chrome-ai-wdfw-outcome-eval.yml
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Preflight does not write; process is restricted to Aug 2027–Mar 2028'
+        type: choice
+        required: true
+        default: preflight
+        options:
+          - preflight
+          - process
+  schedule:
+    # 14:17 UTC, after the daily 13:23 UTC official source archiver.
+    - cron: '17 14 * 8,9 *'
+    # After August/September, check newly published official WDFW revisions weekly.
+    - cron: '17 14 * 1-3,10-12 2'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: chrome-ai-2027-wdfw-outcome-evaluation
+  cancel-in-progress: false
+
+jobs:
+  prospective-outcomes:
+    if: github.repository == 'bezzantsam/chrome-ai'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CHROME_AI_FORECAST_DATABASE_URL: ${{ secrets.CHROME_AI_FORECAST_DATABASE_URL }}
+    steps:
+      - name: Check out reviewed, pinned 2027 evaluation engine
+        uses: actions/checkout@v4
+        with:
+          ref: a5e192fde97f3f5099a6a0b5a1d542974dbdc0e1
+          persist-credentials: false
+      - name: Check immutable code revision
+        run: test "$(git rev-parse HEAD)" = "a5e192fde97f3f5099a6a0b5a1d542974dbdc0e1"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements-cloud.txt
+      - name: Install cloud research dependencies
+        run: python -m pip install -r requirements-cloud.txt
+      - name: Regression tests for seven-day prospective holdout
+        run: python -m pytest tests/test_wdfw_prospective_eval.py tests/test_staging.py tests/test_cloud_source_archive.py -q
+      - name: Read-only preflight against private cloud
+        if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'preflight')
+        run: python -m chrome_ai.wdfw_prospective_eval --preflight
+      - name: Stage WDFW 2027 results and archive unapproved provisional diagnostics
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'process')
+        run: python -m chrome_ai.wdfw_prospective_eval --process
