@@ -50,7 +50,7 @@ differ in column order, defaults, constraint names or extra checks. **Run `finge
 Until that diff is empty or explained, recovery from a backup is verified (row digests) but the schema equivalence with
 production is *not* proven. Do not apply these migrations to the live project.
 
-## 3. Security properties proven on a real, local PostgreSQL (`tests/test_ledger_schema_rebuild.py`, 91 tests)
+## 3. Security properties proven on a real, local PostgreSQL (`tests/test_ledger_schema_rebuild.py`, 90 tests)
 
 Rebuilt from empty, twice, to the **same** fingerprint; then attacked as `chrome_ai_forecast_writer`, `anon` and `authenticated`:
 
