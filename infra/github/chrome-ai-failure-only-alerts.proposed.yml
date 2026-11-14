@@ -30,7 +30,9 @@ permissions:
   issues: write
 
 concurrency:
-  group: chrome-ai-failure-only-watchdog
+  # One queue PER failing workflow (or per trigger): two different workflows failing at once must not cancel each
+  # other's pending alert, while repeats for the same workflow are serialised so they cannot create duplicate issues.
+  group: chrome-ai-alerts-${{ github.event.workflow_run.name || github.event_name }}
   cancel-in-progress: false
 
 jobs:
@@ -39,14 +41,17 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: <REVIEWED_COMMIT_SHA>
           persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
       - name: Offline policy safeguards
         run: |
-          python -m pip install 'pytest>=8,<10'
-          python -m pytest tests/test_pipeline_alerts.py tests/test_pipeline_alerts_actionable.py -q
+          python -m pip install --require-hashes --only-binary=:all: -r infra/github/requirements-offsite.lock
+          python -m pytest tests/test_pipeline_alerts.py tests/test_pipeline_alerts_actionable.py tests/test_alert_states.py -q
       - name: Verify reviewed commit pin
         run: test "$(git rev-parse HEAD)" = "<REVIEWED_COMMIT_SHA>"
 
@@ -55,7 +60,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: <REVIEWED_COMMIT_SHA>
           persist-credentials: false
@@ -68,6 +73,8 @@ jobs:
           CHROME_AI_REPOSITORY: ${{ github.event.workflow_run.head_repository.full_name }}
           CHROME_AI_RUN_URL: ${{ github.event.workflow_run.html_url }}
           CHROME_AI_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          # Lets the alert system tell 'not activated yet' (info, no incident) from 'activated and failing' (incident).
+          CHROME_AI_OFFSITE_BACKUP_ENABLED: ${{ vars.CHROME_AI_OFFSITE_BACKUP_ENABLED }}
           # Optional second channel (principal decision). Empty secret = GitHub issue only.
           CHROME_AI_ALERT_WEBHOOK_URL: ${{ secrets.CHROME_AI_ALERT_WEBHOOK_URL }}
         run: python -m chrome_ai.pipeline_alerts --failed-run
@@ -77,7 +84,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: <REVIEWED_COMMIT_SHA>
           persist-credentials: false

@@ -1,13 +1,15 @@
 # NOT ACTIVE: lives under infra/github/workflows-proposed/ because the automation token cannot write .github/workflows.
-# Activate with: git mv infra/github/workflows-proposed/chrome-ai-offsite-backup.yml .github/workflows/  (see docs/OFFSITE_BACKUP.md)
+# Activate with: git mv infra/github/workflows-proposed/chrome-ai-offsite-backup.yml .github/workflows/  (docs/ACTIVATION_CHECKLIST.md)
 name: Chrome AI offsite encrypted backup
 
-# Copies the newest VERIFIED private app-data backup to an independent S3-compatible bucket, encrypted with a key
-# GitHub cannot read from the bucket. It needs NO Supabase credential: it only reads the existing private backup artifact.
+# Copies the newest VERIFIED private app-data backup to an independent S3-compatible bucket, sealed with a key GitHub
+# cannot read from the bucket. Needs NO Supabase credential: it only reads the existing private backup artifact.
 #
-# DISABLED until the principal decides on a destination and sets the repository variable
-# CHROME_AI_OFFSITE_BACKUP_ENABLED=true (see docs/OFFSITE_BACKUP.md, "Principal decisions").
-# On main, convert this to the repository's pinned-launcher form (checkout a reviewed commit SHA) after review.
+# Two independent off-switches, both default OFF:
+#   1. the job `if` below (repository variable CHROME_AI_OFFSITE_BACKUP_ENABLED must be 'true' in the private repo), and
+#   2. the in-job activation guard, so the workflow still does nothing if the job condition is ever edited away.
+# Triggers: schedule and manual dispatch only. No pull_request / pull_request_target / workflow_run. No untrusted
+# input is ever interpolated into a shell command: secrets and variables enter only through step-level `env:`.
 
 on:
   workflow_dispatch:
@@ -28,31 +30,41 @@ jobs:
     if: github.repository == 'bezzantsam/chrome-ai' && github.event.repository.private == true && vars.CHROME_AI_OFFSITE_BACKUP_ENABLED == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    env:
+      CHROME_AI_OFFSITE_BACKUP_ENABLED: ${{ vars.CHROME_AI_OFFSITE_BACKUP_ENABLED }}
+      CHROME_AI_REPO_PRIVATE: ${{ github.event.repository.private }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
-          cache: pip
-          cache-dependency-path: requirements-cloud.txt
-      - name: Install dependencies
-        run: python -m pip install -r requirements-cloud.txt
+      - name: Activation guard (not activated is informational, never a failure)
+        id: guard
+        run: python -m chrome_ai.pipeline_alerts --activation-guard "Chrome AI offsite encrypted backup"
+      - name: Install dependencies (hash-pinned)
+        if: steps.guard.outputs.activated == 'true'
+        run: python -m pip install --require-hashes --only-binary=:all: -r infra/github/requirements-offsite.lock
       - name: Prove offsite and alert safeguards without any cloud access
-        run: python -m pytest tests/test_offsite_backup.py tests/test_pipeline_alerts.py tests/test_pipeline_alerts_actionable.py tests/test_private_cloud_backup.py -q
+        if: steps.guard.outputs.activated == 'true'
+        run: python -m pytest tests/test_offsite_backup.py tests/test_offsite_hardening.py tests/test_pipeline_alerts.py tests/test_pipeline_alerts_actionable.py tests/test_alert_states.py tests/test_private_cloud_backup.py tests/test_ops_workflows.py -q
       - name: Offsite is configured
+        if: steps.guard.outputs.activated == 'true'
         env:
           CHROME_AI_OFFSITE_BACKUP_KEY: ${{ secrets.CHROME_AI_OFFSITE_BACKUP_KEY }}
           CHROME_AI_OFFSITE_S3_BUCKET: ${{ secrets.CHROME_AI_OFFSITE_S3_BUCKET }}
+          CHROME_AI_OFFSITE_S3_ENDPOINT: ${{ secrets.CHROME_AI_OFFSITE_S3_ENDPOINT }}
           AWS_ACCESS_KEY_ID: ${{ secrets.CHROME_AI_OFFSITE_S3_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.CHROME_AI_OFFSITE_S3_SECRET_ACCESS_KEY }}
         run: python -m chrome_ai.offsite_backup check-configured
       - name: Heartbeat start
+        if: steps.guard.outputs.activated == 'true'
         env:
           CHROME_AI_HEARTBEAT_URL: ${{ secrets.CHROME_AI_HEARTBEAT_URL_OFFSITE_BACKUP }}
         run: python -m chrome_ai.pipeline_alerts --heartbeat start
       - name: Fetch latest private backup artifact and verify it offline
+        if: steps.guard.outputs.activated == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -66,6 +78,7 @@ jobs:
           gh run download "$RUN_ID" --repo bezzantsam/chrome-ai --name "chrome-ai-cloud-backup-$RUN_ID" --dir artifacts/primary
           python -m chrome_ai.private_cloud_backup --verify-dir artifacts/primary
       - name: Seal, upload offsite, read the stored copy back and verify it
+        if: steps.guard.outputs.activated == 'true'
         env:
           CHROME_AI_OFFSITE_BACKUP_KEY: ${{ secrets.CHROME_AI_OFFSITE_BACKUP_KEY }}
           CHROME_AI_OFFSITE_S3_BUCKET: ${{ secrets.CHROME_AI_OFFSITE_S3_BUCKET }}
@@ -73,25 +86,26 @@ jobs:
           AWS_ACCESS_KEY_ID: ${{ secrets.CHROME_AI_OFFSITE_S3_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.CHROME_AI_OFFSITE_S3_SECRET_ACCESS_KEY }}
           AWS_DEFAULT_REGION: ${{ vars.CHROME_AI_OFFSITE_S3_REGION || 'auto' }}
-        run: python -m chrome_ai.offsite_backup publish --backup-dir artifacts/primary --work-dir artifacts/offsite --max-source-age-days 9
+        run: python -m chrome_ai.offsite_backup publish --backup-dir artifacts/primary --work-dir artifacts/offsite --max-source-age-days 9 --result-file artifacts/offsite-result.json
       - name: Retention plan (report only, deletes nothing)
+        if: steps.guard.outputs.activated == 'true'
         env:
           CHROME_AI_OFFSITE_S3_BUCKET: ${{ secrets.CHROME_AI_OFFSITE_S3_BUCKET }}
           CHROME_AI_OFFSITE_S3_ENDPOINT: ${{ secrets.CHROME_AI_OFFSITE_S3_ENDPOINT }}
           AWS_ACCESS_KEY_ID: ${{ secrets.CHROME_AI_OFFSITE_S3_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.CHROME_AI_OFFSITE_S3_SECRET_ACCESS_KEY }}
           AWS_DEFAULT_REGION: ${{ vars.CHROME_AI_OFFSITE_S3_REGION || 'auto' }}
-        run: python -m chrome_ai.offsite_backup plan-retention
+        run: python -m chrome_ai.offsite_backup plan-retention --verified-from-result artifacts/offsite-result.json
       - name: Heartbeat success
-        if: success()
+        if: success() && steps.guard.outputs.activated == 'true'
         env:
           CHROME_AI_HEARTBEAT_URL: ${{ secrets.CHROME_AI_HEARTBEAT_URL_OFFSITE_BACKUP }}
         run: python -m chrome_ai.pipeline_alerts --heartbeat success
       - name: Heartbeat failure
-        if: failure()
+        if: failure() && steps.guard.outputs.activated == 'true'
         env:
           CHROME_AI_HEARTBEAT_URL: ${{ secrets.CHROME_AI_HEARTBEAT_URL_OFFSITE_BACKUP }}
         run: python -m chrome_ai.pipeline_alerts --heartbeat fail
       - name: Remove plaintext backup from the runner
-        if: always()
-        run: rm -rf artifacts/primary artifacts/offsite
+        if: always() && steps.guard.outputs.activated == 'true'
+        run: rm -rf artifacts/primary artifacts/offsite artifacts/offsite-result.json
