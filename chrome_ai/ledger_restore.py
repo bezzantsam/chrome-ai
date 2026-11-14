@@ -99,7 +99,12 @@ def restore_bundle(conn, folder: Path) -> dict:
             statement = sql.SQL("insert into chrome_ai.{} ({}) values ({}) {}").format(
                 sql.Identifier(table), sql.SQL(",").join(map(sql.Identifier, insertable)),
                 sql.SQL(",").join(sql.Placeholder() * len(insertable)),
-                sql.SQL("on conflict do nothing" if table == "project_identity" else ""))
+                sql.SQL(""))
+            if table == "project_identity":
+                # The rebuild seeded its own identity row (with a rebuild-time timestamp). The original row, with its original
+                # timestamp, replaces it inside this one atomic transaction; the trigger is re-enabled before commit.
+                conn.execute("alter table chrome_ai.project_identity disable trigger project_identity_immutable")
+                conn.execute("delete from chrome_ai.project_identity")
             count = 0
             for row in _rows(folder, table):
                 if set(row) != set(types):
@@ -110,6 +115,8 @@ def restore_bundle(conn, folder: Path) -> dict:
                 values = [Jsonb(row[name]) if types[name] == "jsonb" else row[name] for name in insertable]
                 conn.execute(statement, values)
                 count += 1
+            if table == "project_identity":
+                conn.execute("alter table chrome_ai.project_identity enable trigger project_identity_immutable")
             counts[table] = count
         with tempfile.TemporaryDirectory(prefix="ledger-restore-") as tmp:
             budget = {"bytes": 0}

@@ -305,6 +305,9 @@ def main(argv=None):
                          application_name="chrome_ai_verified_private_backup") as conn:
         with conn.transaction():
             conn.execute("set transaction isolation level repeatable read read only")
+            # Row digests include each timestamp's rendered offset, so the export must not depend on the server's or
+            # role's default TimeZone (found by the full disaster-recovery rehearsal).
+            conn.execute("set local time zone 'UTC'")
             result = write_backup(conn, args.output, now=datetime.now(timezone.utc))
     # Never emit raw source rows, private artifacts, forecast values or passwords.
     print(json.dumps({"status": "independent_private_copy_verified", **result},
