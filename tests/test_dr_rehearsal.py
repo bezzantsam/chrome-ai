@@ -11,6 +11,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta, timezone
+import gzip
 import hashlib
 import json
 import os
@@ -618,3 +619,30 @@ def test_an_export_taken_in_a_non_utc_session_is_refused_loudly_and_never_silent
         with pytest.raises(lr.RestoreError):
             lr.restore_bundle(conn, odd)
         assert conn.execute("select count(*) from chrome_ai.forecast_issuances").fetchone()[0] == 0
+
+
+def test_the_production_entry_point_pins_utc_whatever_the_role_default_time_zone_is(scenario, tmp_path, monkeypatch, capsys):
+    """Review finding: the test helper above re-implements the exporter's transaction, so nothing exercised ``main()``'s own
+    ``set local time zone 'UTC'``. This runs the real entry point on a connection whose DEFAULT time zone is Pacific (what a
+    role- or database-level setting looks like) and requires the same table digests as a UTC export. Removing the pin from
+    ``main()`` makes this fail."""
+    reference = tmp_path / "utc"
+    writer_backup(scenario.pg, scenario.recovered_db, reference, BACKUP_B_AT)
+    real_connect, seen = psycopg.connect, {}
+
+    def pacific(uri, **kw):
+        dsn = f"postgresql://{WRITER}@127.0.0.1:{scenario.pg.port}/{scenario.recovered_db}"
+        with real_connect(dsn, options="-c TimeZone=America/Los_Angeles", autocommit=True) as probe:      # separate: keep main's connection untouched
+            seen["default_zone"] = probe.execute("show timezone").fetchone()[0]
+        return real_connect(dsn, options="-c TimeZone=America/Los_Angeles", application_name=kw.get("application_name", ""))
+
+    monkeypatch.setattr(backup, "validate_writer_connection", lambda uri: None)
+    monkeypatch.setenv(backup.ENV_NAME, "postgresql://not-used")
+    monkeypatch.setattr(psycopg, "connect", pacific)
+    output = tmp_path / "entry-point"
+    backup.main(["--output", str(output)])
+    assert seen["default_zone"] == "America/Los_Angeles"               # the setting was really non-UTC at connection time
+    digests = lambda folder: {t: m["sha256_uncompressed_jsonl"] for t, m in json.loads((folder / "manifest.json").read_text())["tables"].items()}
+    assert digests(output) == digests(reference)
+    text = gzip.open(output / "forecast_issuances.jsonl.gz", "rt").read()
+    assert "+00:00" in text and "-07:00" not in text and "-08:00" not in text

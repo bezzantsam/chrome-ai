@@ -472,3 +472,50 @@ def test_the_guard_is_inactive_unless_the_repository_variable_is_exactly_true(tm
         assert la.main(["guard"]) == 0
         capsys.readouterr()
         assert out.read_text().strip() == f"activated={expected}"
+
+
+# ---------------------------------------------------------------------------------- time-zone independence ----
+
+def in_zone(snapshot: audit.LedgerSnapshot, offset_hours: float) -> audit.LedgerSnapshot:
+    """The same instants, rendered with another UTC offset (what a bundle exported or loaded in another session looks like)."""
+    zone = timezone(timedelta(hours=offset_hours))
+    snap = deepcopy(snapshot)
+    changed = 0
+    for rows in (snap.issuances, snap.predictions, snap.captures, snap.candidates, snap.snapshots):
+        for row in rows:
+            for key, value in row.items():
+                if isinstance(value, datetime):
+                    row[key] = value.astimezone(zone)
+                    changed += 1
+    assert changed >= 20                                     # the fixture really has timestamps in every table that carries them
+    return snap
+
+
+@pytest.mark.parametrize("offset", [-8, -7, 5.5, 13])
+def test_the_chain_the_report_and_every_anchor_are_independent_of_the_timestamp_offset_of_the_loaded_rows(world, repo3, offset):
+    """Review finding (no test existed): the anchor digests normalise to UTC, so a bundle read back in any offset must reproduce the
+    same chain, the same audit report and still verify against anchors that were created from UTC rows."""
+    shifted = in_zone(world.snapshot, offset)
+    assert audit.build_chain(shifted) == audit.build_chain(world.snapshot)
+    assert audit.audit(shifted, as_of=date(2027, 9, 5), model_sha=world.model_sha) == audit.audit(
+        world.snapshot, as_of=date(2027, 9, 5), model_sha=world.model_sha)
+    report = verify(repo3, snapshot=shifted)
+    assert report["status"] == "pass" and report["anchors"] == 3 and report["ledger_checked"] is True
+
+
+def test_creating_an_anchor_gives_the_same_record_whatever_zone_the_clock_and_rows_use(world, tmp_path):
+    zones = []
+    for index, offset in enumerate((0, -8, 9)):
+        repo = new_repo(tmp_path, f"anchors-{index}")
+        now = datetime(2027, 8, 20, 9, 0, tzinfo=UTC).astimezone(timezone(timedelta(hours=offset)))
+        result = la.create_anchor(in_zone(prefix(world, 20), offset), as_of=date(2027, 9, 5), repo=repo, now=now, model_sha=world.model_sha)
+        record = json.loads((repo / result["file"]).read_text())
+        zones.append({k: v for k, v in record.items() if k not in ("anchor_hash", "parent_commit", "signature")})   # those depend on the repo
+    assert zones[0] == zones[1] == zones[2]
+
+
+def test_a_timestamp_without_an_offset_is_refused_rather_than_guessed(world):
+    naive = deepcopy(world.snapshot)
+    naive.issuances[0]["accepted_at_utc"] = naive.issuances[0]["accepted_at_utc"].replace(tzinfo=None)
+    with pytest.raises(ValueError, match="timezone-aware"):
+        audit.build_chain(naive)
