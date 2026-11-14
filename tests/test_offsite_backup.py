@@ -281,6 +281,16 @@ def test_publish_uploads_then_reads_back_and_verifies_the_stored_copy(source, tm
     assert verbs[:2] == [("s3", False), ("s3", False)] and verbs[2:] == [("s3", True), ("s3", True)]
 
 
+def test_a_stale_primary_backup_is_not_copied_offsite_and_says_so(source, tmp_path):
+    aws = FakeAws(tmp_path / "bucket")
+    later = NOW + timedelta(days=20)  # the fixture backup was written on 2026-11-13
+    with pytest.raises(ob.OffsiteBackupError, match="primary backup stopped"):
+        ob.publish(source, tmp_path / "work", KEY, CFG, aws, now=later, max_source_age_days=9)
+    assert aws.calls == []  # nothing was uploaded
+    ok = ob.publish(source, tmp_path / "work2", KEY, CFG, aws, now=NOW, max_source_age_days=9)
+    assert ok["status"] == "offsite_copy_stored_and_read_back_verified"
+
+
 def test_a_corrupted_upload_is_caught_by_the_read_back(source, tmp_path):
     aws = FakeAws(tmp_path / "bucket", corrupt_on_upload=True)
     with pytest.raises(ob.OffsiteBackupError, match="Read-back check FAILED"):
@@ -347,15 +357,15 @@ def test_endpoints_must_be_plain_https_hosts(endpoint):
 # -------------------------------------------------------- configuration ----
 
 def test_missing_configuration_lists_github_secret_names_not_values(capsys):
-    env = {"AWS_ACCESS_KEY_ID": "AKIAEXAMPLEEXAMPLE00", ob.KEY_ENV: KEY_TEXT}
+    env = {"AWS_ACCESS_KEY_ID": "fake-access-key-id-for-tests", ob.KEY_ENV: KEY_TEXT}
     assert ob.main(["check-configured"], env=env) == 1
     err = capsys.readouterr().err
     assert "CHROME_AI_OFFSITE_S3_BUCKET" in err and "CHROME_AI_OFFSITE_S3_SECRET_ACCESS_KEY" in err
-    assert "principal decision" in err and "AKIAEXAMPLEEXAMPLE00" not in err and KEY_TEXT not in err
+    assert "principal decision" in err and "fake-access-key-id-for-tests" not in err and KEY_TEXT not in err
 
 
 def test_complete_configuration_passes_and_prints_only_names(capsys):
-    env = {ob.KEY_ENV: KEY_TEXT, ob.BUCKET_ENV: "bucket-for-tests", "AWS_ACCESS_KEY_ID": "AKIAEXAMPLEEXAMPLE00",
+    env = {ob.KEY_ENV: KEY_TEXT, ob.BUCKET_ENV: "bucket-for-tests", "AWS_ACCESS_KEY_ID": "fake-access-key-id-for-tests",
            "AWS_SECRET_ACCESS_KEY": "not-a-real-secret-0123456789"}
     assert ob.main(["check-configured"], env=env) == 0
     out = capsys.readouterr().out
@@ -363,7 +373,7 @@ def test_complete_configuration_passes_and_prints_only_names(capsys):
 
 
 def test_cli_publish_and_fetch_verify_round_trip_with_json_output(source, tmp_path, capsys):
-    env = {ob.KEY_ENV: KEY_TEXT, ob.BUCKET_ENV: "bucket-for-tests", "AWS_ACCESS_KEY_ID": "AKIAEXAMPLEEXAMPLE00",
+    env = {ob.KEY_ENV: KEY_TEXT, ob.BUCKET_ENV: "bucket-for-tests", "AWS_ACCESS_KEY_ID": "fake-access-key-id-for-tests",
            "AWS_SECRET_ACCESS_KEY": "not-a-real-secret-0123456789"}
     aws = FakeAws(tmp_path / "bucket")
     assert ob.main(["publish", "--backup-dir", str(source), "--work-dir", str(tmp_path / "w1")], env=env, runner=aws, now=NOW) == 0

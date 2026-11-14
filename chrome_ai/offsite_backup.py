@@ -434,9 +434,23 @@ def newest_copy(copies: Sequence[tuple[str, datetime]]) -> str:
     return max(copies, key=lambda c: c[0])[0]  # names embed the UTC time, so name order is time order
 
 
+def source_age_days(backup_dir: Path, now: datetime) -> float:
+    manifest = json.loads((backup_dir / "manifest.json").read_text())
+    created = datetime.fromisoformat(manifest["created_at_utc"]).astimezone(timezone.utc)
+    return (now.astimezone(timezone.utc) - created).total_seconds() / 86400
+
+
 def publish(backup_dir: Path, work_dir: Path, key: bytes, cfg: S3Config, runner: Runner, *,
-            now: datetime) -> dict:
+            now: datetime, max_source_age_days: float | None = None) -> dict:
     """Seal, upload, then re-download and verify what is actually stored."""
+    if max_source_age_days is not None:
+        verify_bundle(backup_dir)  # a corrupt directory must not be mistaken for a merely old one
+        age = source_age_days(backup_dir, now)
+        if age > max_source_age_days:
+            raise OffsiteBackupError(
+                f"The newest private backup is {age:.1f} days old (limit {max_source_age_days:g}); copying a stale backup "
+                "offsite would hide that the primary backup stopped. Run the private backup workflow first."
+            )
     sealed = pack(backup_dir, work_dir / "sealed", key, now=now)
     upload(sealed["bundle"], sealed["sidecar"], cfg, runner)
     got_bundle, got_sidecar = download(sealed["bundle"].name, work_dir / "readback", cfg, runner)
@@ -522,6 +536,8 @@ def main(argv: Sequence[str] | None = None, *, env: Mapping[str, str] | None = N
     p = sub.add_parser("publish", help="Seal, upload, read back and verify.")
     p.add_argument("--backup-dir", type=Path, required=True)
     p.add_argument("--work-dir", type=Path, required=True)
+    p.add_argument("--max-source-age-days", type=float, default=None,
+                   help="Refuse to copy a primary backup older than this (the workflow uses 9).")
     p = sub.add_parser("fetch-verify", help="Download the newest copy, decrypt and verify it (restore path).")
     p.add_argument("--work-dir", type=Path, required=True)
     p.add_argument("--max-age-days", type=float, default=None)
@@ -565,7 +581,8 @@ def main(argv: Sequence[str] | None = None, *, env: Mapping[str, str] | None = N
         key = parse_key(environ.get(KEY_ENV, ""))
         cfg = S3Config.from_env(environ)
         if args.command == "publish":
-            _emit(publish(args.backup_dir, args.work_dir, key, cfg, runner, now=clock))
+            _emit(publish(args.backup_dir, args.work_dir, key, cfg, runner, now=clock,
+                          max_source_age_days=args.max_source_age_days))
             return 0
         if args.command == "fetch-verify":
             name = newest_copy(list_copies(cfg, runner))
