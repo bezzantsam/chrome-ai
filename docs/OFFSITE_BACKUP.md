@@ -1,7 +1,9 @@
 # Independent encrypted offsite backup (issue #2)
 
-Status: **implemented and tested offline; NOT active.** Nothing is uploaded anywhere until the principal makes the
-decisions below. No credential, key, bucket name or account exists in this repository.
+Status: **implemented, hardened and tested offline (including a full backup -> encrypted upload -> download -> decrypt ->
+restore-into-PostgreSQL rehearsal against local fakes); NOT active.** Nothing is uploaded anywhere until the principal makes
+the decisions below. No credential, key, bucket name or account exists in this repository. The step-by-step activation,
+bucket policy, key custody, first-run verification and rollback are in **`docs/ACTIVATION_CHECKLIST.md`**.
 
 ## What exists today versus what this adds
 
@@ -21,18 +23,62 @@ plus a small sidecar (row counts, digests, key id; no data, no secrets).
    backup older than 9 days is refused, so a stalled primary backup is never masked by copying an old one.
 2. **Seal**: only the eleven reviewed files are packed into a deterministic tar and sealed with AES-256-GCM. The header
    (format, key id, manifest SHA-256) is authenticated, so a bundle cannot be re-labelled.
-3. **Upload**: bundle first, sidecar last (a sidecar marks a complete copy) with the `aws` CLI against any S3-compatible
-   endpoint. Credentials come only from environment variables.
+3. **Upload**: bundle first, sidecar **last**. The sidecar is the atomic commit marker: a bundle without a sidecar, or a
+   sidecar whose recorded size differs from the listing, is a *partial* copy and is never trusted, restored from or counted.
+   Upload goes through the `aws` CLI (`s3 cp` only) against any S3-compatible endpoint; transient errors are retried 3 times,
+   permanent ones (bad credential, no such bucket, access denied) fail at once with an allowlisted, human-readable code.
+   Credentials and the endpoint travel only in the child process environment (never argv, never logs); the bucket name only
+   appears inside `s3://` URIs.
 4. **Read back**: the stored bundle is downloaded again, byte-compared, decrypted and run through the same offline verifier.
    An upload that cannot be read back and verified fails the job. This is the step that makes it a backup rather than a hope.
-5. **Restore path**: `fetch-verify` downloads the newest complete copy, checks its digest, decrypts and verifies it. The
+5. **Restore path**: `fetch-verify` downloads the newest complete copy, checks its digest, decrypts and verifies it.
+   `--name` restores a specific copy; `--fallback-older N` steps back at most N complete copies only when the newer one is
+   corrupt, partial or unreadable (never for a wrong key or a stale copy, which older copies cannot fix). The
    monthly offsite rehearsal then feeds the result into `restore_drill` against the local disposable PostgreSQL service.
 6. **Retention**: `plan-retention` prints which copies a grandfather-father-son policy would keep or prune (newest 4 always;
-   everything for 35 days; one per week for 12 weeks; one per month for 24 months; one per year forever). It deletes
-   nothing, by design: use bucket lifecycle rules and Object Lock instead of giving a CI credential delete rights.
+   everything for 35 days; one per week for 12 weeks; one per month for 24 months; one per year forever). It is **plan-only**:
+   the module cannot delete (an allowlist of aws verbs excludes delete, rm, lifecycle and object-lock writes, and a test
+   enforces it), by design: use bucket lifecycle rules and Object Lock instead of giving a CI credential delete rights.
+   Safeguards: the newest 4 copies and the newest *verified* copy are never proposed for pruning; **nothing** is proposed if no
+   verified copy is named (`--verified-from-result`), if it is missing from the listing, or if the newest copy is older than
+   10 days (a broken pipeline must not thin out the last good copies). With Object Lock the plan shows when each candidate
+   becomes deletable. `bucket-posture` reports versioning and Object Lock read-only.
+
+## Failure handling (what was audited and tested)
+
+| Situation | Behaviour |
+|---|---|
+| Missing/empty key, bucket, credentials, malformed endpoint | one error naming every missing secret; nothing is started, nothing partial is uploaded |
+| Bucket over plain `http://` | refused (only the tests' loopback switch allows it; no workflow sets it) |
+| Upload interrupted after the bundle | no sidecar, so the copy does not exist; the next run reports `stranded_objects`; a failed upload is a failed job |
+| Sidecar present but bundle size differs / truncated bundle | `partial` or `corrupt`, rejected before decryption |
+| Flipped ciphertext or header byte, renamed bundle, hostile sidecar | AES-GCM authentication (header is AAD) or digest check fails: `corrupt` |
+| Wrong key | `wrong_key` naming both key ids (fingerprints, never the key) |
+| Stale primary backup (> 9 days) or stale newest offsite copy | `stale`, no upload of an old copy |
+| Future-dated or edited sidecar timestamps | age is taken from the authenticated manifest, not the editable sidecar |
+| Secret leakage | sentinel-secret tests assert key, access keys, endpoint and webhook/heartbeat URLs never appear in stdout, stderr, exceptions, argv, issue bodies or comments |
+
+## Tests
+
+- `tests/test_offsite_backup.py`, `tests/test_offsite_hardening.py`: unit and fuzz tests (fake aws, hostile inputs, retention invariants over 300 random histories).
+- `tests/test_alert_states.py`, `tests/test_pipeline_alerts_actionable.py`, `tests/test_pipeline_alerts.py`: alert states and deduplication.
+- `tests/test_workflow_hardening.py`, `tests/test_ops_workflows.py`: static workflow audit (permissions, SHA pins, triggers, no expressions in shell, concurrency, hashes, activation gates).
+- `tests/test_offsite_integration.py`: **end-to-end rehearsal** with a real throwaway PostgreSQL (initdb in a temp dir, loopback only), the real exporter, real sealing, and either a fake `aws` CLI or the real `aws` CLI against a local moto server. It verifies row counts, per-table checksums and schema equality after restore. It **skips cleanly** when PostgreSQL server binaries are not found
+  and fails instead when `CHROME_AI_REQUIRE_INTEGRATION=1`. Locations: `CHROME_AI_TEST_PG_BIN` (directory with `initdb`, `pg_ctl`, `postgres`),
+  `CHROME_AI_TEST_TOOLS_DIRS` (directories holding `aws` and `moto_server`); the default search includes `/usr/lib/postgresql/*/bin`, which exists on GitHub's Ubuntu runners.
 
 Failures are explicit and actionable: wrong key (names the key ids, never the key), tampered or truncated bundle, stale
 source, missing secrets (names the exact GitHub secret to create), provider errors (summarised, provider text is not copied).
+
+## Alerts: "not activated" is not "failed"
+
+| State | Meaning | Result |
+|---|---|---|
+| Not activated | `CHROME_AI_OFFSITE_BACKUP_ENABLED` is not `true` | informational `NOT ACTIVATED`; **no incident**; the weekly freshness check does not expect the workflow |
+| Activated, failing | the variable is `true` and the run failed (including "activation incomplete": a secret is missing) | **one** open issue per incident key (`failure:<workflow file>`); repeats update a tracking block and add at most a few comments |
+| Activated, stale | the variable is `true` and no successful run within 12 days (backup) / 40 days (rehearsal), including never run | **one** open issue per key (`stale:<workflow file>`) |
+
+Issues contain workflow and step names, the run link and next steps only; never values.
 
 ## Principal decisions required (these need an account, billing or a secret; none was made or faked)
 
@@ -55,24 +101,15 @@ source, missing secrets (names the exact GitHub secret to create), provider erro
    Supabase PITR needs a paid plan. Decide whether the portfolio justifies it; until then the restore guarantee is
    "application data as of the last weekly export", and the schema/roles/RLS are reproducible only from the reference SQL.
 6. **Workflow activation.** The two new workflows are stored **inactive** in `infra/github/workflows-proposed/` because the
-   automation's GitHub token has no `workflow` scope and GitHub rejects pushes that touch `.github/workflows/`. To activate
-   (a person with workflow permission, after review):
-   `git mv infra/github/workflows-proposed/chrome-ai-offsite-backup.yml infra/github/workflows-proposed/chrome-ai-offsite-restore-drill.yml .github/workflows/`
-   and replace `infra/github/chrome-ai-failure-only-alerts.proposed.yml` into `.github/workflows/chrome-ai-failure-only-alerts.yml`
-   (fill in `<REVIEWED_COMMIT_SHA>`). On `main`, this repository's convention is a pinned launcher that checks out a reviewed commit SHA;
-   convert the offsite workflows that way too, as was done for the existing backup and restore workflows.
+   automation's GitHub token has no `workflow` scope and GitHub rejects pushes that touch `.github/workflows/`. The exact
+   `git mv` commands (including replacing the alerts workflow and filling in `<REVIEWED_COMMIT_SHA>`) are in
+   `docs/ACTIVATION_CHECKLIST.md`, section 4. Third-party actions are pinned to full commit SHAs
+   (`infra/github/action-pins.json`, checked against upstream tags by `infra/github/verify_pins.py`) and Python dependencies
+   are installed with `--require-hashes` from `infra/github/requirements-offsite.lock`.
 
 ## First activation checklist
 
-- [ ] Bucket created with versioning (and Object Lock if available); restricted credential created.
-- [ ] Key generated; stored in the password manager **and** the GitHub secret.
-- [ ] Secrets and `CHROME_AI_OFFSITE_BACKUP_ENABLED=true` set.
-- [ ] Run `Chrome AI offsite encrypted backup` manually: it must print `offsite_copy_stored_and_read_back_verified`.
-- [ ] Run `Chrome AI offsite restore rehearsal` manually: `offsite_copy_fetched_and_verified`, then
-      `disposable_postgres_app_data_restored_and_sha_verified`.
-- [ ] Look at the bucket: one `.caib` and one `.json` per run; nothing readable in the `.caib`.
-- [ ] Deliberately break something harmless (for example, run with a wrong bucket name once) and confirm the alert issue says what to do.
-- [ ] Only then call the offsite backup active, and record the run URLs in issue #2.
+See `docs/ACTIVATION_CHECKLIST.md` (ordered steps, first-run verification, rollback).
 
 ## Not covered (be honest in any claim)
 

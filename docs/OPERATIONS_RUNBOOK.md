@@ -28,6 +28,16 @@ Alerts name the workflow. The same text is generated from `RUNBOOKS` in `chrome_
 | Offsite restore rehearsal | The offsite copy was not proven restorable. | Wrong key or authentication failure: recover the original key from the password manager before anything else. |
 | "has not succeeded recently" | GitHub has not recorded a successful scheduled run in time. | Check the schedule still fires (GitHub disables schedules after 60 days of repository inactivity), re-enable, press **Run workflow**. |
 
+## Reading an alert: failed, stale, or merely not activated
+
+- **One open issue per incident** (key `failure:<workflow file>` or `stale:<workflow file>`). A repeat failure updates that
+  issue's tracking block and adds at most a few short comments; it never opens a second issue. Close the issue after a green run.
+- **`NOT ACTIVATED (informational, not a failure)`** appears in a job log when the offsite switch
+  (`CHROME_AI_OFFSITE_BACKUP_ENABLED`) is not `true`. It is not an incident and nothing needs fixing; see `docs/ACTIVATION_CHECKLIST.md`.
+- **Activation incomplete**: the switch is `true` but a required secret is missing. This **is** an incident; the issue names the secret.
+- **Offsite stranded objects / partial copy**: a `.caib` without its `.json` sidecar is not a copy. Re-run the backup; do not hand-delete anything while a restore may be needed.
+- Restore from the offsite copy: `fetch-verify` (add `--fallback-older 2` if the newest copy is corrupt or partial; never for a wrong key).
+
 ## Things nobody should do during an incident
 
 - Edit, delete or re-insert ledger rows, model bytes or source captures. They are immutable evidence.
@@ -52,8 +62,8 @@ Alerts name the workflow. The same text is generated from `RUNBOOKS` in `chrome_
 | Check | Cadence | Where |
 |---|---|---|
 | Verified app-data export | weekly (Sun) | `chrome-ai-private-backup.yml` |
-| Offsite sealed copy + read-back | weekly (Mon) | `chrome-ai-offsite-backup.yml` (inactive in `infra/github/workflows-proposed/` until activated and enabled) |
+| Offsite sealed copy + read-back | weekly (Mon) | `chrome-ai-offsite-backup.yml` (inactive in `infra/github/workflows-proposed/` until moved per `docs/ACTIVATION_CHECKLIST.md` and enabled) |
 | Restore rehearsal from artifact | monthly (2nd) | `chrome-ai-restore-drill.yml` |
-| Restore rehearsal from offsite copy | monthly (3rd) | `chrome-ai-offsite-restore-drill.yml` (inactive in `infra/github/workflows-proposed/` until activated and enabled) |
+| Restore rehearsal from offsite copy | monthly (3rd) | `chrome-ai-offsite-restore-drill.yml` (inactive in `infra/github/workflows-proposed/` until moved per `docs/ACTIVATION_CHECKLIST.md` and enabled) |
 | Freshness watchdog | weekly | `chrome-ai-failure-only-alerts.yml` (proposed update in `infra/github/`) |
 | Real manual drill of alert routing | after any change, and quarterly | run the alerts workflow manually |
