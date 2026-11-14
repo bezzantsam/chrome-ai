@@ -96,14 +96,23 @@ OBSERVED:
 * The install line and the full test command were executed locally in the configuration above.
 
 NOT DONE (state plainly): `act` dry run - **not feasible on this box** (no Docker). It would not reproduce GitHub's `ubuntu-latest` image
-(PostgreSQL binaries) anyway. Command for a machine with Docker: `act pull_request -W infra/github/workflows-proposed/chrome-ai-integration.yml -j integration --matrix python-version:3.12`.
-The workflow had **not run on GitHub when originally documented**. Verify the first PR run on the activation branch and record its outcome before merging.
+(PostgreSQL binaries) anyway. Command for a machine with Docker: `act pull_request -W .github/workflows/chrome-ai-integration.yml -j integration --matrix python-version:3.12`.
+OBSERVED on GitHub (PR #23, head `fa3f7bb`, run 43588173594, switch `CHROME_AI_REQUIRE_INTEGRATION: 1` visible in the job environment):
+
+| Job | Result | Skips |
+|---|---|---|
+| `integration (3.11)` (Python 3.11.18) | **942 passed, 1 skipped**, 156 s | `test_offsite_integration.py` command-log (allow-listed) |
+| `integration (3.12)` (Python 3.12.16) | **942 passed, 1 skipped**, 300 s | the same one |
+
+The runner image has exactly one PostgreSQL installed: `/usr/lib/postgresql/18/bin/initdb` (major 18; the minor was not logged). With 18 the
+MAINTAIN test runs, which is why only one skip remains. The non-required `tests` jobs of the same head: 911 passed, 32 skipped (3.11 and 3.12), i.e. the
+skips that the required job turns into passes. **Still not enforced:** these jobs are not yet a required check, so a PR can still merge with them red.
 
 ### Expected result once activated
 
 Two jobs, `integration (3.11)` and `integration (3.12)`, both green, about 940 passed, **at most 2 skipped** and only the allow-listed ones in `-rs`
-(1 skip if the runner's PostgreSQL is 17 or newer, 2 if it is 16). The "Show the tools" step prints the PostgreSQL major(s) installed
-on the runner (not previously logged). Any other skip, or a missing `aws`, `moto_server`, `psycopg`, `cryptography` or PostgreSQL binary, makes
+(1 skip if the runner's PostgreSQL is 17 or newer, 2 if it is 16; observed: 1, runner PostgreSQL 18). The "Show the tools" step prints the PostgreSQL major(s) installed
+on the runner. Any other skip, or a missing `aws`, `moto_server`, `psycopg`, `cryptography` or PostgreSQL binary, makes
 the job fail with the reason in the log.
 
 ## Activation remaining (repository owner)
