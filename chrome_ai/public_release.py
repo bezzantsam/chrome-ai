@@ -42,18 +42,31 @@ MAX_SOURCE_BYTES = 5_000_000
 MAX_JSON_BYTES = 1_000_000
 RATIO_TOLERANCE = 1e-6
 
-SCHEMA_PATH = (Path(__file__).resolve().parent.parent
-               / "docs" / "contracts" / "chrome-public-observations-v1.schema.json")
-# Drift guard: the vendored copy of the proposed public contract is pinned.
-# Changing the contract requires a reviewed change to this pin.
-SCHEMA_SHA256 = "4264848a8dcd3ca470450a5eca667f8f8976e606939060b66a8b034a2d019f6f"
+CONTRACTS_DIR = Path(__file__).resolve().parent.parent / "docs" / "contracts"
+# Chrome-AI owns these contracts. v2 has two distinct schemas: an UNPROMOTED candidate
+# (never claims a release) and a PROMOTED public payload. Both are pinned; changing a
+# shipped contract means a new versioned file, never an edit under an unchanged pin.
+SCHEMA_PATHS = {
+    "candidate": CONTRACTS_DIR / "chrome-public-observations-v2.candidate.schema.json",
+    "promoted": CONTRACTS_DIR / "chrome-public-observations-v2.promoted.schema.json",
+}
+SCHEMA_SHA256S = {
+    "candidate": "eeafd8d84f3a2cf1f59548e6d2c68bd7606366c8998b86e5ee4850b9bb3f9bb7",
+    "promoted": "80f502df81fb63c388d43dc4b8404075e12c89178c304d28a5d21c6804b53255",
+}
+# Legacy v1 (proposed in RateMyGuidePNW, then vendored here): kept byte-for-byte and
+# pinned so it can never silently change. New candidates no longer use it.
+LEGACY_V1_SCHEMA_PATH = CONTRACTS_DIR / "chrome-public-observations-v1.schema.json"
+LEGACY_V1_SCHEMA_SHA256 = "4264848a8dcd3ca470450a5eca667f8f8976e606939060b66a8b034a2d019f6f"
+SCHEMA_VERSION = 2
 
 PAYLOAD_NAME = "chrome-public-observations-v1.candidate.json"
 DETAIL_NAME = "review-detail.json"
 MANIFEST_NAME = "manifest.json"
 CANDIDATE_FILES = frozenset({PAYLOAD_NAME, DETAIL_NAME, MANIFEST_NAME})
 
-PUBLICATION_STATUS = "independently_reviewed_public_historical"
+CANDIDATE_PUBLICATION_STATUS = "candidate_not_promoted"
+PROMOTED_PUBLICATION_STATUS = "approved_public_historical"
 REVIEW_DECISION = "approved_for_descriptive_2026_history_only"
 APPROVAL_DECISION = "approved_for_public_release"
 CANDIDATE_STATUS = "candidate_not_promoted"
@@ -65,6 +78,8 @@ BASELINE_LIMITATIONS = (
     "claim is included, and nothing here is fishing or regulation advice.",
     "Days that WDFW did not sample, closed to Chinook retention, or did not list "
     "are omitted. They are never reported as zero.",
+    "source_captured_on is the date this exact version of WDFW's report was captured. "
+    "It is not a date WDFW modified the report.",
 )
 
 
@@ -218,9 +233,11 @@ _SUPPORTED = frozenset({
 })
 
 
-def load_schema(path: Path | None = None) -> dict:
-    raw = Path(SCHEMA_PATH if path is None else path).read_bytes()
-    if sha256_hex(raw) != SCHEMA_SHA256:
+def load_schema(kind: str = "candidate", path: Path | None = None) -> dict:
+    if kind not in SCHEMA_PATHS:
+        raise ReleaseError(f"unknown payload kind {kind!r}")
+    raw = Path(SCHEMA_PATHS[kind] if path is None else path).read_bytes()
+    if sha256_hex(raw) != SCHEMA_SHA256S[kind]:
         raise ReleaseError("Public contract schema drifted from the reviewed pin")
     return _strict_loads(raw, "schema")
 
@@ -291,16 +308,20 @@ def observation_fingerprint(observations: list[dict]) -> str:
     return sha256_hex(canonical(observations))
 
 
-def validate_payload(payload: dict, *, as_of: date) -> None:
+def validate_payload(payload: dict, *, as_of: date, kind: str = "candidate") -> None:
     """Schema plus the rules JSON Schema cannot express."""
     scan_privacy(payload, "payload", allow_official_url=True)
-    _check(payload, load_schema(), "payload")
-    released = _parse_utc(payload["released_at_utc"], "released_at_utc")
-    updated = _parse_date(payload["source"]["source_updated_on"], "source_updated_on")
-    if released.date() > as_of or updated > as_of:
-        raise ReleaseError("payload: release or source date is in the future")
-    if updated > released.date():
-        raise ReleaseError("payload: source_updated_on is after the release time")
+    _check(payload, load_schema(kind), "payload")
+    reviewed = _parse_utc(payload["reviewed_as_of_utc"], "reviewed_as_of_utc")
+    captured = _parse_date(payload["source"]["source_captured_on"], "source_captured_on")
+    if reviewed.date() > as_of or captured > as_of:
+        raise ReleaseError("payload: review or source capture date is in the future")
+    if captured > reviewed.date():
+        raise ReleaseError("payload: source_captured_on is after reviewed_as_of_utc")
+    if kind == "promoted":
+        released = _parse_utc(payload["released_at_utc"], "released_at_utc")
+        if released < reviewed or released.date() > as_of:
+            raise ReleaseError("payload: released_at_utc must fall between review and the validation date")
     previous = None
     for index, row in enumerate(payload["observations"]):
         day = _parse_date(row["date"], f"observations[{index}].date")
@@ -321,9 +342,9 @@ def validate_payload(payload: dict, *, as_of: date) -> None:
 
 # ------------------------------------------------------------ review record
 _REVIEW_KEYS = frozenset({
-    "record_version", "release_id", "decision", "reviewed_on",
+    "record_version", "release_id", "decision",
     "source_sha256", "observations_fingerprint_sha256", "expected_counts",
-    "source_updated_on", "release_as_of_utc", "extra_limitations",
+    "source_captured_on", "reviewed_as_of_utc", "extra_limitations",
 })
 _REVIEW_COUNT_KEYS = frozenset({"observed_days", "sampled_anglers", "retained_chinook"})
 
@@ -339,8 +360,9 @@ def load_review_record(raw: bytes) -> dict:
     if unknown or missing:
         raise ReleaseError(
             f"review record: unexpected {sorted(unknown)} / missing {sorted(missing)}")
-    if record["record_version"] != 1:
-        raise ReleaseError("review record: unsupported version")
+    if record["record_version"] != 2:
+        raise ReleaseError("review record: unsupported version (v2 renamed source_updated_on "
+                           "to source_captured_on and release_as_of_utc to reviewed_as_of_utc)")
     if record["decision"] != REVIEW_DECISION:
         raise ReleaseError("review record: not approved for descriptive 2026 history only")
     if not isinstance(record["release_id"], str) or not re.fullmatch(
@@ -353,15 +375,14 @@ def load_review_record(raw: bytes) -> dict:
     if (not isinstance(counts, dict) or set(counts) != _REVIEW_COUNT_KEYS
             or not all(_is_int(v) and v >= 0 for v in counts.values())):
         raise ReleaseError("review record: expected_counts must hold three integers")
-    for key in ("reviewed_on", "source_updated_on"):
-        _parse_date(record[key], f"review record {key}")
-    _parse_utc(record["release_as_of_utc"], "review record release_as_of_utc")
+    _parse_date(record["source_captured_on"], "review record source_captured_on")
+    _parse_utc(record["reviewed_as_of_utc"], "review record reviewed_as_of_utc")
     extra = record.get("extra_limitations", [])
     if (not isinstance(extra, list) or len(extra) > 6
             or not all(isinstance(s, str) and 10 <= len(s) <= 600 for s in extra)):
         raise ReleaseError("review record: extra_limitations must be up to 6 strings (10-600 chars)")
-    if record["reviewed_on"] > record["release_as_of_utc"][:10]:
-        raise ReleaseError("review record: reviewed_on is after release_as_of_utc")
+    if record["source_captured_on"] > record["reviewed_as_of_utc"][:10]:
+        raise ReleaseError("review record: source_captured_on is after reviewed_as_of_utc")
     return record
 
 
@@ -490,16 +511,16 @@ def build_candidate(raw: bytes, review: dict, *, as_of: date) -> dict[str, bytes
     limitations = list(BASELINE_LIMITATIONS) + [
         s for s in review.get("extra_limitations", []) if s not in BASELINE_LIMITATIONS]
     payload = {
-        "schema_version": 1,
+        "schema_version": SCHEMA_VERSION,
         "release_id": review["release_id"],
-        "publication_status": PUBLICATION_STATUS,
+        "publication_status": CANDIDATE_PUBLICATION_STATUS,
         "species": "Chinook",
         "fishery_id": "wdfw_buoy10",
-        "released_at_utc": review["release_as_of_utc"],
+        "reviewed_as_of_utc": review["reviewed_as_of_utc"],
         "source": {
             "agency": "WDFW", "url": OFFICIAL_URL,
             "source_sha256": derived["source_sha256"],
-            "source_updated_on": review["source_updated_on"], "preliminary": True,
+            "source_captured_on": review["source_captured_on"], "preliminary": True,
         },
         "target_metric": "retained_chinook_per_sampled_angler",
         "observation_scope": {
@@ -512,7 +533,7 @@ def build_candidate(raw: bytes, review: dict, *, as_of: date) -> dict[str, bytes
         "observations": public_rows,
         "limitations": limitations,
     }
-    validate_payload(payload, as_of=as_of)
+    validate_payload(payload, as_of=as_of, kind="candidate")
 
     boats = [r["_boats"] for r in derived["observed"]]
     detail = {
@@ -541,11 +562,15 @@ def build_candidate(raw: bytes, review: dict, *, as_of: date) -> dict[str, bytes
             "promoted": False, "auto_publish": False, "deployed": False,
             "network_used": False, "principal_promotion_required": True,
         },
-        "contract": {"schema_file": SCHEMA_PATH.name, "schema_sha256": SCHEMA_SHA256,
-                     "schema_version": 1},
+        "contract": {
+            "schema_version": SCHEMA_VERSION,
+            "candidate_schema_file": SCHEMA_PATHS["candidate"].name,
+            "candidate_schema_sha256": SCHEMA_SHA256S["candidate"],
+            "promoted_schema_file": SCHEMA_PATHS["promoted"].name,
+            "promoted_schema_sha256": SCHEMA_SHA256S["promoted"]},
         "source": {"url": OFFICIAL_URL, "original_sha256": derived["source_sha256"],
                    "original_bytes": derived["source_bytes"],
-                   "source_updated_on": review["source_updated_on"]},
+                   "source_captured_on": review["source_captured_on"]},
         "scope": {"coverage_start": COVERAGE_START.isoformat(),
                   "coverage_end": COVERAGE_END.isoformat()},
         "counts": {
@@ -644,7 +669,7 @@ def verify_candidate(candidate_dir: Path, *, raw: bytes | None = None,
                          (MANIFEST_NAME, manifest)):
         if to_file_bytes(parsed) != contents[name]:
             raise ReleaseError(f"{name}: not in canonical form")
-    validate_payload(payload, as_of=as_of)
+    validate_payload(payload, as_of=as_of, kind="candidate")
     scan_privacy(detail, "detail")
     _check_manifest_shape(manifest)
     expected = {f["name"]: f for f in manifest["files"]}
@@ -661,8 +686,11 @@ def verify_candidate(candidate_dir: Path, *, raw: bytes | None = None,
         raise ReleaseError("observations fingerprint mismatch")
     if manifest["source"]["original_sha256"] != payload["source"]["source_sha256"]:
         raise ReleaseError("source SHA-256 differs between manifest and payload")
-    if manifest["contract"]["schema_sha256"] != SCHEMA_SHA256:
-        raise ReleaseError("manifest contract pin differs from the reviewed schema pin")
+    contract = manifest["contract"]
+    if (contract.get("schema_version") != SCHEMA_VERSION
+            or contract.get("candidate_schema_sha256") != SCHEMA_SHA256S["candidate"]
+            or contract.get("promoted_schema_sha256") != SCHEMA_SHA256S["promoted"]):
+        raise ReleaseError("manifest contract pin differs from the reviewed schema pins")
     rows = payload["observations"]
     counts = manifest["counts"]
     if (counts["observed_days"] != len(rows)

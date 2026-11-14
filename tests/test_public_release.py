@@ -60,15 +60,15 @@ def make_review(raw, **override):
     derived = pr.derive_observations(raw, source_sha256=pr.sha256_hex(raw), as_of=AS_OF)
     rows = [{k: v for k, v in r.items() if not k.startswith("_")} for r in derived["observed"]]
     record = {
-        "record_version": 1, "release_id": "buoy10-chinook-2026-08-test",
-        "decision": pr.REVIEW_DECISION, "reviewed_on": "2026-11-12",
+        "record_version": 2, "release_id": "buoy10-chinook-2026-08-test",
+        "decision": pr.REVIEW_DECISION,
         "source_sha256": pr.sha256_hex(raw),
         "observations_fingerprint_sha256": pr.observation_fingerprint(rows),
         "expected_counts": {
             "observed_days": len(rows),
             "sampled_anglers": sum(r["sampled_anglers"] for r in rows),
             "retained_chinook": sum(r["retained_chinook"] for r in rows)},
-        "source_updated_on": "2026-11-12", "release_as_of_utc": "2026-11-13T00:00:00Z",
+        "source_captured_on": "2026-11-12", "reviewed_as_of_utc": "2026-11-13T00:00:00Z",
     }
     record.update(override)
     return record
@@ -176,7 +176,7 @@ def test_payload_conforms_to_proposed_contract(built):
     _, files = built
     payload = payload_of(files)
     pr.validate_payload(payload, as_of=AS_OF)
-    assert payload["source"]["source_updated_on"] == "2026-11-12"
+    assert payload["source"]["source_captured_on"] == "2026-11-12"
     assert len(payload["limitations"]) >= 2
     assert payload["source"]["preliminary"] is True
 
@@ -185,7 +185,7 @@ def test_payload_also_passes_reference_jsonschema_validator_when_installed(built
     _, files = built
     payload = payload_of(files)
     jsonschema = pytest.importorskip("jsonschema")
-    schema = json.loads(pr.SCHEMA_PATH.read_text())
+    schema = json.loads(pr.SCHEMA_PATHS["candidate"].read_text())
     jsonschema.Draft202012Validator(
         schema, format_checker=jsonschema.FormatChecker()).validate(payload)
 
@@ -225,8 +225,41 @@ def test_official_url_matches_existing_wdfw_constant():
     assert pr.OFFICIAL_URL == OFFICIAL_URL
 
 
-def test_vendored_contract_pin():
-    assert pr.sha256_hex(pr.SCHEMA_PATH.read_bytes()) == pr.SCHEMA_SHA256
+def test_vendored_contract_pins():
+    for kind in ("candidate", "promoted"):
+        assert pr.sha256_hex(pr.SCHEMA_PATHS[kind].read_bytes()) == pr.SCHEMA_SHA256S[kind]
+    # legacy v1 stays byte-for-byte unchanged under its original pin
+    assert pr.sha256_hex(pr.LEGACY_V1_SCHEMA_PATH.read_bytes()) == pr.LEGACY_V1_SCHEMA_SHA256
+
+
+def test_candidate_never_claims_release_or_uses_the_legacy_contract(built):
+    _, files = built
+    payload = payload_of(files)
+    assert payload["schema_version"] == 2
+    assert payload["publication_status"] == "candidate_not_promoted"
+    assert "released_at_utc" not in payload and "source_updated_on" not in payload["source"]
+    assert "agency_updated_on" not in json.dumps(payload)
+    assert payload["reviewed_as_of_utc"] == "2026-11-13T00:00:00Z"
+    manifest = json.loads(files[pr.MANIFEST_NAME])
+    assert manifest["source"]["source_captured_on"] == "2026-11-12"
+    assert "source_updated_on" not in json.dumps(manifest) + json.dumps(payload)
+    assert "released" not in files[pr.PAYLOAD_NAME].decode()
+
+
+def test_v2_schemas_are_chrome_ai_owned_and_distinct():
+    candidate = json.loads(pr.SCHEMA_PATHS["candidate"].read_text())
+    promoted = json.loads(pr.SCHEMA_PATHS["promoted"].read_text())
+    for schema in (candidate, promoted):
+        assert schema["$id"].startswith("urn:chrome-ai:contract:")
+        assert "ratemyguidepnw" not in json.dumps(schema).lower()
+        assert schema["properties"]["schema_version"] == {"const": 2}
+        assert "source_captured_on" in schema["properties"]["source"]["properties"]
+    assert candidate["properties"]["publication_status"] == {"const": "candidate_not_promoted"}
+    assert "released_at_utc" not in candidate["properties"]
+    assert promoted["properties"]["publication_status"] == {"const": "approved_public_historical"}
+    assert "released_at_utc" in promoted["required"]
+    legacy = json.loads(pr.LEGACY_V1_SCHEMA_PATH.read_text())
+    assert "ratemyguidepnw" in legacy["$id"]  # documented legacy, unchanged
 
 
 def test_write_is_idempotent_and_refuses_overwrite_or_strays(raw, review, built):
@@ -271,7 +304,7 @@ def test_ratio_that_disagrees_with_counts_is_refused(built):
 
 def test_tampered_payload_without_manifest_update_is_refused(built):
     out, _ = built
-    rewrite(out, lambda p: p["source"].update(source_updated_on="2026-11-11"), fix_hashes=False)
+    rewrite(out, lambda p: p["source"].update(source_captured_on="2026-11-11"), fix_hashes=False)
     with pytest.raises(pr.ReleaseError, match="hash or size differs"):
         pr.verify_candidate(out, as_of=AS_OF)
 
@@ -315,7 +348,7 @@ def test_manifest_counts_must_match_payload(built):
 
 def test_rebuild_comparison_detects_any_difference(built, raw, review):
     out, _ = built
-    other_review = review_checked(make_review(raw, source_updated_on="2026-11-11"))
+    other_review = review_checked(make_review(raw, source_captured_on="2026-11-11"))
     with pytest.raises(pr.ReleaseError, match="differs from a fresh rebuild"):
         pr.verify_candidate(out, raw=raw, review=other_review, as_of=AS_OF)
     assert pr.verify_candidate(out, raw=raw, review=review, as_of=AS_OF)["rebuilt_from_source"]
@@ -378,9 +411,9 @@ def test_payload_with_invalid_or_out_of_scope_dates_is_refused(built, bad_date):
 
 
 @pytest.mark.parametrize("field,value", [
-    ("source_updated_on", "2026-02-30"), ("source_updated_on", "11/12/2026"),
-    ("release_as_of_utc", "2026-11-13"), ("release_as_of_utc", "2026-11-13T00:00:00+00:00"),
-    ("reviewed_on", "2026-13-01"), ("release_as_of_utc", "2026-11-13T25:00:00Z")])
+    ("source_captured_on", "2026-02-30"), ("source_captured_on", "11/12/2026"),
+    ("reviewed_as_of_utc", "2026-11-13"), ("reviewed_as_of_utc", "2026-11-13T00:00:00+00:00"),
+    ("source_captured_on", "2026-13-01"), ("reviewed_as_of_utc", "2026-11-13T25:00:00Z")])
 def test_invalid_review_record_dates_are_refused(raw, field, value):
     with pytest.raises(pr.ReleaseError):
         review_checked(make_review(raw, **{field: value}))
@@ -407,14 +440,14 @@ def test_2027_dates_in_payload_are_refused(built):
 
 
 @pytest.mark.parametrize("field,value", [
-    ("source_updated_on", "2027-01-05"), ("release_as_of_utc", "2027-01-05T00:00:00Z")])
+    ("source_captured_on", "2027-01-05"), ("reviewed_as_of_utc", "2027-01-05T00:00:00Z")])
 def test_future_review_dates_are_refused(raw, field, value):
     with pytest.raises(pr.ReleaseError):
         pr.build_candidate(raw, review_checked(make_review(raw, **{field: value})), as_of=AS_OF)
 
 
 def test_release_dated_after_validation_date_is_refused(raw):
-    record = make_review(raw, release_as_of_utc="2026-12-01T00:00:00Z")
+    record = make_review(raw, reviewed_as_of_utc="2026-12-01T00:00:00Z")
     with pytest.raises(pr.ReleaseError, match="future"):
         pr.build_candidate(raw, review_checked(record), as_of=AS_OF)
 
@@ -425,11 +458,22 @@ def test_2027_text_in_free_text_is_refused(raw):
         review_checked(record)
 
 
-def test_source_after_release_date_is_refused(raw):
-    record = make_review(raw, source_updated_on="2026-11-13", release_as_of_utc="2026-11-12T00:00:00Z",
-                         reviewed_on="2026-11-10")
-    with pytest.raises(pr.ReleaseError, match="after the release"):
-        pr.build_candidate(raw, review_checked(record), as_of=AS_OF)
+def test_source_captured_after_review_is_refused(raw):
+    record = make_review(raw, source_captured_on="2026-11-13",
+                         reviewed_as_of_utc="2026-11-12T00:00:00Z")
+    with pytest.raises(pr.ReleaseError, match="after reviewed_as_of_utc"):
+        review_checked(record)
+
+
+def test_legacy_v1_review_records_are_refused_with_a_rename_hint(raw):
+    legacy = make_review(raw)
+    legacy.update(record_version=1, source_updated_on="2026-11-12", release_as_of_utc="2026-11-13T00:00:00Z")
+    for key in ("source_captured_on", "reviewed_as_of_utc"):
+        legacy.pop(key)
+    with pytest.raises(pr.ReleaseError, match="unexpected|missing"):
+        review_checked(legacy)
+    with pytest.raises(pr.ReleaseError, match="renamed source_updated_on"):
+        review_checked(make_review(raw, record_version=1))
 
 
 # ------------------------------------------------- negative: personal data
@@ -633,12 +677,18 @@ def test_payload_schema_drift_is_refused(built):
         (lambda p: p.update(unrelated=1), "unexpected fields"),
         (lambda p: p.pop("limitations"), "missing required"),
         (lambda p: p.update(species="Coho"), "must equal"),
-        (lambda p: p.update(schema_version=2), "must equal"),
+        (lambda p: p.update(schema_version=1), "must equal"),
+        (lambda p: p.update(publication_status="independently_reviewed_public_historical"), "must equal"),
+        (lambda p: p.update(publication_status="approved_public_historical"), "must equal"),
+        (lambda p: p.update(released_at_utc="2026-11-13T00:00:00Z"), "unexpected fields"),
+        (lambda p: p["source"].update(source_updated_on="2026-11-13"), "unexpected fields"),
+        (lambda p: p["source"].update(agency_updated_on="2026-11-13"), "unexpected fields"),
+        (lambda p: p.pop("reviewed_as_of_utc"), "missing required"),
         (lambda p: p.update(fishery_id="odfw_buoy10"), "must equal"),
         (lambda p: p.update(publication_status="candidate_review_only"), "must equal"),
         (lambda p: p["source"].update(url="https://example.org/x"), "web address"),
         (lambda p: p["source"].update(preliminary=False), "must equal"),
-        (lambda p: p["source"].pop("source_updated_on"), "missing required"),
+        (lambda p: p["source"].pop("source_captured_on"), "missing required"),
         (lambda p: p["observation_scope"].update(period="all_years"), "must equal"),
         (lambda p: p.update(limitations=["only one limitation that is long enough"]), "item count"),
         (lambda p: p.update(observations=[]), "item count"),
@@ -655,11 +705,11 @@ def test_payload_schema_drift_is_refused(built):
 
 
 def test_vendored_schema_drift_is_refused(tmp_path, monkeypatch, raw, review):
-    schema = json.loads(pr.SCHEMA_PATH.read_text())
+    schema = json.loads(pr.SCHEMA_PATHS["candidate"].read_text())
     schema["properties"]["observations"]["maxItems"] = 99
     drifted = tmp_path / "schema.json"
     drifted.write_text(json.dumps(schema))
-    monkeypatch.setattr(pr, "SCHEMA_PATH", drifted)
+    monkeypatch.setitem(pr.SCHEMA_PATHS, "candidate", drifted)
     with pytest.raises(pr.ReleaseError, match="drifted"):
         pr.build_candidate(raw, review, as_of=AS_OF)
 
@@ -679,7 +729,7 @@ def test_non_canonical_files_are_refused(built):
 
 @pytest.mark.parametrize("mutate,pattern", [
     (lambda r: r.update(decision="pending_review"), "not approved"),
-    (lambda r: r.update(record_version=2), "unsupported version"),
+    (lambda r: r.update(record_version=1), "unsupported version"),
     (lambda r: r.update(release_id="short"), "invalid release_id"),
     (lambda r: r.update(unknown_field=1), "unexpected"),
     (lambda r: r.pop("expected_counts"), "missing"),
@@ -688,7 +738,7 @@ def test_non_canonical_files_are_refused(built):
     (lambda r: r["expected_counts"].update(retained_chinook=True), "three integers"),
     (lambda r: r.update(extra_limitations="a string"), "extra_limitations"),
     (lambda r: r.update(extra_limitations=["short"]), "extra_limitations"),
-    (lambda r: r.update(reviewed_on="2026-11-14"), "after release_as_of_utc"),
+    (lambda r: r.update(source_captured_on="2026-11-14"), "after reviewed_as_of_utc"),
 ])
 def test_review_record_schema_drift_is_refused(raw, mutate, pattern):
     record = make_review(raw)
