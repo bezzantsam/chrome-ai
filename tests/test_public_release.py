@@ -797,36 +797,46 @@ def test_snapshot_without_manifest_is_refused(tmp_path, raw):
         pr.read_snapshot(folder)
 
 
-# ------------------------------------------------------------ promotion gate
+# ------------------------------------------------------------ promotion helper
 def _approval(out, **override):
     summary = pr.verify_candidate(out, as_of=AS_OF)
-    record = {"approval_version": 1, "decision": pr.APPROVAL_DECISION,
-              "approver_role": "principal", "release_id": summary["release_id"],
-              "payload_sha256": summary["payload_sha256"],
-              "manifest_sha256": summary["manifest_sha256"], "approved_on": "2026-11-13"}
+    record = {"approval_version": 2, "decision": pr.APPROVAL_DECISION,
+              "declared_approver_role": "principal", "release_id": summary["release_id"],
+              "candidate_payload_sha256": summary["payload_sha256"],
+              "manifest_sha256": summary["manifest_sha256"], "approved_on": "2026-11-13",
+              "released_at_utc": "2026-11-13T12:00:00Z"}
     record.update(override)
     return json.dumps(record).encode()
 
 
-def test_promotion_check_accepts_only_a_matching_principal_approval_and_does_nothing(built):
+def test_promotion_check_is_structural_only_and_says_so(built):
     out, files = built
     before = {p.name: p.read_bytes() for p in out.iterdir()}
     result = pr.check_promotion(out, _approval(out), as_of=AS_OF)
-    assert result["promotable"] is True and result["actions_taken"] == []
+    assert result["structurally_consistent"] is True
+    assert result["authority_verified"] is False
+    assert "promotable" not in result
+    assert result["actions_taken"] == []
+    assert "not an identity check" in result["authority_note"]
+    assert "authenticated review" in result["authority_note"]
     assert {p.name: p.read_bytes() for p in out.iterdir()} == before
 
 
 @pytest.mark.parametrize("override,pattern", [
-    ({"payload_sha256": "0" * 64}, "payload_sha256 does not match"),
+    ({"candidate_payload_sha256": "0" * 64}, "candidate_payload_sha256 does not match"),
     ({"manifest_sha256": "0" * 64}, "manifest_sha256 does not match"),
     ({"release_id": "some-other-release-id"}, "release_id does not match"),
-    ({"approver_role": "agent"}, "approver_role"),
+    ({"declared_approver_role": "agent"}, "declared_approver_role"),
     ({"decision": "approved_for_candidate"}, "not an approval"),
-    ({"approval_version": 2}, "not an approval"),
+    ({"approval_version": 1}, "not an approval"),
     ({"approved_on": "2026-12-01"}, "future"),
+    ({"released_at_utc": "2026-12-01T00:00:00Z"}, "future"),
+    ({"released_at_utc": "2026-11-12T00:00:00Z"}, "before approved_on"),
+    ({"released_at_utc": "2026-11-13"}, "UTC"),
     ({"approved_on": "2027-01-01"}, "2027"),
     ({"approved_on": "2026-02-30"}, "invalid date"),
     ({"approved_by": "someone"}, "unexpected key set"),
+    ({"approver_role": "principal"}, "unexpected key set"),
     ({"reviewer": "someone"}, "unexpected key set"),
 ])
 def test_promotion_check_refuses_bad_approvals(built, override, pattern):
@@ -845,6 +855,78 @@ def test_promotion_check_refuses_missing_fields_and_tampered_candidates(built):
     rewrite(out, lambda p: p["observations"][0].update(retained_chinook=99), fix_hashes=False)
     with pytest.raises(pr.ReleaseError):
         pr.check_promotion(out, good, as_of=AS_OF)
+
+
+# ------------------------------------------------- promoted payload (both sides)
+def test_promoted_payload_is_distinct_versioned_and_validates_against_its_own_schema(built):
+    out, files = built
+    data = pr.render_promoted_payload(out, _approval(out), as_of=AS_OF)
+    promoted, candidate = json.loads(data), payload_of(files)
+    assert promoted["schema_version"] == 2
+    assert promoted["publication_status"] == "approved_public_historical"
+    assert promoted["released_at_utc"] == "2026-11-13T12:00:00Z"
+    assert promoted["candidate_payload_sha256"] == pr.sha256_hex(files[pr.PAYLOAD_NAME])
+    assert promoted["observations"] == candidate["observations"]
+    assert promoted["source"] == candidate["source"]
+    assert promoted["reviewed_as_of_utc"] == candidate["reviewed_as_of_utc"]
+    pr.validate_payload(promoted, as_of=AS_OF, kind="promoted")
+    assert data != files[pr.PAYLOAD_NAME]
+    assert data == pr.render_promoted_payload(out, _approval(out), as_of=AS_OF)  # deterministic
+    jsonschema = pytest.importorskip("jsonschema")
+    jsonschema.Draft202012Validator(
+        json.loads(pr.SCHEMA_PATHS["promoted"].read_text()),
+        format_checker=jsonschema.FormatChecker()).validate(promoted)
+
+
+def test_candidate_and_promoted_payloads_are_not_interchangeable(built):
+    out, files = built
+    candidate = payload_of(files)
+    promoted = json.loads(pr.render_promoted_payload(out, _approval(out), as_of=AS_OF))
+    with pytest.raises(pr.ReleaseError):
+        pr.validate_payload(candidate, as_of=AS_OF, kind="promoted")
+    with pytest.raises(pr.ReleaseError):
+        pr.validate_payload(promoted, as_of=AS_OF, kind="candidate")
+    for mutate, pattern in (
+        (lambda p: p.pop("released_at_utc"), "missing required"),
+        (lambda p: p.pop("candidate_payload_sha256"), "missing required"),
+        (lambda p: p.update(candidate_payload_sha256="XYZ"), "pattern"),
+        (lambda p: p.update(publication_status="candidate_not_promoted"), "must equal"),
+        (lambda p: p.update(released_at_utc="2026-11-12T00:00:00Z"), "between review"),
+        (lambda p: p.update(released_at_utc="2026-12-30T00:00:00Z"), "between review|future"),
+        (lambda p: p.update(forecast=1), "forbidden field"),
+        (lambda p: p["source"].update(source_updated_on="2026-11-13"), "unexpected fields"),
+    ):
+        broken = copy.deepcopy(promoted)
+        mutate(broken)
+        with pytest.raises(pr.ReleaseError, match=pattern):
+            pr.validate_payload(broken, as_of=AS_OF, kind="promoted")
+
+
+def test_promoted_payload_refuses_a_bad_approval_or_candidate(built):
+    out, _ = built
+    with pytest.raises(pr.ReleaseError):
+        pr.render_promoted_payload(out, _approval(out, manifest_sha256="0" * 64), as_of=AS_OF)
+    good = _approval(out)
+    rewrite(out, lambda p: p["observations"][0].update(retained_chinook=99), fix_hashes=False)
+    with pytest.raises(pr.ReleaseError):
+        pr.render_promoted_payload(out, good, as_of=AS_OF)
+
+
+def test_write_promoted_payload_is_local_single_file_and_never_overwrites(built, tmp_path):
+    out, _ = built
+    data = pr.render_promoted_payload(out, _approval(out), as_of=AS_OF)
+    target = tmp_path / "promoted.json"
+    assert pr.write_promoted_payload(data, target, out) == target.resolve()
+    assert pr.write_promoted_payload(data, target, out) == target.resolve()  # identical: ok
+    with pytest.raises(pr.ReleaseError, match="different content"):
+        pr.write_promoted_payload(data + b" ", target, out)
+    with pytest.raises(pr.ReleaseError, match="outside the candidate"):
+        pr.write_promoted_payload(data, out / "promoted.json", out)
+    with pytest.raises(pr.ReleaseError, match=".json"):
+        pr.write_promoted_payload(data, tmp_path / "promoted.txt", out)
+    with pytest.raises(pr.ReleaseError, match="does not exist"):
+        pr.write_promoted_payload(data, tmp_path / "nope" / "p.json", out)
+    assert sorted(p.name for p in tmp_path.iterdir() if p.is_file()) == ["promoted.json"]
 
 
 def test_there_is_no_code_path_that_publishes():
@@ -880,8 +962,20 @@ def test_cli_build_verify_and_promotion_check(tmp_path, raw):
     checked = run_cli("check-promotion", "--candidate-dir", out, "--approval", approval,
                       "--as-of", "2026-11-13")
     assert checked.returncode == 0, checked.stderr
-    assert json.loads(checked.stdout)["actions_taken"] == []
-    approval.write_bytes(_approval(out, approver_role="bot"))
+    body = json.loads(checked.stdout)
+    assert body["actions_taken"] == [] and body["authority_verified"] is False
+    assert body["structurally_consistent"] is True and "_approval" not in body
+    assert "not an identity check" in checked.stderr
+    target = tmp_path / "promoted.json"
+    rendered = run_cli("render-promoted", "--candidate-dir", out, "--approval", approval,
+                       "--output", target, "--as-of", "2026-11-13")
+    assert rendered.returncode == 0, rendered.stderr
+    assert json.loads(rendered.stdout)["published"] is False
+    assert json.loads(target.read_text())["publication_status"] == "approved_public_historical"
+    again = run_cli("render-promoted", "--candidate-dir", out, "--approval", approval,
+                    "--output", out / "inside.json", "--as-of", "2026-11-13")
+    assert again.returncode == 2 and not (out / "inside.json").exists()
+    approval.write_bytes(_approval(out, declared_approver_role="bot"))
     assert run_cli("check-promotion", "--candidate-dir", out, "--approval", approval,
                    "--as-of", "2026-11-13").returncode == 2
 

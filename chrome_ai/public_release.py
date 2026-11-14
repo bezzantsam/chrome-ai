@@ -720,28 +720,84 @@ def verify_candidate(candidate_dir: Path, *, raw: bytes | None = None,
 
 
 _APPROVAL_KEYS = frozenset({
-    "approval_version", "decision", "approver_role", "release_id",
-    "payload_sha256", "manifest_sha256", "approved_on"})
+    "approval_version", "decision", "declared_approver_role", "release_id",
+    "candidate_payload_sha256", "manifest_sha256", "approved_on", "released_at_utc"})
+AUTHORITY_NOTE = (
+    "Structural hash match only. This record is unauthenticated JSON: it is not an identity "
+    "check, a signature, or proof that the principal approved anything. Authorization comes "
+    "from authenticated review and branch protection of the pull request that adds the "
+    "promoted payload to the independently managed public site.")
 
 
 def check_promotion(candidate_dir: Path, approval_raw: bytes, *, as_of: date) -> dict:
-    """VERIFY a principal approval record. Performs no promotion or copying."""
+    """Structurally match an approval record to a candidate.
+
+    This is a consistency helper, NOT an authority gate: it cannot know who wrote the
+    record. It performs no promotion, copying, upload or deployment.
+    """
     summary = verify_candidate(candidate_dir, as_of=as_of)
     approval = _strict_loads(approval_raw, "approval record")
     if not isinstance(approval, dict) or set(approval) != _APPROVAL_KEYS:
         raise ReleaseError("approval record: unexpected key set")
     scan_privacy(approval, "approval record")
-    if approval["approval_version"] != 1 or approval["decision"] != APPROVAL_DECISION:
+    if approval["approval_version"] != 2 or approval["decision"] != APPROVAL_DECISION:
         raise ReleaseError("approval record: not an approval for public release")
-    if approval["approver_role"] != "principal":
-        raise ReleaseError("approval record: approver_role must be 'principal'")
-    for key in ("release_id", "payload_sha256", "manifest_sha256"):
-        if approval[key] != summary[key]:
-            raise ReleaseError(f"approval record: {key} does not match this candidate")
+    if approval["declared_approver_role"] != "principal":
+        raise ReleaseError("approval record: declared_approver_role must be 'principal'")
+    for record_key, summary_key in (("release_id", "release_id"),
+                                    ("candidate_payload_sha256", "payload_sha256"),
+                                    ("manifest_sha256", "manifest_sha256")):
+        if approval[record_key] != summary[summary_key]:
+            raise ReleaseError(f"approval record: {record_key} does not match this candidate")
     approved = _parse_date(approval["approved_on"], "approval record approved_on")
-    if approved > as_of:
-        raise ReleaseError("approval record: approved_on is in the future")
-    return {**summary, "promotable": True, "actions_taken": []}
+    released = _parse_utc(approval["released_at_utc"], "approval record released_at_utc")
+    if approved > as_of or released.date() > as_of:
+        raise ReleaseError("approval record: approved_on or released_at_utc is in the future")
+    if released.date() < approved:
+        raise ReleaseError("approval record: released_at_utc is before approved_on")
+    return {**summary, "structurally_consistent": True, "authority_verified": False,
+            "actions_taken": [], "authority_note": AUTHORITY_NOTE,
+            "_approval": approval}
+
+
+def render_promoted_payload(candidate_dir: Path, approval_raw: bytes, *, as_of: date) -> bytes:
+    """Format the distinct, versioned PROMOTED payload from a verified candidate.
+
+    Pure formatting: returns bytes, writes nothing. Whether those bytes may be published
+    is decided by authenticated human review of the public repository's pull request.
+    """
+    result = check_promotion(candidate_dir, approval_raw, as_of=as_of)
+    approval = result["_approval"]
+    candidate = json.loads((Path(candidate_dir) / PAYLOAD_NAME).read_bytes())
+    promoted = dict(candidate)
+    promoted.update({
+        "publication_status": PROMOTED_PUBLICATION_STATUS,
+        "released_at_utc": approval["released_at_utc"],
+        "candidate_payload_sha256": result["payload_sha256"],
+    })
+    validate_payload(promoted, as_of=as_of, kind="promoted")
+    if promoted["observations"] != candidate["observations"]:
+        raise ReleaseError("promoted observations differ from the candidate")
+    return to_file_bytes(promoted)
+
+
+def write_promoted_payload(data: bytes, output: Path, candidate_dir: Path) -> Path:
+    """Write ONE local file. Never inside the candidate directory; never overwrites."""
+    target = Path(output).resolve()
+    if target.suffix != ".json":
+        raise ReleaseError("output must be a .json file path")
+    if Path(candidate_dir).resolve() in (target, *target.parents):
+        raise ReleaseError("output must be outside the candidate directory")
+    if not target.parent.is_dir():
+        raise ReleaseError("output directory does not exist")
+    if target.exists():
+        if target.is_symlink() or target.read_bytes() != data:
+            raise ReleaseError("output already exists with different content")
+        return target
+    temp = target.with_name(target.name + ".tmp")
+    temp.write_bytes(data)
+    os.replace(temp, target)
+    return target
 
 
 # ---------------------------------------------------------------------- CLI
@@ -773,15 +829,30 @@ def main(argv=None) -> int:
         p.add_argument("--output-dir" if name == "build" else "--candidate-dir",
                        type=Path, required=True, dest="folder")
     promo = sub.add_parser("check-promotion",
-                           help="verify a principal approval record; promotes nothing")
-    promo.add_argument("--candidate-dir", type=Path, required=True, dest="folder")
-    promo.add_argument("--approval", type=Path, required=True)
-    promo.add_argument("--as-of")
+                           help="structurally match an approval record to a candidate; "
+                                "NOT an authority check; promotes nothing")
+    render = sub.add_parser("render-promoted",
+                            help="format the promoted payload to a local file; publishes nothing")
+    for p in (promo, render):
+        p.add_argument("--candidate-dir", type=Path, required=True, dest="folder")
+        p.add_argument("--approval", type=Path, required=True)
+        p.add_argument("--as-of")
+    render.add_argument("--output", type=Path, required=True,
+                        help="a new .json file outside the candidate directory")
     args = parser.parse_args(argv)
     try:
         as_of = _as_of(args)
         if args.command == "check-promotion":
             result = check_promotion(args.folder, args.approval.read_bytes(), as_of=as_of)
+            result.pop("_approval")
+            print(AUTHORITY_NOTE, file=sys.stderr)
+        elif args.command == "render-promoted":
+            data = render_promoted_payload(args.folder, args.approval.read_bytes(), as_of=as_of)
+            written = write_promoted_payload(data, args.output, args.folder)
+            result = {"output": str(written), "payload_sha256": sha256_hex(data),
+                      "published": False, "authority_verified": False,
+                      "authority_note": AUTHORITY_NOTE}
+            print(AUTHORITY_NOTE, file=sys.stderr)
         else:
             raw = _source_bytes(args)
             review = load_review_record(args.review_record.read_bytes())
