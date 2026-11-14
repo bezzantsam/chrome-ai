@@ -232,18 +232,34 @@ def test_freshness_limit_fails_with_an_actionable_message(source, tmp_path):
 class FakeAws:
     """A local directory pretending to be a bucket; records every command it was given."""
 
-    def __init__(self, root: Path, *, corrupt_on_upload: bool = False, fail_with: int = 0):
-        self.root, self.calls = root, []
+    def __init__(self, root: Path, *, corrupt_on_upload: bool = False, fail_with: int = 0, hook=None,
+                 versioning="Enabled", lock_days: int | None = 90):
+        self.root, self.calls, self.envs = root, [], []
         self.corrupt, self.fail_with = corrupt_on_upload, fail_with
+        self.hook = hook  # hook(command) -> CompletedProcess to override, or None
+        self.versioning, self.lock_days = versioning, lock_days
         self.clock = NOW
 
     def location(self, uri: str) -> Path:
         assert uri.startswith("s3://bucket-for-tests/")
         return self.root / uri.removeprefix("s3://bucket-for-tests/")
 
-    def __call__(self, command):
+    def __call__(self, command, env=None):
         self.calls.append(list(command))
+        self.envs.append(dict(env or {}))
         assert command[0] == "aws"
+        if self.hook:
+            override = self.hook(command)
+            if override is not None:
+                return override
+        if command[1:3] == ["s3api", "get-bucket-versioning"]:
+            return subprocess.CompletedProcess(command, 0, json.dumps({"Status": self.versioning} if self.versioning else {}), "")
+        if command[1:3] == ["s3api", "get-object-lock-configuration"]:
+            if self.lock_days is None:
+                return subprocess.CompletedProcess(command, 254, "", "An error occurred (ObjectLockConfigurationNotFoundError)")
+            conf = {"ObjectLockConfiguration": {"ObjectLockEnabled": "Enabled",
+                    "Rule": {"DefaultRetention": {"Mode": "COMPLIANCE", "Days": self.lock_days}}}}
+            return subprocess.CompletedProcess(command, 0, json.dumps(conf), "")
         if self.fail_with:
             return subprocess.CompletedProcess(command, self.fail_with, "", "SECRET provider detail AccessDenied")
         if command[1:3] == ["s3", "cp"]:
@@ -261,7 +277,8 @@ class FakeAws:
             return subprocess.CompletedProcess(command, 0, "", "")
         if command[1:3] == ["s3api", "list-objects-v2"]:
             prefix = command[command.index("--prefix") + 1]
-            contents = [{"Key": str(p.relative_to(self.root)), "LastModified": self.clock.isoformat().replace("+00:00", "Z")}
+            contents = [{"Key": str(p.relative_to(self.root)), "LastModified": self.clock.isoformat().replace("+00:00", "Z"),
+                         "Size": p.stat().st_size}
                         for p in sorted(self.root.rglob("*")) if p.is_file() and str(p.relative_to(self.root)).startswith(prefix)]
             return subprocess.CompletedProcess(command, 0, json.dumps({"Contents": contents}), "")
         raise AssertionError(f"unexpected aws command {command[:4]}")
@@ -302,7 +319,9 @@ def test_provider_errors_are_summarised_without_copying_provider_text_or_secrets
     with pytest.raises(ob.OffsiteBackupError) as err:
         ob.publish(source, tmp_path / "work", KEY, CFG, aws, now=NOW)
     assert "Object storage command failed" in str(err.value)
-    assert "SECRET" not in str(err.value) and "AccessDenied" not in str(err.value)
+    # only an allowlisted provider error CODE is shown; the provider's free text never is
+    assert "SECRET" not in str(err.value) and "provider detail" not in str(err.value) and "AccessDenied" in str(err.value)
+    assert err.value.kind == "storage" and err.value.code == "AccessDenied"
 
 
 def test_commands_never_carry_the_key_or_credentials_on_the_command_line(source, tmp_path):
@@ -311,7 +330,9 @@ def test_commands_never_carry_the_key_or_credentials_on_the_command_line(source,
     ob.publish(source, tmp_path / "work", KEY, cfg, aws, now=NOW)
     flat = " ".join(" ".join(c) for c in aws.calls)
     assert KEY_TEXT not in flat and "AWS_SECRET" not in flat and "--secret" not in flat
-    assert all("--endpoint-url" in c and "https://objects.example.net" in c for c in aws.calls)
+    # the endpoint is an account-identifying URL: it travels in the child environment, never in argv
+    assert not any("--endpoint-url" in c or "objects.example.net" in " ".join(c) for c in aws.calls)
+    assert all(e == {"AWS_ENDPOINT_URL": "https://objects.example.net"} for e in aws.envs)
 
 
 def test_fetch_picks_the_newest_complete_copy_and_ignores_unfinished_uploads(source, tmp_path):
@@ -392,7 +413,7 @@ def test_cli_failure_exits_nonzero_with_a_readable_reason(source, tmp_path, caps
     aws = FakeAws(tmp_path / "bucket")
     (tmp_path / "bucket").mkdir()
     assert ob.main(["fetch-verify", "--work-dir", str(tmp_path / "w")], env=env, runner=aws, now=NOW) == 1
-    assert "offsite backup FAILED: No complete offsite copy" in capsys.readouterr().err
+    assert "offsite backup FAILED [storage]: No complete offsite copy" in capsys.readouterr().err
 
 
 # ------------------------------------------------------------ retention ----
@@ -411,7 +432,7 @@ def test_retention_always_keeps_the_newest_copies_and_never_prunes_a_short_histo
 
 def test_retention_thins_old_copies_but_keeps_one_per_week_month_and_year():
     weekly = list(range(1, 400, 7))
-    plan = ob.plan_retention(names(weekly), NOW)
+    plan = ob.plan_retention(names(weekly), NOW, verified=names(weekly)[0])
     kept = {k["name"] for k in plan["keep"]}
     all_names = names(weekly)
     assert set(all_names[:5]) <= kept  # everything in the last 35 days
@@ -420,7 +441,7 @@ def test_retention_thins_old_copies_but_keeps_one_per_week_month_and_year():
     # at least one copy from every calendar year in range survives
     years = {n[len("chrome-ai-appdata-"):][:4] for n in kept}
     assert {"2026", "2025"} <= years
-    assert "Nothing is deleted" in plan["note"]
+    assert "never deletes" in plan["note"] and plan["deletes_anything"] is False and plan["mode"] == "plan_only"
 
 
 def test_retention_ignores_foreign_names_and_needs_a_clock_with_timezone():
@@ -433,6 +454,9 @@ def test_retention_ignores_foreign_names_and_needs_a_clock_with_timezone():
 def test_retention_cli_from_listing_file(tmp_path, capsys):
     listing = tmp_path / "list.json"
     listing.write_text(json.dumps(names(list(range(1, 300, 7)))))
-    assert ob.main(["plan-retention", "--listing-file", str(listing)], env={}, now=NOW) == 0
+    result = tmp_path / "result.json"
+    result.write_text(json.dumps({"bundle": names([1])[0]}))
+    assert ob.main(["plan-retention", "--listing-file", str(listing), "--verified-from-result", str(result)], env={},
+                   now=NOW) == 0
     out = json.loads(capsys.readouterr().out)
     assert out["prune_candidates"] and out["keep"]
