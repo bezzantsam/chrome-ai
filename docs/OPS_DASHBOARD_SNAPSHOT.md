@@ -71,3 +71,28 @@ Synthetic examples (artificial ledger and numbers, `origin = synthetic_fixture`)
 * A real ledger section has only been exercised with the synthetic ledger; no live backup was read.
 * OR/WA salmon and steelhead models do not exist: only the registry type, validation and adapter exist.
 * Hashes and statuses are shown; the dashboard approves nothing.
+
+## Operator diagnostics (`diagnostics`)
+
+A private, derived reading of facts the snapshot already holds, so an operator can see *what is wrong and what the runbook says to do* without opening four
+other sections. It adds no model, no score, no data source and no forecast number, and it is as private as the rest of the snapshot.
+
+| Part | Content | Derived from |
+|---|---|---|
+| `ingestion.sources[]` | per source: `status` (`healthy`, `stale`, `never_captured`, `invalid_captures`, `structure_changed`), `last_success_utc`, `age_hours`, `threshold_hours` (16 days, the shared portfolio-health limit), `over_threshold_hours`, `failure_reason`, `operator_action` | the ledger's source captures; for WDFW a "success" is the last capture that parses as a valid page (`wdfw_capture_history`), not merely an accepted one |
+| `vintage_window` | the last seven issue days (`as_of` - 6 .. `as_of`), each `present` / `missing` / `pending` / `not_scheduled` with its target day (issue day + 7) and `run_id`; `missing_issue_dates` lists the gaps | `shadow_ledger_audit.primary_vintage_coverage`, i.e. the ledger contract: one audited seven-day-ahead vintage per scheduled issue day. A gap is permanent and never an audit violation |
+| `integrity_warnings[]` | `audit_failed`, `audit_review_findings`, `anchors_failed`, `anchors_not_checked`, `model_hash_mismatch`, `model_integrity_failed`, `model_bytes_mismatch`, `model_bytes_not_checked`, `attestation_missing`, `ledger_unavailable`, each with `severity` and the runbook action | the audit report, the anchor check and `model_identity` |
+
+`operator_action` is **quoted** from `chrome_ai.pipeline_alerts.RUNBOOKS` (the text of `docs/OPERATIONS_RUNBOOK.md`), with the workflow name and the document path;
+a test proves every suggested step is a runbook step. For a missed issue day the action carries the standing rule: never back-date, re-issue or backfill, and never
+treat a missing date as zero catch.
+
+`validate_snapshot` refuses diagnostics that look cleaner than their sources: a stale feed relabelled healthy, an `ingestion_health` "no captures" source that is not
+`never_captured`, a failed audit / failed or unchecked anchors / unpinned model hash that is missing from the warnings, a `missing_issue_dates` list that is not exactly
+the missing entries, or a window that does not end at `as_of`.
+
+Baseline comparisons are not repeated here: `historical_performance` already carries the verified retrospective model-vs-seasonal-baseline results for the held-out
+**test** years only (training metrics are deliberately not reported), and the dashboard labels both splits.
+
+Regenerate the synthetic examples (one of them, `synthetic_degraded_ledger.json`, shows a missed issue day and a failing WDFW page) with
+`PYTHONPATH=.:tests python tests/make_ops_example.py`.

@@ -36,8 +36,16 @@ def main() -> None:
         outputs = write_outputs(tmp / "o")
         full = ops.build_snapshot(now=NOW, as_of=date(2027, 8, 12), ledger=world.snapshot, outputs_dir=outputs, model_sha=world.model_sha,
                                   origin="synthetic_fixture")
+        # a degraded day: one missed issuance (2027-08-09) and a WDFW page that has been failing for three captures
+        (tmp / "d").mkdir()
+        degraded_world = World(tmp / "d", skip=(date(2027, 8, 9),))
+        degraded_world.capture(datetime(2027, 8, 3, 14, tzinfo=UTC), {1: (10, 2), 2: (10, 3), 3: (10, 1), 4: (10, 2)})
+        for day in (4, 5, 6):
+            degraded_world.capture_raw(datetime(2027, 8, day, 14, tzinfo=UTC), b"<html>maintenance</html>", stage=False)
+        degraded = ops.build_snapshot(now=NOW, as_of=date(2027, 8, 12), ledger=degraded_world.snapshot, outputs_dir=outputs,
+                                      model_sha=degraded_world.model_sha, origin="synthetic_fixture")
         empty = ops.build_snapshot(now=NOW, as_of=date(2027, 8, 12), ledger=None, outputs_dir=None, origin="synthetic_fixture")
-    for name, doc in (("synthetic_full_ledger.json", full), ("synthetic_no_ledger.json", empty)):
+    for name, doc in (("synthetic_full_ledger.json", full), ("synthetic_degraded_ledger.json", degraded), ("synthetic_no_ledger.json", empty)):
         assert ops.validate_snapshot(doc) == []
         (args.out / name).write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n")
         print(name, doc["content_sha256"][:12], doc["forecasts"]["state"])

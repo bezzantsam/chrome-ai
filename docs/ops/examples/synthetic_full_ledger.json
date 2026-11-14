@@ -1,7 +1,166 @@
 {
  "as_of": "2027-08-12",
  "classification": "PRIVATE RESEARCH | NOT FOR PUBLICATION | UNAPPROVED",
- "content_sha256": "828c32ebedf7cc3ba14deedb8709e5aad0b043f7b33582bb5851ae494f11a91d",
+ "content_sha256": "e893dacb73b028aec2c1394aac2f41c40603d6f935bff6cbed5d45b50b1fb8b1",
+ "diagnostics": {
+  "ingestion": {
+   "rule": "A source is stale when its last success is older than 384 hours (the shared portfolio-health threshold).",
+   "sources": [
+    {
+     "age_hours": 25.0,
+     "failure_reason": null,
+     "key": "wdfw_buoy10_index",
+     "label": "WDFW Buoy 10",
+     "last_success_utc": "2027-08-11T14:00:00+00:00",
+     "operator_action": null,
+     "over_threshold_hours": 0.0,
+     "status": "healthy",
+     "threshold_hours": 384.0
+    },
+    {
+     "age_hours": null,
+     "failure_reason": "No capture of this source is stored in the verified ledger backup.",
+     "key": "odfw_columbia_weekly_report",
+     "label": "ODFW weekly Columbia",
+     "last_success_utc": null,
+     "operator_action": {
+      "runbook": "docs/OPERATIONS_RUNBOOK.md",
+      "steps": [
+       "Open the failed run and find which source family failed (the step or log names it).",
+       "A single provider outage or TLS error: re-run once later the same day. A format-change error means the source changed shape: do NOT loosen the parser, open an issue to review the new format.",
+       "If every source fails, check the Supabase project and the secret CHROME_AI_FORECAST_DATABASE_URL."
+      ],
+      "workflow": "Chrome AI permanent official-source archive"
+     },
+     "over_threshold_hours": null,
+     "status": "never_captured",
+     "threshold_hours": 384.0
+    },
+    {
+     "age_hours": null,
+     "failure_reason": "No capture of this source is stored in the verified ledger backup.",
+     "key": "astoria_tide_predictions",
+     "label": "NOAA Astoria tides",
+     "last_success_utc": null,
+     "operator_action": {
+      "runbook": "docs/OPERATIONS_RUNBOOK.md",
+      "steps": [
+       "Open the failed run and find which source family failed (the step or log names it).",
+       "A single provider outage or TLS error: re-run once later the same day. A format-change error means the source changed shape: do NOT loosen the parser, open an issue to review the new format.",
+       "If every source fails, check the Supabase project and the secret CHROME_AI_FORECAST_DATABASE_URL."
+      ],
+      "workflow": "Chrome AI permanent official-source archive"
+     },
+     "over_threshold_hours": null,
+     "status": "never_captured",
+     "threshold_hours": 384.0
+    },
+    {
+     "age_hours": null,
+     "failure_reason": "No capture of this source is stored in the verified ledger backup.",
+     "key": "noaa_ndbc_46029_realtime",
+     "label": "NOAA/NDBC 46029",
+     "last_success_utc": null,
+     "operator_action": {
+      "runbook": "docs/OPERATIONS_RUNBOOK.md",
+      "steps": [
+       "Open the failed run and find which source family failed (the step or log names it).",
+       "A single provider outage or TLS error: re-run once later the same day. A format-change error means the source changed shape: do NOT loosen the parser, open an issue to review the new format.",
+       "If every source fails, check the Supabase project and the secret CHROME_AI_FORECAST_DATABASE_URL."
+      ],
+      "workflow": "Chrome AI permanent official-source archive"
+     },
+     "over_threshold_hours": null,
+     "status": "never_captured",
+     "threshold_hours": 384.0
+    }
+   ],
+   "state": "available"
+  },
+  "integrity_warnings": [
+   {
+    "code": "anchors_not_checked",
+    "message": "Anchors were not verified in this snapshot; the chain is internally consistent only, not independently anchored.",
+    "operator_action": null,
+    "severity": "warning",
+    "source": "anchors"
+   },
+   {
+    "code": "model_hash_mismatch",
+    "message": "The model hash in this snapshot is not the hash pinned in code. Treat every number as unverified.",
+    "operator_action": {
+     "runbook": "docs/OPERATIONS_RUNBOOK.md",
+     "steps": [
+      "If it is the model or ledger verification, STOP: run the private health report workflow and compare the frozen model SHA and the 31 original rows. A mismatch is a security incident, not a retry."
+     ],
+     "workflow": "Chrome AI scheduled private shadow issuance"
+    },
+    "severity": "critical",
+    "source": "model_hash"
+   },
+   {
+    "code": "attestation_missing",
+    "message": "No attestation record was found for this model hash.",
+    "operator_action": null,
+    "severity": "warning",
+    "source": "model_hash"
+   }
+  ],
+  "vintage_window": {
+   "entries": [
+    {
+     "issue_date": "2027-08-06",
+     "run_id": "20270806T140000000000Z-34ed9ec1-7cefc42f",
+     "status": "present",
+     "target_date": "2027-08-13"
+    },
+    {
+     "issue_date": "2027-08-07",
+     "run_id": "20270807T140000000000Z-34ed9ec1-7cefc42f",
+     "status": "present",
+     "target_date": "2027-08-14"
+    },
+    {
+     "issue_date": "2027-08-08",
+     "run_id": "20270808T140000000000Z-34ed9ec1-7cefc42f",
+     "status": "present",
+     "target_date": "2027-08-15"
+    },
+    {
+     "issue_date": "2027-08-09",
+     "run_id": "20270809T140000000000Z-34ed9ec1-7cefc42f",
+     "status": "present",
+     "target_date": "2027-08-16"
+    },
+    {
+     "issue_date": "2027-08-10",
+     "run_id": "20270810T140000000000Z-34ed9ec1-7cefc42f",
+     "status": "present",
+     "target_date": "2027-08-17"
+    },
+    {
+     "issue_date": "2027-08-11",
+     "run_id": "20270811T140000000000Z-34ed9ec1-7cefc42f",
+     "status": "present",
+     "target_date": "2027-08-18"
+    },
+    {
+     "issue_date": "2027-08-12",
+     "run_id": "20270812T140000000000Z-34ed9ec1-7cefc42f",
+     "status": "present",
+     "target_date": "2027-08-19"
+    }
+   ],
+   "missing_issue_dates": [],
+   "operator_action": null,
+   "rule": "A scheduled issue day needs a vintage accepted that day that the ledger audit selects as the primary seven-day-ahead forecast of its target day; a gap is permanent.",
+   "state": "available",
+   "window": [
+    "2027-08-06",
+    "2027-08-12"
+   ]
+  }
+ },
  "forecasts": {
   "approved_for_public": false,
   "days": [
