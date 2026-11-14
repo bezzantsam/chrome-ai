@@ -328,3 +328,31 @@ def test_random_capture_sequences_match_the_independent_oracle(tmp_path, seed):
     state = day_of(world.evaluate(), 2)["retraction_state"]
     assert (state == "retracted_pending_review") == _oracle(seq), (seed, seq, state)
     assert world.audit()["violations"] == []
+
+
+def test_the_24_hour_span_boundary_is_inclusive_to_the_second(tmp_path):
+    """N=3 and 24h are both required: exactly 24h confirms, one second less does not (the protocol pins >= 24h)."""
+    states = {}
+    for label, last in (("exact", datetime(2027, 8, 8, 14, 0, 0, tzinfo=UTC)), ("one_second_short", datetime(2027, 8, 8, 13, 59, 59, tzinfo=UTC))):
+        (tmp_path / label).mkdir()
+        world = World(tmp_path / label)
+        world.capture(at(6), FULL)
+        for when in (datetime(2027, 8, 7, 14, tzinfo=UTC), datetime(2027, 8, 7, 20, tzinfo=UTC), last):
+            world.capture(when, without(FULL, 2))
+        states[label] = day_of(world.evaluate(), 2)["retraction_state"]
+    assert states == {"exact": "retracted_pending_review", "one_second_short": "absence_pending"}
+
+
+def test_retraction_outcome_does_not_depend_on_the_offset_the_capture_times_are_expressed_in(tmp_path):
+    outcomes = []
+    for offset in (0, -8, 5.5):
+        zone = timezone(timedelta(hours=offset))
+        (tmp_path / f"zone{offset}").mkdir()
+        world = World(tmp_path / f"zone{offset}")
+        world.capture(at(6).astimezone(zone), FULL)
+        for n in (7, 8, 9):
+            world.capture(at(n).astimezone(zone), without(FULL, 2))
+        summary = world.evaluate()
+        outcomes.append((day_of(summary, 2)["retraction_state"], [e["event"] for e in day_of(summary, 2)["source_history"]],
+                         [e["confirmed_at_utc"] for e in day_of(summary, 2)["source_history"] if e["event"] == "retracted"]))
+    assert outcomes[0] == outcomes[1] == outcomes[2] and outcomes[0][0] == "retracted_pending_review"

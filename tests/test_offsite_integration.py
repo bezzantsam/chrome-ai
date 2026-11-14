@@ -258,8 +258,12 @@ class Store:
             return
         local = tmp / "overwrite.bin"
         local.write_bytes(data)
+        # Moto accepts any credential, but the CLI refuses to run without one. A developer box usually has AWS_* variables in
+        # the ambient environment (which hid this); a clean CI runner does not, so the helper must not depend on them.
+        env = {"AWS_ACCESS_KEY_ID": "testing-moto", "AWS_SECRET_ACCESS_KEY": "testing-moto", "AWS_EC2_METADATA_DISABLED": "true",
+               **self.process_env()}
         subprocess.run(self.aws_cmd("s3", "cp", str(local), f"s3://{self.bucket}/{key}", "--only-show-errors"),
-                       env=self.process_env(), check=True, capture_output=True)
+                       env=env, check=True, capture_output=True)
 
 
 def make_fake_store(tmp_path: Path, bucket: str) -> Store:
@@ -539,3 +543,22 @@ def test_a_stale_primary_backup_is_refused_before_anything_is_uploaded(store, wi
                         "--max-source-age-days", "9"], env, capsys, datetime.now(timezone.utc) + timedelta(days=30))
     assert code == 1 and "[stale]" in err and "primary backup stopped" in err
     assert [k for k in store.objects() if k.startswith(ob.OBJECT_PREFIX)] == []
+
+
+def test_overwriting_an_object_needs_no_ambient_aws_credentials(store, monkeypatch, tmp_path):
+    """Found by the required-integration run: three disaster-recovery tests passed on a box that happened to export AWS_* variables
+    and failed on a clean runner, because the overwrite helper relied on them."""
+    for name in ("AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "AWS_SESSION_TOKEN", "AWS_PROFILE", "AWS_SHARED_CREDENTIALS_FILE"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("AWS_SHARED_CREDENTIALS_FILE", str(tmp_path / "no-such-credentials"))
+    monkeypatch.setenv("AWS_CONFIG_FILE", str(tmp_path / "no-such-config"))
+    store.overwrite("probe-object.bin", b"first", tmp_path)
+    store.overwrite("probe-object.bin", b"second", tmp_path)
+    if store.root is not None:
+        assert (store.root / store.bucket / "probe-object.bin").read_bytes() == b"second"
+    else:
+        done = subprocess.run(store.aws_cmd("s3", "cp", f"s3://{store.bucket}/probe-object.bin", str(tmp_path / "back.bin"), "--only-show-errors"),
+                              env={**store.process_env(), "AWS_ACCESS_KEY_ID": "testing-moto", "AWS_SECRET_ACCESS_KEY": "testing-moto"},
+                              capture_output=True, text=True)
+        assert done.returncode == 0, done.stderr
+        assert (tmp_path / "back.bin").read_bytes() == b"second"
