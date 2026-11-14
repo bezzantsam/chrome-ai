@@ -48,7 +48,7 @@ back-dated vintage (detected by the audit and by every anchor); a backup exporte
 
 ## Limits (not proven)
 * A real Supabase project, the real pooler, real S3/R2/B2 Object Lock semantics and real latency were not used.
-* **Only the newest anchor is lost?** Deleting only the **latest** anchor leaves a valid shorter chain; a ledger that merely grew still extends it. Only a **witness commit** pinned outside GitHub (`--expect-commit`) detects it (tested). Owner must record witness commits.
+* Deleting only the **latest** anchor leaves a valid shorter chain; a ledger that merely grew still extends it. Only a **witness commit** pinned outside GitHub (`--expect-commit`) detects it (tested). Owner must record witness commits.
 * Anchors prove append-only consistency *since the anchor*; edits made before the first anchor or between anchors are not detectable. The weekly cadence bounds the window; the backup cadence bounds data loss (RPO = time since last verified offsite copy, up to the backup schedule: nothing newer than the last copy can be recovered).
 * The backup key is a single point of failure: lose it and the offsite copies are unreadable. Escrow is an owner decision (see the checklist).
 * Server acceptance time is the database clock; a restored ledger keeps the original timestamps, it cannot re-prove them.
