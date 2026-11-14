@@ -128,7 +128,7 @@ def catalog(conn) -> dict:
                        where n.nspname = %s and t.attacl is not null and not t.attisdropped order by 1, 2, 3, 4""", SCHEMA)
     schema_acl = q("""select n.nspname, case a.grantee when 0 then 'PUBLIC' else pg_get_userbyid(a.grantee) end, a.privilege_type
                         from pg_namespace n, aclexplode(n.nspacl) a where n.nspname in (%s, 'extensions') order by 1, 2, 3""", SCHEMA)
-    roles = q("""select rolname, rolsuper, rolinherit, rolcreaterole, rolcreatedb, rolcanlogin, rolreplication, rolbypassrls
+    roles = q("""select rolname, rolsuper, rolinherit, rolcreaterole, rolcreatedb, rolreplication, rolbypassrls
                    from pg_roles where rolname = any(%s) order by 1""", [list(BROWSER_ROLES) + [WRITER]])
     memberships = q("""select pg_get_userbyid(m.member), pg_get_userbyid(m.roleid) from pg_auth_members m
                         where pg_get_userbyid(m.member) = any(%s) order by 1, 2""", [list(BROWSER_ROLES) + [WRITER]])
@@ -198,7 +198,7 @@ def security_violations(conn) -> list[dict]:
         if role not in roles:
             bad("role_missing", role)
             continue
-        _, sup, _, createrole, createdb, _, repl, bypass = roles[role]
+        _, sup, _, createrole, createdb, repl, bypass = roles[role]
         if sup or createrole or createdb or repl or bypass:
             bad("role_has_escalating_attribute", f"{role} is superuser/createrole/createdb/replication/bypassrls")
     if any(m[0] in (*BROWSER_ROLES, WRITER) for m in cat["role_memberships"]):

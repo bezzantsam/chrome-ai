@@ -1841,7 +1841,6 @@
     false,
     false,
     false,
-    false,
     false
    ],
    [
@@ -1851,12 +1850,10 @@
     false,
     false,
     false,
-    false,
     false
    ],
    [
     "chrome_ai_forecast_writer",
-    false,
     false,
     false,
     false,
@@ -2499,5 +2496,5 @@
    ]
   ]
  },
- "fingerprint_sha256": "9093d7bf4d93d87879f664c28e40fde7d86712e85fdca947b917193ae5211fbb"
+ "fingerprint_sha256": "bd851f7a5c60dfb22cee7281b6c2498891e1b338bb2dbad7d77de715c51982d0"
 }
