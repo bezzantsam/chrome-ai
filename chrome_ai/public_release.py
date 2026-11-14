@@ -30,9 +30,6 @@ from pathlib import Path
 import re
 import sys
 
-from .history import published_years
-from .staging import SourceFormatError, aggregate_wdfw, parse_wdfw
-
 VERSION = "public_release/0.1"
 OFFICIAL_URL = "https://wdfw.wa.gov/fishing/reports/creel/buoy10"
 RELEASE_YEAR = 2026
@@ -421,6 +418,11 @@ def _count(value: float, what: str) -> int:
 
 def derive_observations(raw: bytes, *, source_sha256: str, as_of: date) -> dict:
     """Verify the source and derive observed rows; every doubt raises."""
+    # Imported lazily so that structural verification (no source bytes) needs only the
+    # standard library; parsing needs pandas and BeautifulSoup via the existing staging code.
+    from .history import published_years
+    from .staging import SourceFormatError, aggregate_wdfw, parse_wdfw
+
     if not isinstance(raw, bytes) or not 500 <= len(raw) <= MAX_SOURCE_BYTES:
         raise ReleaseError("source: unexpected size or type")
     digest = sha256_hex(raw)
@@ -716,7 +718,15 @@ def verify_candidate(candidate_dir: Path, *, raw: bytes | None = None,
         rebuilt = True
     return {"release_id": payload["release_id"], "payload_sha256": manifest["payload_sha256"],
             "manifest_sha256": sha256_hex(contents[MANIFEST_NAME]),
-            "observed_days": len(rows), "rebuilt_from_source": rebuilt}
+            "observed_days": len(rows), "rebuilt_from_source": rebuilt,
+            "verification": "full_rebuild_from_source" if rebuilt else "structural_only"}
+
+
+STRUCTURAL_ONLY_NOTE = (
+    "WEAKER CHECK: no source bytes or review record were supplied. The candidate files are "
+    "internally consistent, schema-valid, canonical and free of denylisted fields, but this "
+    "does NOT prove the numbers match WDFW's report. Re-run with --source-html (or "
+    "--snapshot-dir) and --review-record for a full rebuild comparison.")
 
 
 _APPROVAL_KEYS = frozenset({
@@ -819,12 +829,15 @@ def main(argv=None) -> int:
                     "Never publishes, deploys or contacts the network.")
     sub = parser.add_subparsers(dest="command", required=True)
     for name in ("build", "verify"):
-        p = sub.add_parser(name)
+        p = sub.add_parser(name, help=(
+            "write a candidate" if name == "build" else
+            "verify a candidate: full rebuild with --source-html/--snapshot-dir AND "
+            "--review-record, or a weaker structural-only check with neither"))
         group = p.add_mutually_exclusive_group()
         group.add_argument("--source-html", type=Path, help="original WDFW HTML bytes")
         group.add_argument("--snapshot-dir", type=Path,
                            help="snapshot dir with wdfw_buoy10_index.html and manifest.json")
-        p.add_argument("--review-record", type=Path, required=True)
+        p.add_argument("--review-record", type=Path, required=(name == "build"))
         p.add_argument("--as-of", help="validation date (YYYY-MM-DD); default today")
         p.add_argument("--output-dir" if name == "build" else "--candidate-dir",
                        type=Path, required=True, dest="folder")
@@ -854,6 +867,18 @@ def main(argv=None) -> int:
                       "authority_note": AUTHORITY_NOTE}
             print(AUTHORITY_NOTE, file=sys.stderr)
         else:
+            has_source = bool(args.source_html or args.snapshot_dir)
+            has_review = args.review_record is not None
+            if args.command == "verify" and not has_source and not has_review:
+                result = verify_candidate(args.folder, as_of=as_of)
+                print(STRUCTURAL_ONLY_NOTE, file=sys.stderr)
+                print(json.dumps(result, sort_keys=True))
+                return 0
+            if args.command == "verify" and has_source != has_review:
+                raise ReleaseError(
+                    "full verification needs BOTH the original source (--source-html or "
+                    "--snapshot-dir) and --review-record; give neither for the weaker "
+                    "structural-only check")
             raw = _source_bytes(args)
             review = load_review_record(args.review_record.read_bytes())
             if args.command == "build":

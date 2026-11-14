@@ -980,6 +980,60 @@ def test_cli_build_verify_and_promotion_check(tmp_path, raw):
                    "--as-of", "2026-11-13").returncode == 2
 
 
+def _cli_candidate(tmp_path, raw):
+    html = tmp_path / "wdfw.html"
+    html.write_bytes(raw)
+    record = tmp_path / "review.json"
+    record.write_text(json.dumps(make_review(raw)))
+    out = tmp_path / "out"
+    assert run_cli("build", "--source-html", html, "--review-record", record,
+                   "--output-dir", out, "--as-of", "2026-11-13").returncode == 0
+    return html, record, out
+
+
+def test_cli_verify_without_source_is_an_explicit_weaker_structural_mode(tmp_path, raw):
+    html, record, out = _cli_candidate(tmp_path, raw)
+    weak = run_cli("verify", "--candidate-dir", out, "--as-of", "2026-11-13")
+    assert weak.returncode == 0, weak.stderr
+    body = json.loads(weak.stdout)
+    assert body["verification"] == "structural_only" and body["rebuilt_from_source"] is False
+    assert "WEAKER CHECK" in weak.stderr and "does NOT prove" in weak.stderr
+    full = run_cli("verify", "--candidate-dir", out, "--source-html", html,
+                   "--review-record", record, "--as-of", "2026-11-13")
+    assert json.loads(full.stdout)["verification"] == "full_rebuild_from_source"
+    assert "WEAKER" not in full.stderr
+
+
+def test_cli_structural_verify_still_fails_closed_on_tampering(tmp_path, raw):
+    html, record, out = _cli_candidate(tmp_path, raw)
+    payload = json.loads((out / pr.PAYLOAD_NAME).read_text())
+    payload["observations"][0]["retained_chinook"] += 1
+    (out / pr.PAYLOAD_NAME).write_bytes(pr.to_file_bytes(payload))
+    bad = run_cli("verify", "--candidate-dir", out, "--as-of", "2026-11-13")
+    assert bad.returncode == 2 and bad.stderr.startswith("REFUSED:")
+    (out / "model.pkl").write_bytes(b"x")
+    assert run_cli("verify", "--candidate-dir", out, "--as-of", "2026-11-13").returncode == 2
+
+
+@pytest.mark.parametrize("extra", [["--review-record", "REVIEW"], ["--source-html", "HTML"]])
+def test_cli_verify_with_only_half_of_the_full_inputs_is_refused(tmp_path, raw, extra):
+    html, record, out = _cli_candidate(tmp_path, raw)
+    args = [str(html) if a == "HTML" else str(record) if a == "REVIEW" else a for a in extra]
+    done = run_cli("verify", "--candidate-dir", out, *args, "--as-of", "2026-11-13")
+    assert done.returncode == 2 and "BOTH" in done.stderr
+
+
+def test_structural_verify_needs_only_the_standard_library(tmp_path, raw):
+    _, _, out = _cli_candidate(tmp_path, raw)
+    code = ("import sys\nfor m in ('pandas','numpy','bs4','sklearn','truststore','psycopg'):\n"
+            "    sys.modules[m] = None\n"
+            "import runpy\nsys.argv = ['public_release','verify','--candidate-dir',%r,'--as-of','2026-11-13']\n"
+            "runpy.run_module('chrome_ai.public_release', run_name='__main__')" % str(out))
+    done = subprocess.run([sys.executable, "-c", code], cwd=ROOT, capture_output=True, text=True)
+    assert done.returncode == 0, done.stderr
+    assert json.loads(done.stdout)["verification"] == "structural_only"
+
+
 def test_cli_refuses_without_writing_on_any_failure(tmp_path, raw):
     html = tmp_path / "wdfw.html"
     html.write_bytes(raw + b" tampered")
