@@ -269,8 +269,8 @@ def test_heartbeat_kinds_and_not_configured():
                      ("GET", "https://hc-ping.com/uuid/start")]
     with pytest.raises(ValueError):
         alerts.ping_heartbeat("sideways", "https://hc-ping.com/uuid")
-    with pytest.raises(ValueError):
-        alerts.ping_heartbeat("success", "http://hc-ping.com/uuid")
+    # a misconfigured URL is a visible warning, never a crash and never echoed
+    assert alerts.ping_heartbeat("success", "http://hc-ping.com/uuid") == "heartbeat_url_invalid"
 
 
 def test_heartbeat_ping_failure_is_a_warning_not_a_crash(capsys):

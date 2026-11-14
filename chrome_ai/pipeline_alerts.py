@@ -2,9 +2,15 @@
 
 An alert says what failed (workflow, run, failing job and step), why it matters
 for the forecast ledger or its backups, what to do now, what NOT to do, and how
-to confirm recovery. Create at most one *open* GitHub issue per distinct failing
-workflow or stale job; no repeated issue comments. Manually closing an issue
-re-arms it for the next incident.
+to confirm recovery. There is at most one *open* GitHub issue per incident key
+(``failure:<workflow file>`` or ``stale:<workflow file>``): a repeat occurrence
+UPDATES that issue (occurrence counter, latest run; a short comment for the first
+few repeats) instead of opening another. Manually closing an issue re-arms it.
+
+Not activated is not failed: a workflow whose activation switch (repository
+variable) is off produces an informational "not activated" status and NO incident,
+and its freshness is not expected. Activated and then failing or stale is a real
+incident. See ``activation_state``.
 
 Optional extra routing, off unless the named secret exists (a principal decision,
 see docs/OPERATIONS_RUNBOOK.md): ``CHROME_AI_ALERT_WEBHOOK_URL`` receives one short
@@ -58,6 +64,65 @@ WEBHOOK_ENV = "CHROME_AI_ALERT_WEBHOOK_URL"
 HEARTBEAT_ENV = "CHROME_AI_HEARTBEAT_URL"
 
 
+NOT_ACTIVATED = "not_activated"
+ACTIVE = "activated"
+# Workflows that do nothing until the principal switches them on (repository variable == "true").
+ACTIVATION_FLAGS = {
+    "Chrome AI offsite encrypted backup": OFFSITE_FLAG_ENV,
+    "Chrome AI offsite restore rehearsal": OFFSITE_FLAG_ENV,
+}
+MAX_ISSUE_PAGES = 10
+MAX_RECURRENCE_COMMENTS = 5
+TRACK_BEGIN = "<!-- chrome-ai-tracking:begin -->"
+TRACK_END = "<!-- chrome-ai-tracking:end -->"
+KEY_MARKER = re.compile(r"<!-- chrome-ai-incident-key: ([a-z0-9:._-]{1,120}) -->")
+OCCURRENCE_MARKER = re.compile(r"<!-- chrome-ai-occurrences: (\d{1,6}) -->")
+LAST_SEEN_MARKER = re.compile(r"<!-- chrome-ai-last-seen: ([A-Za-z0-9._:-]{1,64}) -->")
+
+
+def activation_state(workflow: str, env) -> str:
+    """ACTIVE unless this workflow has an activation switch that is not exactly 'true' (case-insensitive, like Actions)."""
+    flag = ACTIVATION_FLAGS.get(workflow)
+    if flag is None:
+        return ACTIVE
+    return ACTIVE if (env.get(flag) or "").strip().lower() == "true" else NOT_ACTIVATED
+
+
+def activation_guard(workflow: str, env) -> dict:
+    """In-job guard used by the offsite workflows: 'activated' only if the switch is on AND this is the real private repo.
+
+    This is a second layer beside the job-level ``if``: if the file is moved into .github/workflows or the job
+    condition is edited, the job still performs no backup work unless it is explicitly enabled.
+    """
+    reasons = []
+    flag = ACTIVATION_FLAGS.get(workflow)
+    if flag is None:
+        reasons.append("this workflow has no activation switch")
+    elif activation_state(workflow, env) != ACTIVE:
+        reasons.append(f"repository variable {flag} is not 'true'")
+    if (env.get("GITHUB_REPOSITORY") or "") != REPOSITORY:
+        reasons.append("not running in the expected repository")
+    if (env.get("CHROME_AI_REPO_PRIVATE") or "").strip().lower() != "true":
+        reasons.append("repository is not confirmed private")
+    return {"status": "activated" if not reasons else "not_activated", "workflow": workflow, "reasons": reasons}
+
+
+def classify_run(workflow: str, *, conclusion: str, branch: str, repository: str, env) -> tuple[str, str | None]:
+    """(status, incident title or None). Not activated never produces an incident, whatever the conclusion."""
+    if workflow not in MONITORED or repository != REPOSITORY or branch != "main":
+        return "not_an_actionable_main_branch_failure", None
+    if activation_state(workflow, env) == NOT_ACTIVATED:
+        return "not_activated_no_incident", None
+    title = failure_title(workflow, conclusion=conclusion, branch=branch, repository=repository)
+    return ("failure_incident", title) if title else ("not_an_actionable_main_branch_failure", None)
+
+
+def incident_key(kind: str, workflow: str) -> str:
+    if kind not in {"failure", "stale"} or workflow not in MONITORED:
+        raise ValueError("unknown incident")
+    return f"{kind}:{MONITORED[workflow]}"
+
+
 def expected_schedules(offsite_enabled: bool) -> dict[str, int]:
     return {**STALE_WORKFLOWS, **(OFFSITE_STALE_WORKFLOWS if offsite_enabled else {})}
 
@@ -109,25 +174,73 @@ def api(method: str, resource: str, token: str, body=None):
         return json.load(response)
 
 
-def create_if_new(title: str, explanation: str, token: str) -> bool:
+def list_open_issues(token: str) -> list[dict]:
+    """All open issues (not PRs), page by page, so a busy tracker can never hide an existing incident."""
+    found = []
+    for page in range(1, MAX_ISSUE_PAGES + 1):
+        batch = api("GET", f"issues?state=open&per_page=100&page={page}", token)
+        found += [i for i in batch if "pull_request" not in i]
+        if len(batch) < 100:
+            break
+    return found
+
+
+def find_open_incident(issues: list[dict], title: str, key: str | None) -> dict | None:
+    for issue in issues:
+        body = issue.get("body") or ""
+        marker = KEY_MARKER.search(body)
+        if (key and marker and marker.group(1) == key) or issue.get("title") == title:
+            return issue
+    return None
+
+
+def tracking_block(occurrences: int, seen_id: str, label: str) -> str:
+    return "\n".join([
+        TRACK_BEGIN,
+        f"<!-- chrome-ai-occurrences: {occurrences} -->",
+        f"<!-- chrome-ai-last-seen: {seen_id} -->",
+        f"**Occurrences while this issue is open:** {occurrences}. **Latest:** {label}.",
+        TRACK_END,
+    ])
+
+
+def record_incident(title: str, explanation: str, token: str, *, key: str | None = None,
+                    seen_id: str = "first", label: str = "this report") -> str:
+    """'created', 'updated' (a new occurrence was recorded on the existing issue) or 'unchanged' (same occurrence again)."""
     if len(title) > 240 or not title.startswith("Chrome-AI alert: "):
         raise ValueError("Refuse unsafe alert title")
-    issues = api("GET", "issues?state=open&per_page=100", token)
-    # Do not count PRs as issues. Avoid spamming on every scheduled failure.
-    if any("pull_request" not in issue and issue.get("title") == title
-           for issue in issues):
-        return False
-    api("POST", "issues", token, {
-        "title": title,
-        "body": (
-            "**Action needed: a Chrome-AI automated pipeline failed or stopped "
-            "running.**\n\n" + explanation +
-            "\n\nThis is a *failure-only* notification, not a routine status "
-            "update. The system won't open another issue with this title "
-            "while this issue remains open."
-        ),
-    })
-    return True
+    existing = find_open_incident(list_open_issues(token), title, key)
+    if existing is None:
+        body = (
+            "**Action needed: a Chrome-AI automated pipeline failed or stopped running.**\n\n" + explanation +
+            "\n\nThis is a *failure-only* notification, not a routine status update. The system won't open another "
+            "issue for this incident while this issue remains open; repeats update the counter below.\n\n" +
+            (f"<!-- chrome-ai-incident-key: {key} -->\n" if key else "") + tracking_block(1, seen_id, label)
+        )
+        api("POST", "issues", token, {"title": title, "body": body})
+        return "created"
+    number, body = existing.get("number"), existing.get("body") or ""
+    last = LAST_SEEN_MARKER.search(body)
+    if not isinstance(number, int) or (last and last.group(1) == seen_id):
+        return "unchanged"
+    count = OCCURRENCE_MARKER.search(body)
+    occurrences = (int(count.group(1)) if count else 1) + 1
+    block = tracking_block(occurrences, seen_id, label)
+    if TRACK_BEGIN in body and TRACK_END in body:
+        body = body[:body.index(TRACK_BEGIN)] + block + body[body.index(TRACK_END) + len(TRACK_END):]
+    else:
+        body = body + "\n\n" + block
+    api("PATCH", f"issues/{number}", token, {"body": body})
+    if occurrences <= MAX_RECURRENCE_COMMENTS + 1:
+        api("POST", f"issues/{number}/comments", token, {"body": (
+            f"Still happening: occurrence {occurrences} ({label}). This issue is updated for each new occurrence; "
+            "close it only after the verification step in the description passes.")})
+    return "updated"
+
+
+def create_if_new(title: str, explanation: str, token: str) -> bool:
+    """Backward-compatible: True only if a NEW issue was opened for this title."""
+    return record_incident(title, explanation, token) == "created"
 
 
 def latest_successful_workflow(name: str, token: str) -> str | None:
@@ -253,9 +366,10 @@ RUNBOOKS: dict[str, Runbook] = {
     ),
 }
 
+CONFIG_HINT = "A required secret or setting is missing or empty. This is a configuration problem, not a code bug."
 STEP_HINTS: tuple[tuple[re.Pattern, str], ...] = tuple(
     (re.compile(pattern, re.I), hint) for pattern, hint in (
-        (r"configured|secret", "A required secret or setting is missing or empty. This is a configuration problem, not a code bug."),
+        (r"configured|secret", CONFIG_HINT),
         (r"install|setup-python|checkout|cache", "Dependency, checkout or runner setup failed. Usually transient: re-run once."),
         (r"\b(prove|tests?|pytest|safeguards?)\b", "The safety tests failed. An invariant was broken by a code or fixture change: do not bypass the tests."),
         (r"fetch latest|download|artifact", "The workflow could not obtain the input it needs (a backup artifact or offsite object)."),
@@ -318,6 +432,15 @@ def failure_explanation(workflow: str, run_url: str, steps: list[dict] | None, *
     ]
     if re.fullmatch(r"[0-9a-f]{40}", head_sha or ""):
         lines.append(f"- Commit: `{head_sha[:12]}`")
+    flag = ACTIVATION_FLAGS.get(workflow)
+    if flag:
+        lines.append(f"- Activation: this workflow is ACTIVATED (repository variable `{flag}` is true), so this is a real incident, not a 'not activated yet' state.")
+        if any(CONFIG_HINT == classify_step(item["step"]) for item in (steps or [])):
+            lines += [
+                "- **Activation incomplete:** the switch was turned on before every required secret was created. "
+                f"Create the missing secrets listed in `docs/ACTIVATION_CHECKLIST.md`, or set `{flag}` back to anything but `true` to deactivate. "
+                "Nothing was uploaded.",
+            ]
     if steps:
         for item in steps[:6]:
             lines.append(f"- Failed job **{item['job']}**, step **{item['step']}**: {classify_step(item['step'])}")
@@ -412,7 +535,12 @@ def ping_heartbeat(kind: str, url: str, *, opener=None) -> str:
         raise ValueError("heartbeat kind must be start, success or fail")
     if not (url or "").strip():
         return "heartbeat_not_configured"
-    base = validate_outbound_url(url).rstrip("/")
+    try:
+        base = validate_outbound_url(url).rstrip("/")
+    except ValueError:
+        print("::warning::The heartbeat URL secret is not a valid https public URL; no ping was sent (the URL is not shown).",
+              file=sys.stderr)
+        return "heartbeat_url_invalid"
     target = base if kind == "success" else f"{base}/{kind}"
     try:
         status = _send(target, None, opener)
@@ -427,6 +555,22 @@ def ping_heartbeat(kind: str, url: str, *, opener=None) -> str:
 # CLI
 # --------------------------------------------------------------------------
 
+def _append_file(env_name: str, text: str) -> None:
+    path = os.environ.get(env_name, "")
+    if path:
+        try:
+            with open(path, "a", encoding="utf-8") as handle:
+                handle.write(text)
+        except OSError:
+            pass  # a summary is a convenience; never fail a job over it
+
+
+def activation_report(env) -> list[dict]:
+    """Informational state of every gated workflow: not a failure, never an incident."""
+    return [{"workflow": name, "state": activation_state(name, env), "switch": flag}
+            for name, flag in ACTIVATION_FLAGS.items()]
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     group = parser.add_mutually_exclusive_group(required=True)
@@ -436,8 +580,25 @@ def main(argv=None):
                        help="Ping CHROME_AI_HEARTBEAT_URL if configured (external dead-man's switch).")
     group.add_argument("--test-notification", action="store_true",
                        help="Send one test message to CHROME_AI_ALERT_WEBHOOK_URL; creates no issue.")
+    group.add_argument("--activation-guard", metavar="WORKFLOW_NAME",
+                       help="Print the activation state; set the step output 'activated'. Always exits 0: not activated is not a failure.")
     args = parser.parse_args(argv)
     token = os.environ.get("GH_TOKEN", "")
+    if args.activation_guard:
+        if args.activation_guard not in ACTIVATION_FLAGS:
+            raise ValueError("Unknown gated workflow")
+        result = activation_guard(args.activation_guard, os.environ)
+        active = result["status"] == "activated"
+        _append_file("GITHUB_OUTPUT", f"activated={'true' if active else 'false'}\n")
+        if active:
+            print(json.dumps(result))
+        else:
+            message = (f"NOT ACTIVATED (informational, not a failure): {args.activation_guard}. "
+                       + "; ".join(result["reasons"]) + ". No backup work was done. See docs/ACTIVATION_CHECKLIST.md.")
+            print(f"::notice title=Not activated::{message}")
+            _append_file("GITHUB_STEP_SUMMARY", f"### Not activated\n{message}\n")
+            print(json.dumps(result))
+        return
     if args.heartbeat:
         print(json.dumps({"status": ping_heartbeat(args.heartbeat, os.environ.get(HEARTBEAT_ENV, ""))}))
         return
@@ -455,52 +616,69 @@ def main(argv=None):
         return
     if args.failed_run:
         name = os.environ.get("CHROME_AI_WORKFLOW", "")
-        title = failure_title(
+        status, title = classify_run(
             name,
             conclusion=os.environ.get("CHROME_AI_CONCLUSION", ""),
             branch=os.environ.get("CHROME_AI_BRANCH", ""),
             repository=os.environ.get("CHROME_AI_REPOSITORY", ""),
+            env=os.environ,
         )
         if not title:
-            print(json.dumps({"status": "not_an_actionable_main_branch_failure"}))
+            detail = ({"workflow": name, "info": f"not activated: repository variable {ACTIVATION_FLAGS[name]} is not 'true'; no incident"}
+                      if status == "not_activated_no_incident" else {})
+            print(json.dumps({"status": status, **detail}))
             return
         run_link = os.environ.get("CHROME_AI_RUN_URL", "")
         if not run_link.startswith(
                 f"https://github.com/{REPOSITORY}/actions/runs/"):
             raise ValueError("Invalid trusted private workflow run URL")
         steps = fetch_failed_steps(run_link, token)
-        created = create_if_new(
+        outcome = record_incident(
             title,
             failure_explanation(name, run_link, steps, head_sha=os.environ.get("CHROME_AI_HEAD_SHA", "")),
             token,
+            key=incident_key("failure", name),
+            seen_id=run_id_from_url(run_link) or "unknown",
+            label=f"run {run_id_from_url(run_link) or 'unknown'}",
         )
         routed = None
-        if created and os.environ.get(WEBHOOK_ENV, ""):
+        if outcome == "created" and os.environ.get(WEBHOOK_ENV, ""):
             routed = notify_external(title, name, steps, run_link, os.environ[WEBHOOK_ENV])
-        print(json.dumps({"status": "new_alert_created" if created else "existing_open_alert",
+        print(json.dumps({"status": "new_alert_created" if outcome == "created" else "existing_open_alert",
+                          **({"incident": outcome} if outcome != "created" else {}),
                           **({"external_channel": "sent" if routed else "failed"} if routed is not None else {})}))
         return
 
-    offsite = os.environ.get(OFFSITE_FLAG_ENV, "").strip().lower() == "true"
+    offsite = activation_state("Chrome AI offsite encrypted backup", os.environ) == ACTIVE
     schedules = expected_schedules(offsite)
+    inactive = [row for row in activation_report(os.environ) if row["state"] == NOT_ACTIVATED]
+    if inactive:
+        lines = ["### Not activated (informational, no incident)"] + [
+            f"- {row['workflow']}: switch `{row['switch']}` is not `true`" for row in inactive]
+        _append_file("GITHUB_STEP_SUMMARY", "\n".join(lines) + "\n")
+        for row in inactive:
+            print(f"::notice title=Not activated::{row['workflow']} is not activated (variable {row['switch']} is not 'true'); its schedule is not expected.")
     checks = {name: latest_successful_workflow(name, token) for name in schedules}
     now = datetime.now(timezone.utc)
     alerts = stale_titles(checks, now, schedules)
     for title in alerts:
         workflow = title.removeprefix("Chrome-AI alert: ").removesuffix(" has not succeeded recently")
-        created = create_if_new(
-            title, stale_explanation(workflow, checks.get(workflow), schedules[workflow], now), token)
+        outcome = record_incident(
+            title, stale_explanation(workflow, checks.get(workflow), schedules[workflow], now), token,
+            key=incident_key("stale", workflow), seen_id=f"{now:%Y-%m-%d}", label=f"checked {now:%Y-%m-%d}")
         routed = None
-        if created and os.environ.get(WEBHOOK_ENV, ""):
+        if outcome == "created" and os.environ.get(WEBHOOK_ENV, ""):
             routed = notify_external(title, workflow, None,
                                      f"https://github.com/{REPOSITORY}/actions/workflows/{MONITORED[workflow]}",
                                      os.environ[WEBHOOK_ENV])
         print(json.dumps({"workflow": workflow,
-                          "status": "new_alert_created" if created else "existing_open_alert",
+                          "status": "new_alert_created" if outcome == "created" else "existing_open_alert",
+                          **({"incident": outcome} if outcome != "created" else {}),
                           **({"external_channel": "sent" if routed else "failed"} if routed is not None else {})}))
     if not alerts:
         print(json.dumps({"status": "all_required_workflows_recent_no_alerts",
-                          "offsite_schedules_checked": offsite}))
+                          "offsite_schedules_checked": offsite,
+                          "not_activated": [row["workflow"] for row in inactive]}))
 
 
 if __name__ == "__main__":
