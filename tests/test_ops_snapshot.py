@@ -439,24 +439,52 @@ def test_a_snapshot_cannot_carry_sealed_without_a_verified_seal(world):
     assert any("fail closed" in p for p in problems(lambda p: p.update(state="invalid_seal", sealed=True, preregistered=True, problems=["x"], seal_state="valid")))
 
 
-def test_equivalent_to_scoring_protocol_from_pr21_when_it_is_present(tmp_path):
-    sp = pytest.importorskip("chrome_ai.scoring_protocol")          # PR #21; absent from this stack until it is integrated
-    scenarios = {
-        "draft_no_seal": (False, None), "claims_no_seal": (True, None), "valid": (True, "valid"), "edited_after_seal": (True, "edited"), "draft_with_stale_seal": (False, "stale"),
-    }
-    for name, (claims, mode) in scenarios.items():
-        path = _sealed_protocol(tmp_path, preregistered=claims, name=f"{name}.json")
-        cfg = json.loads(path.read_text())
-        if mode in ("valid", "edited"):
-            _seal(path)
-        if mode == "edited":
-            path.write_text(path.read_text() + " ")
-        if mode == "stale":
-            _seal(path, digest="1" * 64)
+_SEAL_SCENARIOS = {
+    # name: (protocol claims preregistered, seal mode, the verdict PR #21's seal_problems gives: True = a problem, so fail closed)
+    "draft_no_seal": (False, None, False),
+    "claims_no_seal": (True, None, True),
+    "valid": (True, "valid", False),
+    "edited_after_seal": (True, "edited", True),
+    "draft_with_stale_seal": (False, "stale", True),
+}
+
+
+def _scenario(tmp_path, name):
+    claims, mode, _ = _SEAL_SCENARIOS[name]
+    path = _sealed_protocol(tmp_path, preregistered=claims, name=f"{name}.json")
+    cfg = json.loads(path.read_text())
+    if mode in ("valid", "edited"):
+        _seal(path)
+    if mode == "edited":
+        path.write_text(path.read_text() + " ")
+    if mode == "stale":
+        _seal(path, digest="1" * 64)
+    return claims, cfg, path
+
+
+@pytest.mark.parametrize("name", list(_SEAL_SCENARIOS))
+def test_seal_verdicts_match_the_documented_scoring_protocol_semantics(tmp_path, name):
+    """Always runs. The expected column is what PR #21's ``seal_problems`` returns (digest equality; a preregistered claim needs a seal)."""
+    claims, _cfg, path = _scenario(tmp_path, name)
+    state = ops.seal_state(path)[0]
+    mine_bad = state in ("mismatch", "invalid_format") or (state == "absent" and claims)
+    assert mine_bad == _SEAL_SCENARIOS[name][2], (name, state)
+
+
+def test_equivalent_to_scoring_protocol_from_pr21_when_it_is_importable(tmp_path):
+    """PR #21 is not in this stack, so this compares live only once #21 is integrated; the table test above runs everywhere."""
+    import importlib.util
+
+    if importlib.util.find_spec("chrome_ai.scoring_protocol") is None:
+        assert not (Path(ops.__file__).parent / "scoring_protocol.py").exists()          # absent, not silently broken: nothing to compare against yet
+        return
+    import chrome_ai.scoring_protocol as sp
+
+    for name in _SEAL_SCENARIOS:
+        claims, cfg, path = _scenario(tmp_path, name)
         theirs = sp.seal_problems(cfg, path, path.with_suffix(".json.sha256"))
-        mine_state = ops.seal_state(path)[0]
-        mine_bad = mine_state in ("mismatch", "invalid_format") or (mine_state == "absent" and claims)
-        assert bool(theirs) == mine_bad, (name, theirs, mine_state)
+        state = ops.seal_state(path)[0]
+        assert bool(theirs) == (state in ("mismatch", "invalid_format") or (state == "absent" and claims)), (name, theirs, state)
     # the real protocol file of PR #21: with no seal and unresolved decisions it is neither sealed nor preregistered
     real = ops.protocol_state(Path(sp.CONFIG))
     assert real["sealed"] is False and real["preregistered"] is False and real["unresolved_decisions"]
