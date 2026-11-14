@@ -1,0 +1,10 @@
+{
+  "_comment": "Every third-party action and container image used by the workflows in infra/github, pinned immutably. Verified against the upstream repositories with `python infra/github/verify_pins.py` (uses `gh api`); the offline test tests/test_workflow_hardening.py fails if a workflow uses anything not listed here with the same commit SHA.",
+  "actions": {
+    "actions/checkout": {"tag": "v7.0.1", "sha": "3d3c42e5aac5ba805825da76410c181273ba90b1", "runtime": "node24"},
+    "actions/setup-python": {"tag": "v7.1.0", "sha": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0", "runtime": "node24"}
+  },
+  "images": {
+    "postgres:16-alpine": {"digest": "sha256:f377d590e5474681d4d7838635031a2b50647923b7abfa803ce9b5ff35d5c663", "source": "Docker Hub library/postgres multi-arch index, queried 2026-11-13"}
+  }
+}

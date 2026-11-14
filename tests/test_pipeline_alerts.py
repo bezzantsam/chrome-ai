@@ -82,8 +82,12 @@ def test_no_long_or_untrusted_title(monkeypatch):
 
 
 def test_each_critical_workflow_has_exact_source_filename():
-    assert len(alerts.MONITORED) == 5
-    assert len(alerts.STALE_WORKFLOWS) == 4
+    # 5 original critical workflows + restore rehearsal + the two offsite workflows.
+    assert len(alerts.MONITORED) == 8
+    # Always-expected schedules: the original 4 plus the monthly restore rehearsal.
+    # The offsite schedules are only expected once the principal enables the offsite destination.
+    assert len(alerts.STALE_WORKFLOWS) == 5
+    assert set(alerts.OFFSITE_STALE_WORKFLOWS) <= set(alerts.MONITORED)
     assert all(alerts.MONITORED[k].endswith(".yml")
                for k in alerts.MONITORED)
     assert "chrome-ai-private-backup.yml" in alerts.MONITORED.values()

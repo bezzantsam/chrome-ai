@@ -1,0 +1,102 @@
+# NOT ACTIVE: lives under infra/github/workflows-proposed/ because the automation token cannot write .github/workflows.
+# Activate with: git mv infra/github/workflows-proposed/chrome-ai-offsite-restore-drill.yml .github/workflows/  (docs/ACTIVATION_CHECKLIST.md)
+name: Chrome AI offsite restore rehearsal
+
+# Monthly proof that the OFFSITE copy (not the GitHub artifact) can be fetched, decrypted, verified and restored into a
+# throwaway PostgreSQL. Uses no Supabase credential. Same two off-switches as the offsite backup workflow (job `if` AND
+# in-job activation guard). Triggers: schedule and manual dispatch only; secrets only via step-level `env:`.
+
+on:
+  workflow_dispatch:
+  schedule:
+    # 3rd of each month, after the offsite copy and the artifact-based rehearsal.
+    - cron: '41 19 3 * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: chrome-ai-offsite-restore-drill
+  cancel-in-progress: false
+
+jobs:
+  restore-offsite-copy:
+    if: github.repository == 'bezzantsam/chrome-ai' && github.event.repository.private == true && vars.CHROME_AI_OFFSITE_BACKUP_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      CHROME_AI_OFFSITE_BACKUP_ENABLED: ${{ vars.CHROME_AI_OFFSITE_BACKUP_ENABLED }}
+      CHROME_AI_REPO_PRIVATE: ${{ github.event.repository.private }}
+    services:
+      postgres:
+        image: postgres:16-alpine@sha256:f377d590e5474681d4d7838635031a2b50647923b7abfa803ce9b5ff35d5c663
+        env:
+          POSTGRES_USER: restore_probe
+          POSTGRES_PASSWORD: ephemeral-runner-only
+          POSTGRES_DB: chrome_ai_rehearsal
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U restore_probe -d chrome_ai_rehearsal"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Activation guard (not activated is informational, never a failure)
+        id: guard
+        run: python -m chrome_ai.pipeline_alerts --activation-guard "Chrome AI offsite restore rehearsal"
+      - name: Install dependencies (hash-pinned)
+        if: steps.guard.outputs.activated == 'true'
+        run: python -m pip install --require-hashes --only-binary=:all: -r infra/github/requirements-offsite.lock
+      - name: Prove offsite, backup and restore safeguards without any cloud access
+        if: steps.guard.outputs.activated == 'true'
+        run: python -m pytest tests/test_offsite_backup.py tests/test_offsite_hardening.py tests/test_restore_drill.py tests/test_private_cloud_backup.py -q
+      - name: Offsite is configured
+        if: steps.guard.outputs.activated == 'true'
+        env:
+          CHROME_AI_OFFSITE_BACKUP_KEY: ${{ secrets.CHROME_AI_OFFSITE_BACKUP_KEY }}
+          CHROME_AI_OFFSITE_S3_BUCKET: ${{ secrets.CHROME_AI_OFFSITE_S3_BUCKET }}
+          CHROME_AI_OFFSITE_S3_ENDPOINT: ${{ secrets.CHROME_AI_OFFSITE_S3_ENDPOINT }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.CHROME_AI_OFFSITE_S3_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.CHROME_AI_OFFSITE_S3_SECRET_ACCESS_KEY }}
+        run: python -m chrome_ai.offsite_backup check-configured
+      - name: Heartbeat start
+        if: steps.guard.outputs.activated == 'true'
+        env:
+          CHROME_AI_HEARTBEAT_URL: ${{ secrets.CHROME_AI_HEARTBEAT_URL_OFFSITE_RESTORE }}
+        run: python -m chrome_ai.pipeline_alerts --heartbeat start
+      - name: Fetch the newest offsite copy, decrypt it and verify it
+        if: steps.guard.outputs.activated == 'true'
+        env:
+          CHROME_AI_OFFSITE_BACKUP_KEY: ${{ secrets.CHROME_AI_OFFSITE_BACKUP_KEY }}
+          CHROME_AI_OFFSITE_S3_BUCKET: ${{ secrets.CHROME_AI_OFFSITE_S3_BUCKET }}
+          CHROME_AI_OFFSITE_S3_ENDPOINT: ${{ secrets.CHROME_AI_OFFSITE_S3_ENDPOINT }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.CHROME_AI_OFFSITE_S3_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.CHROME_AI_OFFSITE_S3_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: ${{ vars.CHROME_AI_OFFSITE_S3_REGION || 'auto' }}
+        run: python -m chrome_ai.offsite_backup fetch-verify --work-dir artifacts/offsite_restore --max-age-days 12
+      - name: Restore every table into the isolated disposable PostgreSQL and re-verify SHA digests
+        if: steps.guard.outputs.activated == 'true'
+        env:
+          # Synthetic LOCAL CI instance only; NOT a Supabase credential.
+          RESTORE_DRILL_DATABASE_URL: postgresql://restore_probe:ephemeral-runner-only@127.0.0.1:5432/chrome_ai_rehearsal
+        run: python -m chrome_ai.restore_drill --backup-dir artifacts/offsite_restore/restored
+      - name: Heartbeat success
+        if: success() && steps.guard.outputs.activated == 'true'
+        env:
+          CHROME_AI_HEARTBEAT_URL: ${{ secrets.CHROME_AI_HEARTBEAT_URL_OFFSITE_RESTORE }}
+        run: python -m chrome_ai.pipeline_alerts --heartbeat success
+      - name: Heartbeat failure
+        if: failure() && steps.guard.outputs.activated == 'true'
+        env:
+          CHROME_AI_HEARTBEAT_URL: ${{ secrets.CHROME_AI_HEARTBEAT_URL_OFFSITE_RESTORE }}
+        run: python -m chrome_ai.pipeline_alerts --heartbeat fail
+      - name: Remove plaintext backup from the runner
+        if: always() && steps.guard.outputs.activated == 'true'
+        run: rm -rf artifacts/offsite_restore

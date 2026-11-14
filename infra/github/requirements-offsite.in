@@ -1,0 +1,7 @@
+# Runtime for the offsite backup / restore-rehearsal workflows and their safeguard tests: exactly the repository's
+# cloud requirement set (chrome_ai.private_cloud_backup imports the research stack). Compiled WITH HASHES; the
+# workflows install with --require-hashes so a changed or substituted package fails the job.
+# Regenerate (review the diff!):
+#   uv pip compile infra/github/requirements-offsite.in --generate-hashes --python-version 3.12 \
+#     --python-platform x86_64-manylinux_2_28 -o infra/github/requirements-offsite.lock
+-r ../../requirements-cloud.txt

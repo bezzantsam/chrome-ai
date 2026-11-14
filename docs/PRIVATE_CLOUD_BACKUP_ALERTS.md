@@ -1,5 +1,9 @@
 # Chrome-AI independent private backup & fail-only monitoring
 
+> Follow-up (issue #2): an encrypted, read-back-verified **offsite copy**, actionable alert text, optional external routing and a
+> dead-man's switch are described in `docs/OFFSITE_BACKUP.md` and `docs/OPERATIONS_RUNBOOK.md`. They are implemented and tested offline,
+> and stay disabled until the principal chooses a destination and creates the named secrets.
+
 As of November 13, 2026, this work is staged in PR #7. It uses the **existing** scoped `CHROME_AI_FORECAST_DATABASE_URL` GitHub Actions Secret, without any local credential setup.
 
 ## 1. What is backed up
