@@ -340,11 +340,11 @@ def test_provisional_error_values_are_withheld_when_the_audit_fails_and_shown_wh
 
 def test_committed_synthetic_examples_satisfy_the_contract_and_are_labelled_synthetic():
     files = sorted((ROOT / "docs/ops/examples").glob("*.json"))
-    assert [f.name for f in files] == ["synthetic_full_ledger.json", "synthetic_no_ledger.json"]
+    assert [f.name for f in files] == ["synthetic_degraded_ledger.json", "synthetic_full_ledger.json", "synthetic_no_ledger.json"]
     for file in files:
         doc = json.loads(file.read_text())
         assert ops.validate_snapshot(doc) == [] and doc["origin"] == "synthetic_fixture"
-    assert json.loads(files[1].read_text())["forecasts"]["state"] == "no_valid_forecast"
+    assert json.loads(files[2].read_text())["forecasts"]["state"] == "no_valid_forecast"
 
 
 # ============================================================ review #5904558849 ====

@@ -1,7 +1,43 @@
 {
  "as_of": "2027-08-12",
  "classification": "PRIVATE RESEARCH | NOT FOR PUBLICATION | UNAPPROVED",
- "content_sha256": "e4af8d6e7666a38cfd736d22988285805946dbf8373a762973a78143f264a768",
+ "content_sha256": "46e5f63afb8abea87ada9abf1a26592a4cd081182a3bce89119963c2992503d0",
+ "diagnostics": {
+  "ingestion": {
+   "reason": "no verified ledger backup supplied",
+   "sources": [],
+   "state": "unavailable"
+  },
+  "integrity_warnings": [
+   {
+    "code": "ledger_unavailable",
+    "message": "No verified ledger backup was supplied, so the audit and anchor checks did not run.",
+    "operator_action": null,
+    "severity": "warning",
+    "source": "audit"
+   },
+   {
+    "code": "anchors_not_checked",
+    "message": "Anchors were not verified in this snapshot; the chain is internally consistent only, not independently anchored.",
+    "operator_action": null,
+    "severity": "warning",
+    "source": "anchors"
+   },
+   {
+    "code": "model_bytes_not_checked",
+    "message": "The stored model bytes were not re-hashed in this snapshot.",
+    "operator_action": null,
+    "severity": "warning",
+    "source": "model_hash"
+   }
+  ],
+  "vintage_window": {
+   "entries": [],
+   "missing_issue_dates": [],
+   "reason": "no verified ledger backup supplied",
+   "state": "unavailable"
+  }
+ },
  "forecasts": {
   "approved_for_public": false,
   "days": [

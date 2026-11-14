@@ -1,0 +1,866 @@
+{
+ "as_of": "2027-08-12",
+ "classification": "PRIVATE RESEARCH | NOT FOR PUBLICATION | UNAPPROVED",
+ "content_sha256": "c27295180ac78bff1343699ee9c71f129040a7872484dc23558353b92777e068",
+ "diagnostics": {
+  "ingestion": {
+   "rule": "A source is stale when its last success is older than 384 hours (the shared portfolio-health threshold).",
+   "sources": [
+    {
+     "age_hours": 217.0,
+     "failure_reason": "The 3 most recent captures are all invalid (V3 no 2027 section on the page): the page changed shape or is failing.",
+     "key": "wdfw_buoy10_index",
+     "label": "WDFW Buoy 10",
+     "last_success_utc": "2027-08-03T14:00:00+00:00",
+     "operator_action": {
+      "note": "A format-change error means the source changed shape: do not loosen the parser.",
+      "runbook": "docs/OPERATIONS_RUNBOOK.md",
+      "steps": [
+       "A single provider outage or TLS error: re-run once later the same day. A format-change error means the source changed shape: do NOT loosen the parser, open an issue to review the new format."
+      ],
+      "workflow": "Chrome AI permanent official-source archive"
+     },
+     "over_threshold_hours": 0.0,
+     "status": "structure_changed",
+     "threshold_hours": 384.0
+    },
+    {
+     "age_hours": null,
+     "failure_reason": "No capture of this source is stored in the verified ledger backup.",
+     "key": "odfw_columbia_weekly_report",
+     "label": "ODFW weekly Columbia",
+     "last_success_utc": null,
+     "operator_action": {
+      "runbook": "docs/OPERATIONS_RUNBOOK.md",
+      "steps": [
+       "Open the failed run and find which source family failed (the step or log names it).",
+       "A single provider outage or TLS error: re-run once later the same day. A format-change error means the source changed shape: do NOT loosen the parser, open an issue to review the new format.",
+       "If every source fails, check the Supabase project and the secret CHROME_AI_FORECAST_DATABASE_URL."
+      ],
+      "workflow": "Chrome AI permanent official-source archive"
+     },
+     "over_threshold_hours": null,
+     "status": "never_captured",
+     "threshold_hours": 384.0
+    },
+    {
+     "age_hours": null,
+     "failure_reason": "No capture of this source is stored in the verified ledger backup.",
+     "key": "astoria_tide_predictions",
+     "label": "NOAA Astoria tides",
+     "last_success_utc": null,
+     "operator_action": {
+      "runbook": "docs/OPERATIONS_RUNBOOK.md",
+      "steps": [
+       "Open the failed run and find which source family failed (the step or log names it).",
+       "A single provider outage or TLS error: re-run once later the same day. A format-change error means the source changed shape: do NOT loosen the parser, open an issue to review the new format.",
+       "If every source fails, check the Supabase project and the secret CHROME_AI_FORECAST_DATABASE_URL."
+      ],
+      "workflow": "Chrome AI permanent official-source archive"
+     },
+     "over_threshold_hours": null,
+     "status": "never_captured",
+     "threshold_hours": 384.0
+    },
+    {
+     "age_hours": null,
+     "failure_reason": "No capture of this source is stored in the verified ledger backup.",
+     "key": "noaa_ndbc_46029_realtime",
+     "label": "NOAA/NDBC 46029",
+     "last_success_utc": null,
+     "operator_action": {
+      "runbook": "docs/OPERATIONS_RUNBOOK.md",
+      "steps": [
+       "Open the failed run and find which source family failed (the step or log names it).",
+       "A single provider outage or TLS error: re-run once later the same day. A format-change error means the source changed shape: do NOT loosen the parser, open an issue to review the new format.",
+       "If every source fails, check the Supabase project and the secret CHROME_AI_FORECAST_DATABASE_URL."
+      ],
+      "workflow": "Chrome AI permanent official-source archive"
+     },
+     "over_threshold_hours": null,
+     "status": "never_captured",
+     "threshold_hours": 384.0
+    }
+   ],
+   "state": "available"
+  },
+  "integrity_warnings": [
+   {
+    "code": "audit_review_findings",
+    "message": "5 review finding(s) are open; they do not fail the audit.",
+    "operator_action": null,
+    "severity": "info",
+    "source": "audit"
+   },
+   {
+    "code": "anchors_not_checked",
+    "message": "Anchors were not verified in this snapshot; the chain is internally consistent only, not independently anchored.",
+    "operator_action": null,
+    "severity": "warning",
+    "source": "anchors"
+   },
+   {
+    "code": "model_hash_mismatch",
+    "message": "The model hash in this snapshot is not the hash pinned in code. Treat every number as unverified.",
+    "operator_action": {
+     "runbook": "docs/OPERATIONS_RUNBOOK.md",
+     "steps": [
+      "If it is the model or ledger verification, STOP: run the private health report workflow and compare the frozen model SHA and the 31 original rows. A mismatch is a security incident, not a retry."
+     ],
+     "workflow": "Chrome AI scheduled private shadow issuance"
+    },
+    "severity": "critical",
+    "source": "model_hash"
+   },
+   {
+    "code": "attestation_missing",
+    "message": "No attestation record was found for this model hash.",
+    "operator_action": null,
+    "severity": "warning",
+    "source": "model_hash"
+   }
+  ],
+  "vintage_window": {
+   "entries": [
+    {
+     "issue_date": "2027-08-06",
+     "run_id": "20270806T140000000000Z-34ed9ec1-7cefc42f",
+     "status": "present",
+     "target_date": "2027-08-13"
+    },
+    {
+     "issue_date": "2027-08-07",
+     "run_id": "20270807T140000000000Z-34ed9ec1-7cefc42f",
+     "status": "present",
+     "target_date": "2027-08-14"
+    },
+    {
+     "issue_date": "2027-08-08",
+     "run_id": "20270808T140000000000Z-34ed9ec1-7cefc42f",
+     "status": "present",
+     "target_date": "2027-08-15"
+    },
+    {
+     "issue_date": "2027-08-09",
+     "run_id": null,
+     "status": "missing",
+     "target_date": "2027-08-16"
+    },
+    {
+     "issue_date": "2027-08-10",
+     "run_id": "20270810T140000000000Z-34ed9ec1-7cefc42f",
+     "status": "present",
+     "target_date": "2027-08-17"
+    },
+    {
+     "issue_date": "2027-08-11",
+     "run_id": "20270811T140000000000Z-34ed9ec1-7cefc42f",
+     "status": "present",
+     "target_date": "2027-08-18"
+    },
+    {
+     "issue_date": "2027-08-12",
+     "run_id": "20270812T140000000000Z-34ed9ec1-7cefc42f",
+     "status": "present",
+     "target_date": "2027-08-19"
+    }
+   ],
+   "missing_issue_dates": [
+    "2027-08-09"
+   ],
+   "operator_action": {
+    "note": "A missed day is logged as missed: never back-date, re-issue or backfill a forecast, and never treat a missing date as zero catch (docs/OPERATIONS_RUNBOOK.md, 'Things nobody should do during an incident').",
+    "runbook": "docs/OPERATIONS_RUNBOOK.md",
+    "steps": [
+     "Open the failed run and read the first red step; note it here.",
+     "If the step is a dependency install or a network error, re-run the workflow once (Actions > Re-run failed jobs)."
+    ],
+    "workflow": "Chrome AI scheduled private shadow issuance"
+   },
+   "rule": "A scheduled issue day needs a vintage accepted that day that the ledger audit selects as the primary seven-day-ahead forecast of its target day; a gap is permanent.",
+   "state": "available",
+   "window": [
+    "2027-08-06",
+    "2027-08-12"
+   ]
+  }
+ },
+ "forecasts": {
+  "approved_for_public": false,
+  "days": [
+   {
+    "accepted_at_utc": "2027-08-05T14:00:03+00:00",
+    "date": "2027-08-12",
+    "fixed_seasonal_baseline_cpue": 0.168,
+    "predicted_retained_chinook_cpue": 0.20612488251946914,
+    "run_id": "20270805T140000000000Z-34ed9ec1-7cefc42f",
+    "state": "valid",
+    "unit": "retained Chinook per sampled angler (WDFW index)"
+   },
+   {
+    "accepted_at_utc": "2027-08-06T14:00:03+00:00",
+    "date": "2027-08-13",
+    "fixed_seasonal_baseline_cpue": 0.168,
+    "predicted_retained_chinook_cpue": 0.21296780959459768,
+    "run_id": "20270806T140000000000Z-34ed9ec1-7cefc42f",
+    "state": "valid",
+    "unit": "retained Chinook per sampled angler (WDFW index)"
+   },
+   {
+    "accepted_at_utc": "2027-08-07T14:00:03+00:00",
+    "date": "2027-08-14",
+    "fixed_seasonal_baseline_cpue": 0.168,
+    "predicted_retained_chinook_cpue": 0.21981073666972623,
+    "run_id": "20270807T140000000000Z-34ed9ec1-7cefc42f",
+    "state": "valid",
+    "unit": "retained Chinook per sampled angler (WDFW index)"
+   },
+   {
+    "accepted_at_utc": "2027-08-08T14:00:03+00:00",
+    "date": "2027-08-15",
+    "fixed_seasonal_baseline_cpue": 0.19300000000000003,
+    "predicted_retained_chinook_cpue": 0.2266536637448548,
+    "run_id": "20270808T140000000000Z-34ed9ec1-7cefc42f",
+    "state": "valid",
+    "unit": "retained Chinook per sampled angler (WDFW index)"
+   },
+   {
+    "date": "2027-08-16",
+    "reason": "missing_vintage_stays_missing",
+    "state": "no_valid_forecast"
+   },
+   {
+    "accepted_at_utc": "2027-08-10T14:00:03+00:00",
+    "date": "2027-08-17",
+    "fixed_seasonal_baseline_cpue": 0.21800000000000003,
+    "predicted_retained_chinook_cpue": 0.24033951789511188,
+    "run_id": "20270810T140000000000Z-34ed9ec1-7cefc42f",
+    "state": "valid",
+    "unit": "retained Chinook per sampled angler (WDFW index)"
+   },
+   {
+    "accepted_at_utc": "2027-08-11T14:00:03+00:00",
+    "date": "2027-08-18",
+    "fixed_seasonal_baseline_cpue": 0.21800000000000003,
+    "predicted_retained_chinook_cpue": 0.24718244497024042,
+    "run_id": "20270811T140000000000Z-34ed9ec1-7cefc42f",
+    "state": "valid",
+    "unit": "retained Chinook per sampled angler (WDFW index)"
+   },
+   {
+    "accepted_at_utc": "2027-08-12T14:00:03+00:00",
+    "date": "2027-08-19",
+    "fixed_seasonal_baseline_cpue": 0.21800000000000003,
+    "predicted_retained_chinook_cpue": 0.2540253720453689,
+    "run_id": "20270812T140000000000Z-34ed9ec1-7cefc42f",
+    "state": "valid",
+    "unit": "retained Chinook per sampled angler (WDFW index)"
+   }
+  ],
+  "reasons": [],
+  "shadow_prospective_unvalidated": true,
+  "state": "valid",
+  "window": [
+   "2027-08-12",
+   "2027-08-19"
+  ]
+ },
+ "format": "chrome-ai-ops-snapshot-v1",
+ "generated_at_utc": "2027-08-12T15:00:00+00:00",
+ "historical_performance": {
+  "baseline": {
+   "window_days": 5
+  },
+  "candidates": [
+   {
+    "baseline_mae": 0.2,
+    "feature_set": "season_tides",
+    "holdout_years": 2,
+    "model": "ridge",
+    "model_mae": 0.18,
+    "selected_post_hoc": true,
+    "skill_vs_baseline_pct": 10.0,
+    "species": "chinook",
+    "test_days": 58,
+    "years_beating_baseline": 1
+   },
+   {
+    "baseline_mae": 0.2,
+    "feature_set": "season",
+    "holdout_years": 2,
+    "model": "ridge",
+    "model_mae": 0.21,
+    "selected_post_hoc": false,
+    "skill_vs_baseline_pct": -5.0,
+    "species": "chinook",
+    "test_days": 58,
+    "years_beating_baseline": 1
+   }
+  ],
+  "evidence_level": "retrospective_post_hoc_selected_not_prospective",
+  "manifest_sha256": "caf3a472ecda667dbfb83938d613bc36ff43422766306fa6c32f1f65fbe1d71e",
+  "models": [
+   {
+    "baseline_mae": 0.2,
+    "feature_set": "season_tides",
+    "holdout_years": 2,
+    "in_sample_metrics": null,
+    "model": "ridge",
+    "model_mae": 0.18,
+    "selected_post_hoc": true,
+    "skill_vs_baseline_pct": 10.0,
+    "species": "chinook",
+    "split": "test",
+    "test_days": 58,
+    "yearly": [
+     {
+      "baseline_mae": 0.19,
+      "model_mae": 0.17,
+      "skill_vs_baseline_pct": 10.5,
+      "test_days": 29,
+      "year": 2016
+     },
+     {
+      "baseline_mae": 0.21,
+      "model_mae": 0.19,
+      "skill_vs_baseline_pct": 9.5,
+      "test_days": 29,
+      "year": 2017
+     }
+    ],
+    "years_beating_baseline": 1
+   }
+  ],
+  "output_sha256": {
+   "daily": "62edd2e85fc571d3a061c023686df8c0c4dd92dbcc31f5c48cbe9da053d401c0",
+   "summary": "f106fcce0ba1261b9c41fbd4d7e7cee985ca5f45937b5cad52f076d392881f41",
+   "yearly": "0c1d0b533e0f18bc8702a84525210cc5cbf67afa6c9c06abe30d5624435e323c"
+  },
+  "splits": {
+   "test": {
+    "rule": "whole held-out fishing years, never random days; no 2027 data",
+    "years": [
+     2016,
+     2017
+    ]
+   },
+   "training": {
+    "metrics_reported": false,
+    "rule": "for each held-out year, only earlier calendar years (expanding window); the baseline also uses earlier years only"
+   }
+  },
+  "state": "available",
+  "status": "retrospective_unapproved",
+  "warnings": [
+   "exploratory",
+   "2018: example warning"
+  ]
+ },
+ "ingestion_health": {
+  "sources": [
+   {
+    "age_hours": 145.0,
+    "capture_count": 4,
+    "key": "wdfw_buoy10_index",
+    "label": "WDFW Buoy 10",
+    "last_accepted_utc": "2027-08-06T14:00:00+00:00",
+    "status": "ok",
+    "unique_versions": 2
+   },
+   {
+    "age_hours": null,
+    "capture_count": 0,
+    "key": "odfw_columbia_weekly_report",
+    "label": "ODFW weekly Columbia",
+    "last_accepted_utc": null,
+    "status": "no_captures",
+    "unique_versions": 0
+   },
+   {
+    "age_hours": null,
+    "capture_count": 0,
+    "key": "astoria_tide_predictions",
+    "label": "NOAA Astoria tides",
+    "last_accepted_utc": null,
+    "status": "no_captures",
+    "unique_versions": 0
+   },
+   {
+    "age_hours": null,
+    "capture_count": 0,
+    "key": "noaa_ndbc_46029_realtime",
+    "label": "NOAA/NDBC 46029",
+    "last_accepted_utc": null,
+    "status": "no_captures",
+    "unique_versions": 0
+   }
+  ],
+  "stale_after_days": 16,
+  "state": "available",
+  "warnings": [
+   {
+    "code": "no_captures",
+    "message": "No archived source captures: ODFW weekly Columbia",
+    "severity": "warning",
+    "source": "odfw_columbia_weekly_report"
+   },
+   {
+    "code": "no_captures",
+    "message": "No archived source captures: NOAA Astoria tides",
+    "severity": "warning",
+    "source": "astoria_tide_predictions"
+   },
+   {
+    "code": "no_captures",
+    "message": "No archived source captures: NOAA/NDBC 46029",
+    "severity": "warning",
+    "source": "noaa_ndbc_46029_realtime"
+   },
+   {
+    "code": "source_structure_changed",
+    "message": "The most recent WDFW captures are all invalid: the page changed shape or is failing.",
+    "severity": "critical"
+   }
+  ],
+  "wdfw_capture_history": {
+   "captures_assessed": 4,
+   "day_states": {
+    "published": 2
+   },
+   "invalid_captures": [
+    {
+     "accepted_at_utc": "2027-08-04T14:00:00+00:00",
+     "capture_id": "a4bff72c879e0362fb1c99219111c82e3b69fc7bf0b08f8db1540f8bb35ab88a",
+     "reasons": [
+      "V3 no 2027 section on the page"
+     ]
+    },
+    {
+     "accepted_at_utc": "2027-08-05T14:00:00+00:00",
+     "capture_id": "3d35da1360a5d8a935c9e5441232684f9b75f3e9e8ff2420e4924b6bdd1efbf5",
+     "reasons": [
+      "V3 no 2027 section on the page"
+     ]
+    },
+    {
+     "accepted_at_utc": "2027-08-06T14:00:00+00:00",
+     "capture_id": "10602098345a8931efebfd90d1087219440f43ca804618ef6d8fbebb3775517e",
+     "reasons": [
+      "V3 no 2027 section on the page"
+     ]
+    }
+   ],
+   "retraction_rule": {
+    "consecutive_valid_captures": 3,
+    "minimum_span_hours": 24.0
+   },
+   "source_structure_changed_needs_review": true,
+   "trailing_invalid_captures": 3,
+   "valid_captures": 1
+  }
+ },
+ "lineage": {
+  "anchors": {
+   "state": "not_checked"
+  },
+  "audit_status": "pass",
+  "chain": {
+   "anchor_checked": false,
+   "entries": 30,
+   "head_hash": "5e88d608ef2956b7e7739333faca108e46d1102988c30e773967620b22ad52bd",
+   "head_run_id": "20270824T140000000000Z-34ed9ec1-7cefc42f"
+  },
+  "counts": {
+   "candidates": 2,
+   "captures": 4,
+   "evaluation_snapshots": 0,
+   "issuances": 30,
+   "predictions": 639
+  },
+  "coverage": {
+   "missing": 1,
+   "primary_vintage_present": 30
+  },
+  "review_finding_counts": {
+   "invalid_capture": 3,
+   "missing_primary_vintages": 1,
+   "source_structure_changed_needs_review": 1
+  },
+  "state": "available",
+  "vintages": [
+   {
+    "accepted_at_utc": "2027-07-25T14:00:03+00:00",
+    "claimed_issued_at_utc": "2027-07-25T14:00:00+00:00",
+    "entry_hash": "d53bfab031f32a5498c0c5a7fa4680d23359de049808627adc838b1bc633e813",
+    "first_forecast_date": "2027-08-01",
+    "forecast_count": 31,
+    "last_forecast_date": "2027-08-31",
+    "run_id": "20270725T140000000000Z-34ed9ec1-7cefc42f",
+    "seq": 0
+   },
+   {
+    "accepted_at_utc": "2027-07-26T14:00:03+00:00",
+    "claimed_issued_at_utc": "2027-07-26T14:00:00+00:00",
+    "entry_hash": "d32f468da650bc2b2dc589eb89ef5a76ad17e627a680e6731ea2f4bfdfed613b",
+    "first_forecast_date": "2027-08-01",
+    "forecast_count": 31,
+    "last_forecast_date": "2027-08-31",
+    "run_id": "20270726T140000000000Z-34ed9ec1-7cefc42f",
+    "seq": 1
+   },
+   {
+    "accepted_at_utc": "2027-07-27T14:00:03+00:00",
+    "claimed_issued_at_utc": "2027-07-27T14:00:00+00:00",
+    "entry_hash": "1c23178ea419cb09502ab7ecf47da46a34816299361a704bff51c5a34b8ba085",
+    "first_forecast_date": "2027-08-01",
+    "forecast_count": 31,
+    "last_forecast_date": "2027-08-31",
+    "run_id": "20270727T140000000000Z-34ed9ec1-7cefc42f",
+    "seq": 2
+   },
+   {
+    "accepted_at_utc": "2027-07-28T14:00:03+00:00",
+    "claimed_issued_at_utc": "2027-07-28T14:00:00+00:00",
+    "entry_hash": "05964c04141da46bd9994cd13ab0b73230d5acb2ce7448eef4bdc1cd951b2615",
+    "first_forecast_date": "2027-08-01",
+    "forecast_count": 31,
+    "last_forecast_date": "2027-08-31",
+    "run_id": "20270728T140000000000Z-34ed9ec1-7cefc42f",
+    "seq": 3
+   },
+   {
+    "accepted_at_utc": "2027-07-29T14:00:03+00:00",
+    "claimed_issued_at_utc": "2027-07-29T14:00:00+00:00",
+    "entry_hash": "48898f9dc02d81bb75cd462cd0ef88ba4ce736f81ece8a09633ef8e39f6501b1",
+    "first_forecast_date": "2027-08-01",
+    "forecast_count": 31,
+    "last_forecast_date": "2027-08-31",
+    "run_id": "20270729T140000000000Z-34ed9ec1-7cefc42f",
+    "seq": 4
+   },
+   {
+    "accepted_at_utc": "2027-07-30T14:00:03+00:00",
+    "claimed_issued_at_utc": "2027-07-30T14:00:00+00:00",
+    "entry_hash": "b8dc8317589e79fffc4706eeaa59a332175468c2fa50faed4697f243eca66284",
+    "first_forecast_date": "2027-08-01",
+    "forecast_count": 31,
+    "last_forecast_date": "2027-08-31",
+    "run_id": "20270730T140000000000Z-34ed9ec1-7cefc42f",
+    "seq": 5
+   },
+   {
+    "accepted_at_utc": "2027-07-31T14:00:03+00:00",
+    "claimed_issued_at_utc": "2027-07-31T14:00:00+00:00",
+    "entry_hash": "4e3b6fff125f4a0f303814560d2e3b4c75ea01b907b8e5ad0380cc3d8a1481cd",
+    "first_forecast_date": "2027-08-01",
+    "forecast_count": 31,
+    "last_forecast_date": "2027-08-31",
+    "run_id": "20270731T140000000000Z-34ed9ec1-7cefc42f",
+    "seq": 6
+   },
+   {
+    "accepted_at_utc": "2027-08-01T14:00:03+00:00",
+    "claimed_issued_at_utc": "2027-08-01T14:00:00+00:00",
+    "entry_hash": "8f43917e2f94824bdec0340a9a958c5f22560eee08fca21151113730a67171e2",
+    "first_forecast_date": "2027-08-02",
+    "forecast_count": 30,
+    "last_forecast_date": "2027-08-31",
+    "run_id": "20270801T140000000000Z-34ed9ec1-7cefc42f",
+    "seq": 7
+   },
+   {
+    "accepted_at_utc": "2027-08-02T14:00:03+00:00",
+    "claimed_issued_at_utc": "2027-08-02T14:00:00+00:00",
+    "entry_hash": "b7b08d2b53fbc6bca7d7ada8da7cb0b007340096c3653e35e4d1feecb33889c5",
+    "first_forecast_date": "2027-08-03",
+    "forecast_count": 29,
+    "last_forecast_date": "2027-08-31",
+    "run_id": "20270802T140000000000Z-34ed9ec1-7cefc42f",
+    "seq": 8
+   },
+   {
+    "accepted_at_utc": "2027-08-03T14:00:03+00:00",
+    "claimed_issued_at_utc": "2027-08-03T14:00:00+00:00",
+    "entry_hash": "64324aaccd687176964a62cd705423ed1125e145098005a0ebc888e979169aeb",
+    "first_forecast_date": "2027-08-04",
+    "forecast_count": 28,
+    "last_forecast_date": "2027-08-31",
+    "run_id": "20270803T140000000000Z-34ed9ec1-7cefc42f",
+    "seq": 9
+   },
+   {
+    "accepted_at_utc": "2027-08-04T14:00:03+00:00",
+    "claimed_issued_at_utc": "2027-08-04T14:00:00+00:00",
+    "entry_hash": "5bdcee94e3004ccc124edb0aedad4f71b92bec1284d33601c6eb10c117845e66",
+    "first_forecast_date": "2027-08-05",
+    "forecast_count": 27,
+    "last_forecast_date": "2027-08-31",
+    "run_id": "20270804T140000000000Z-34ed9ec1-7cefc42f",
+    "seq": 10
+   },
+   {
+    "accepted_at_utc": "2027-08-05T14:00:03+00:00",
+    "claimed_issued_at_utc": "2027-08-05T14:00:00+00:00",
+    "entry_hash": "938b055d7b47bc60e02e1f9beb2ea87a87545b8bda01d54fa8438a81c7e49684",
+    "first_forecast_date": "2027-08-06",
+    "forecast_count": 26,
+    "last_forecast_date": "2027-08-31",
+    "run_id": "20270805T140000000000Z-34ed9ec1-7cefc42f",
+    "seq": 11
+   },
+   {
+    "accepted_at_utc": "2027-08-06T14:00:03+00:00",
+    "claimed_issued_at_utc": "2027-08-06T14:00:00+00:00",
+    "entry_hash": "b54d7f7c6347f07a9c7021a71909c99ef647d8478fba7c67e2b8a6ec5ffcd95a",
+    "first_forecast_date": "2027-08-07",
+    "forecast_count": 25,
+    "last_forecast_date": "2027-08-31",
+    "run_id": "20270806T140000000000Z-34ed9ec1-7cefc42f",
+    "seq": 12
+   },
+   {
+    "accepted_at_utc": "2027-08-07T14:00:03+00:00",
+    "claimed_issued_at_utc": "2027-08-07T14:00:00+00:00",
+    "entry_hash": "2e4618681ab98d0bb77f8c1c5e26c8ddb687c77de22a49f0e4241f20658ba840",
+    "first_forecast_date": "2027-08-08",
+    "forecast_count": 24,
+    "last_forecast_date": "2027-08-31",
+    "run_id": "20270807T140000000000Z-34ed9ec1-7cefc42f",
+    "seq": 13
+   },
+   {
+    "accepted_at_utc": "2027-08-08T14:00:03+00:00",
+    "claimed_issued_at_utc": "2027-08-08T14:00:00+00:00",
+    "entry_hash": "a79a48a928cb07ffa8e4582d59ca18ad04afd66fe0c1c53a7094285e8c4d040f",
+    "first_forecast_date": "2027-08-09",
+    "forecast_count": 23,
+    "last_forecast_date": "2027-08-31",
+    "run_id": "20270808T140000000000Z-34ed9ec1-7cefc42f",
+    "seq": 14
+   },
+   {
+    "accepted_at_utc": "2027-08-10T14:00:03+00:00",
+    "claimed_issued_at_utc": "2027-08-10T14:00:00+00:00",
+    "entry_hash": "23e0c56256a89a4b4644f6a74c8b9b344460e95679a41b272a9d408b4a93a770",
+    "first_forecast_date": "2027-08-11",
+    "forecast_count": 21,
+    "last_forecast_date": "2027-08-31",
+    "run_id": "20270810T140000000000Z-34ed9ec1-7cefc42f",
+    "seq": 15
+   },
+   {
+    "accepted_at_utc": "2027-08-11T14:00:03+00:00",
+    "claimed_issued_at_utc": "2027-08-11T14:00:00+00:00",
+    "entry_hash": "841b0d97c7d1843323afb4298cb4471ce56ab4f0413ed596c9074985f17eb353",
+    "first_forecast_date": "2027-08-12",
+    "forecast_count": 20,
+    "last_forecast_date": "2027-08-31",
+    "run_id": "20270811T140000000000Z-34ed9ec1-7cefc42f",
+    "seq": 16
+   },
+   {
+    "accepted_at_utc": "2027-08-12T14:00:03+00:00",
+    "claimed_issued_at_utc": "2027-08-12T14:00:00+00:00",
+    "entry_hash": "2afb246c31208cefd80973e2e514be8eea6ad7837b25d0eb9ce52599ef4c2714",
+    "first_forecast_date": "2027-08-13",
+    "forecast_count": 19,
+    "last_forecast_date": "2027-08-31",
+    "run_id": "20270812T140000000000Z-34ed9ec1-7cefc42f",
+    "seq": 17
+   },
+   {
+    "accepted_at_utc": "2027-08-13T14:00:03+00:00",
+    "claimed_issued_at_utc": "2027-08-13T14:00:00+00:00",
+    "entry_hash": "bfad6961309c73a9557f10d8a3ead75b8a1ac2609e64ddf0133713134450b081",
+    "first_forecast_date": "2027-08-14",
+    "forecast_count": 18,
+    "last_forecast_date": "2027-08-31",
+    "run_id": "20270813T140000000000Z-34ed9ec1-7cefc42f",
+    "seq": 18
+   },
+   {
+    "accepted_at_utc": "2027-08-14T14:00:03+00:00",
+    "claimed_issued_at_utc": "2027-08-14T14:00:00+00:00",
+    "entry_hash": "0e69df1c3243e0e4e881e7949038c2bdbf02c69422dbc20b1f4c6c868a68ce93",
+    "first_forecast_date": "2027-08-15",
+    "forecast_count": 17,
+    "last_forecast_date": "2027-08-31",
+    "run_id": "20270814T140000000000Z-34ed9ec1-7cefc42f",
+    "seq": 19
+   },
+   {
+    "accepted_at_utc": "2027-08-15T14:00:03+00:00",
+    "claimed_issued_at_utc": "2027-08-15T14:00:00+00:00",
+    "entry_hash": "24ea78b08adb3d91a40f86a9e9f332e97db21bd2ef4c0b30e4deac95191a8f3f",
+    "first_forecast_date": "2027-08-16",
+    "forecast_count": 16,
+    "last_forecast_date": "2027-08-31",
+    "run_id": "20270815T140000000000Z-34ed9ec1-7cefc42f",
+    "seq": 20
+   },
+   {
+    "accepted_at_utc": "2027-08-16T14:00:03+00:00",
+    "claimed_issued_at_utc": "2027-08-16T14:00:00+00:00",
+    "entry_hash": "7f82d54172920e2b76c3c6faacb06322e3095c4b930bb361d06f42d81bc129a5",
+    "first_forecast_date": "2027-08-17",
+    "forecast_count": 15,
+    "last_forecast_date": "2027-08-31",
+    "run_id": "20270816T140000000000Z-34ed9ec1-7cefc42f",
+    "seq": 21
+   },
+   {
+    "accepted_at_utc": "2027-08-17T14:00:03+00:00",
+    "claimed_issued_at_utc": "2027-08-17T14:00:00+00:00",
+    "entry_hash": "7f1e95cf7dfde365f419227ef0091097eb48cd2918376f9a5bc32efc766cfc75",
+    "first_forecast_date": "2027-08-18",
+    "forecast_count": 14,
+    "last_forecast_date": "2027-08-31",
+    "run_id": "20270817T140000000000Z-34ed9ec1-7cefc42f",
+    "seq": 22
+   },
+   {
+    "accepted_at_utc": "2027-08-18T14:00:03+00:00",
+    "claimed_issued_at_utc": "2027-08-18T14:00:00+00:00",
+    "entry_hash": "d39f5d1d3608c9e62037436d4b954c882e5d6412a0b0176aa49d5c553073cafd",
+    "first_forecast_date": "2027-08-19",
+    "forecast_count": 13,
+    "last_forecast_date": "2027-08-31",
+    "run_id": "20270818T140000000000Z-34ed9ec1-7cefc42f",
+    "seq": 23
+   },
+   {
+    "accepted_at_utc": "2027-08-19T14:00:03+00:00",
+    "claimed_issued_at_utc": "2027-08-19T14:00:00+00:00",
+    "entry_hash": "6b7b899faa7e4ad2aa5c5edf6d1dbf57379887a6f1ce80a2c05dbef9a3c16ce4",
+    "first_forecast_date": "2027-08-20",
+    "forecast_count": 12,
+    "last_forecast_date": "2027-08-31",
+    "run_id": "20270819T140000000000Z-34ed9ec1-7cefc42f",
+    "seq": 24
+   },
+   {
+    "accepted_at_utc": "2027-08-20T14:00:03+00:00",
+    "claimed_issued_at_utc": "2027-08-20T14:00:00+00:00",
+    "entry_hash": "90e302d23021e24ea2e17e01b0f9ec2c0bb6035591de0064f00ff1507e211117",
+    "first_forecast_date": "2027-08-21",
+    "forecast_count": 11,
+    "last_forecast_date": "2027-08-31",
+    "run_id": "20270820T140000000000Z-34ed9ec1-7cefc42f",
+    "seq": 25
+   },
+   {
+    "accepted_at_utc": "2027-08-21T14:00:03+00:00",
+    "claimed_issued_at_utc": "2027-08-21T14:00:00+00:00",
+    "entry_hash": "abdc79b5018caddff1ae9fb68d342cd0c52873c4901bde8f12974163ebd2d0ad",
+    "first_forecast_date": "2027-08-22",
+    "forecast_count": 10,
+    "last_forecast_date": "2027-08-31",
+    "run_id": "20270821T140000000000Z-34ed9ec1-7cefc42f",
+    "seq": 26
+   },
+   {
+    "accepted_at_utc": "2027-08-22T14:00:03+00:00",
+    "claimed_issued_at_utc": "2027-08-22T14:00:00+00:00",
+    "entry_hash": "e2bd2abfe6a79057531f5415a72628f8d7e5da0545ca3df4caa1f79359870d56",
+    "first_forecast_date": "2027-08-23",
+    "forecast_count": 9,
+    "last_forecast_date": "2027-08-31",
+    "run_id": "20270822T140000000000Z-34ed9ec1-7cefc42f",
+    "seq": 27
+   },
+   {
+    "accepted_at_utc": "2027-08-23T14:00:03+00:00",
+    "claimed_issued_at_utc": "2027-08-23T14:00:00+00:00",
+    "entry_hash": "d5822cdca247baa03d7917da64e0ec1045fc8642422e3de09faff89d01f35b9d",
+    "first_forecast_date": "2027-08-24",
+    "forecast_count": 8,
+    "last_forecast_date": "2027-08-31",
+    "run_id": "20270823T140000000000Z-34ed9ec1-7cefc42f",
+    "seq": 28
+   },
+   {
+    "accepted_at_utc": "2027-08-24T14:00:03+00:00",
+    "claimed_issued_at_utc": "2027-08-24T14:00:00+00:00",
+    "entry_hash": "5e88d608ef2956b7e7739333faca108e46d1102988c30e773967620b22ad52bd",
+    "first_forecast_date": "2027-08-25",
+    "forecast_count": 7,
+    "last_forecast_date": "2027-08-31",
+    "run_id": "20270824T140000000000Z-34ed9ec1-7cefc42f",
+    "seq": 29
+   }
+  ],
+  "violation_count": 0,
+  "violations": []
+ },
+ "model_identity": {
+  "attestation": "missing",
+  "attestation_file_sha256": null,
+  "contains_forecast_values": null,
+  "first_forecast_date": null,
+  "forecast_year": null,
+  "frozen": true,
+  "integrity": "unverified",
+  "issued_claimed_utc": null,
+  "last_forecast_date": null,
+  "model_id": null,
+  "model_sha256": "34ed9ec17e764cce93d53dbac5356915c12b7a0e4319831fb0bb17985a195a1d",
+  "model_source_sha256": "990c556d260092691f92b7b260f44e38697631a578b6c2a43f0468392cf4f90b",
+  "note": "Hash identity only. Integrity 'verified' means the attestation and the stored model bytes agree with the pinned hash; it says nothing about predictive skill.",
+  "pin_matches_code": false,
+  "pinned_sha256": "7450d0115e4e2209c30e288045fc78ff766644e89b33cde048b211a97f077cdd",
+  "public_forecast_approval": null,
+  "stored_model_bytes": "verified"
+ },
+ "origin": "synthetic_fixture",
+ "provisional_2027": {
+  "approved": false,
+  "candidate_days_stored": 2,
+  "eligibility": {
+   "by_status": {
+    "missing_vintage_stays_missing": 1,
+    "primary_vintage_present": 30
+   },
+   "target_days": 31
+  },
+  "evaluation_snapshots_stored": 0,
+  "label": "UNAPPROVED - provisional diagnostic only",
+  "latest_snapshot": null,
+  "protocol": {
+   "decisions": [],
+   "preregistered": false,
+   "problems": [],
+   "seal_state": "unchecked",
+   "sealed": false,
+   "state": "protocol_file_absent",
+   "unresolved_decisions": []
+  },
+  "scoring_approved_rows": 0,
+  "state": "available"
+ },
+ "registry": {
+  "entries": [
+   {
+    "evidence_level": "retrospective_post_hoc_selected_not_prospectively_validated",
+    "jurisdictions": [
+     "WA",
+     "OR"
+    ],
+    "model": {
+     "model_id": "chinook-wdfw-ridge-2014-2026-shadow-v1",
+     "model_sha256": "7450d0115e4e2209c30e288045fc78ff766644e89b33cde048b211a97f077cdd",
+     "target": "sampled_legal_retained_chinook_per_sampled_angler"
+    },
+    "official_sources": [
+     "wdfw_buoy10_index"
+    ],
+    "registry_id": "wa-or-columbia-buoy10-chinook",
+    "species": "chinook",
+    "status": "frozen_shadow",
+    "water": "Columbia River estuary, Buoy 10 fishery"
+   }
+  ],
+  "format": "chrome-ai-model-registry-v1",
+  "source_sha256": "ce3c1cc672b09b37907f68f816f132e89f8aa1bc42598d49fab104f2c0e44edc"
+ },
+ "synthetic_notice": "SYNTHETIC FIXTURE: artificial data for tests and layout work; never produced from the real ledger or the frozen model."
+}

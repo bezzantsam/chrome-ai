@@ -33,6 +33,7 @@ import sys
 from . import model_registry
 from . import shadow_ledger_audit as audit
 from .cloud_automation import MODEL_SHA
+from .pipeline_alerts import RUNBOOKS
 from .portfolio_health import EXPECTED_SOURCES, FEED_STALE_AFTER
 from . import wdfw_capture_history as history
 
@@ -292,6 +293,144 @@ def forecasts(ledger: audit.LedgerSnapshot | None, report: dict | None, anchors:
     return {**base, "state": "valid" if valid else "no_valid_forecast", "reasons": reasons, "days": days}
 
 
+# ------------------------------------------------------------------------------------------- diagnostics ----
+# Operator-facing reading of facts the snapshot already holds. Nothing here adds a model, a score or a new data source: every value
+# is derived from the verified ledger backup, the audit report, the anchor check and the model identity block, and every suggested
+# action is the text of the existing runbook (``chrome_ai.pipeline_alerts.RUNBOOKS`` / docs/OPERATIONS_RUNBOOK.md), quoted, not invented.
+
+ARCHIVE_RUNBOOK = "Chrome AI permanent official-source archive"
+ISSUANCE_RUNBOOK = "Chrome AI scheduled private shadow issuance"
+HEALTH_RUNBOOK = "Chrome AI private portfolio health dashboard"
+RUNBOOK_DOC = "docs/OPERATIONS_RUNBOOK.md"
+SOURCE_STATUSES = ("healthy", "stale", "never_captured", "invalid_captures", "structure_changed")
+VINTAGE_STATUSES = ("present", "missing", "pending", "not_scheduled")
+WINDOW_DAYS = 7
+NEVER_BACKFILL = ("A missed day is logged as missed: never back-date, re-issue or backfill a forecast, and never treat a missing date as zero "
+                  "catch (docs/OPERATIONS_RUNBOOK.md, 'Things nobody should do during an incident').")
+
+
+def _runbook_action(workflow: str, indexes: tuple[int, ...] | None = None, *, note: str | None = None) -> dict:
+    book = RUNBOOKS[workflow]
+    steps = list(book.steps) if indexes is None else [book.steps[i] for i in indexes]
+    return {"workflow": workflow, "steps": steps, "runbook": RUNBOOK_DOC, **({"note": note} if note else {})}
+
+
+def _short(text: str, limit: int = 200) -> str:
+    text = " ".join(str(text).split())
+    return text if len(text) <= limit else text[: limit - 1] + "…"
+
+
+def _source_diagnostics(ledger: audit.LedgerSnapshot, now: datetime) -> dict:
+    history_ = audit.capture_history_of(ledger)
+    assessments, summary = history_["assessments"], history_["summary"]
+    threshold = FEED_STALE_AFTER.total_seconds() / 3600
+    out = []
+    for key, label in EXPECTED_SOURCES.items():
+        rows = [c for c in ledger.captures if c["source_key"] == key]
+        base = {"key": key, "label": label, "threshold_hours": threshold}
+        if not rows:
+            out.append({**base, "status": "never_captured", "last_success_utc": None, "age_hours": None, "over_threshold_hours": None,
+                        "failure_reason": "No capture of this source is stored in the verified ledger backup.",
+                        "operator_action": _runbook_action(ARCHIVE_RUNBOOK, (0, 1, 2))})
+            continue
+        if key == audit.SOURCE_KEY:      # for WDFW a "success" is a capture that parses as a valid page, not merely an accepted one
+            valid_times = [audit._utc(a["accepted_at_utc"]) for a in assessments if a["valid"]]
+            last = max(valid_times) if valid_times else None
+        else:
+            last = max(audit._utc(c["accepted_at_utc"]) for c in rows)
+        age = None if last is None else round((now - last).total_seconds() / 3600, 1)
+        over = None if age is None else round(max(0.0, age - threshold), 1)
+        trailing = summary["trailing_invalid_captures"] if key == audit.SOURCE_KEY else 0
+        reasons = []
+        if key == audit.SOURCE_KEY and trailing:
+            for a in [x for x in assessments if not x["valid"]][-3:]:
+                reasons.extend(a["reasons"])
+        entry = {**base, "last_success_utc": last.isoformat() if last else None, "age_hours": age, "over_threshold_hours": over}
+        if key == audit.SOURCE_KEY and summary["source_structure_changed_needs_review"]:
+            out.append({**entry, "status": "structure_changed",
+                        "failure_reason": _short(f"The {trailing} most recent captures are all invalid ({'; '.join(sorted(set(map(str, reasons)))) or 'no reason recorded'}): the page changed shape or is failing."),
+                        "operator_action": _runbook_action(ARCHIVE_RUNBOOK, (1,), note="A format-change error means the source changed shape: do not loosen the parser.")})
+        elif last is None or (over or 0) > 0:
+            when = "no valid capture is stored" if last is None else f"the last success was {age} h ago, {over} h past the {threshold:g} h limit"
+            out.append({**entry, "status": "stale", "failure_reason": _short(f"No fresh capture: {when}."),
+                        "operator_action": _runbook_action(ARCHIVE_RUNBOOK, (0, 1))})
+        elif trailing:
+            out.append({**entry, "status": "invalid_captures",
+                        "failure_reason": _short(f"The {trailing} most recent capture(s) are invalid ({'; '.join(sorted(set(map(str, reasons)))) or 'no reason recorded'}); the last valid one is within the limit."),
+                        "operator_action": _runbook_action(ARCHIVE_RUNBOOK, (1,))})
+        else:
+            out.append({**entry, "status": "healthy", "failure_reason": None, "operator_action": None})
+    return {"state": "available", "rule": f"A source is stale when its last success is older than {threshold:g} hours (the shared portfolio-health threshold).",
+            "sources": out}
+
+
+def _vintage_window(ledger: audit.LedgerSnapshot, as_of: date, model_sha: str) -> dict:
+    """The last seven issue days (as_of-6 .. as_of) against the ledger contract: one seven-day-ahead vintage per scheduled issue day."""
+    coverage = {c["target"]: c for c in audit.primary_vintage_coverage(ledger, as_of, model_sha=model_sha)}
+    first = as_of - timedelta(days=WINDOW_DAYS - 1)
+    entries = []
+    for n in range(WINDOW_DAYS):
+        issue_day = first + timedelta(days=n)
+        target = issue_day + timedelta(days=audit.HORIZON_DAYS)
+        found = coverage.get(target.isoformat())
+        if found is None or found["status"] == "not_scheduled":
+            status, run_id = "not_scheduled", None
+        elif found["status"] == "primary_vintage_present":
+            status, run_id = "present", found["run_id"]
+        elif found["status"] == "pending":
+            status, run_id = "pending", None
+        else:
+            status, run_id = "missing", None
+        entries.append({"issue_date": issue_day.isoformat(), "target_date": target.isoformat(), "status": status, "run_id": run_id})
+    missing = [e["issue_date"] for e in entries if e["status"] == "missing"]
+    return {"state": "available", "window": [first.isoformat(), as_of.isoformat()], "entries": entries, "missing_issue_dates": missing,
+            "rule": "A scheduled issue day needs a vintage accepted that day that the ledger audit selects as the primary seven-day-ahead forecast of its target day; a gap is permanent.",
+            "operator_action": _runbook_action(ISSUANCE_RUNBOOK, (0, 1), note=NEVER_BACKFILL) if missing else None}
+
+
+def _integrity_warnings(model: dict, report: dict | None, anchors: dict | None) -> list[dict]:
+    out = []
+
+    def add(code: str, severity: str, source: str, message: str, action: dict | None) -> None:
+        out.append({"code": code, "severity": severity, "source": source, "message": _short(message, 300), "operator_action": action})
+
+    stop = _runbook_action(ISSUANCE_RUNBOOK, (2,))
+    if report is None:
+        add("ledger_unavailable", "warning", "audit", "No verified ledger backup was supplied, so the audit and anchor checks did not run.", None)
+    else:
+        if report["status"] != "pass":
+            codes = sorted({v["code"] for v in report["violations"]})[:5]
+            add("audit_failed", "critical", "audit", f"The ledger audit reports {len(report['violations'])} violation(s) ({', '.join(codes) or 'none listed'}). Forecast values are withheld.",
+                _runbook_action(HEALTH_RUNBOOK, (1,)))
+        if report["review_findings"]:
+            add("audit_review_findings", "info", "audit", f"{len(report['review_findings'])} review finding(s) are open; they do not fail the audit.", None)
+    state = (anchors or {"state": "not_checked"}).get("state")
+    if state == "failed":
+        add("anchors_failed", "critical", "anchors", "Anchor verification failed: the ledger chain does not match the independent anchors. Forecast values are withheld.", stop)
+    elif state == "not_checked":
+        add("anchors_not_checked", "warning", "anchors", "Anchors were not verified in this snapshot; the chain is internally consistent only, not independently anchored.", None)
+    if model.get("pin_matches_code") is not True:
+        add("model_hash_mismatch", "critical", "model_hash", "The model hash in this snapshot is not the hash pinned in code. Treat every number as unverified.", stop)
+    if model.get("integrity") == "failed":
+        add("model_integrity_failed", "critical", "model_hash", "Model integrity failed: the attestation or the stored model bytes disagree with the pinned hash.", stop)
+    if model.get("stored_model_bytes") == "mismatch":
+        add("model_bytes_mismatch", "critical", "model_hash", "The stored model bytes do not hash to the pinned value.", stop)
+    elif model.get("stored_model_bytes") == "not_checked":
+        add("model_bytes_not_checked", "warning", "model_hash", "The stored model bytes were not re-hashed in this snapshot.", None)
+    if model.get("attestation") == "missing":
+        add("attestation_missing", "warning", "model_hash", "No attestation record was found for this model hash.", None)
+    return out
+
+
+def diagnostics(ledger: audit.LedgerSnapshot | None, report: dict | None, anchors: dict | None, model: dict, as_of: date, now: datetime, model_sha: str) -> dict:
+    none = {"state": "unavailable", "reason": "no verified ledger backup supplied"}
+    return {
+        "ingestion": {**none, "sources": []} if ledger is None else _source_diagnostics(ledger, now),
+        "vintage_window": {**none, "entries": [], "missing_issue_dates": []} if ledger is None else _vintage_window(ledger, as_of, model_sha),
+        "integrity_warnings": _integrity_warnings(model, report, anchors),
+    }
+
+
 # ------------------------------------------------------------------------------------------ provisional 2027 ----
 
 SEAL_LINE = re.compile(r"([0-9a-f]{64})  ([^\s/\\]+)\n?")     # exactly what scoring_protocol.seal() writes: "<sha256>  <file name>\n"
@@ -410,17 +549,19 @@ def build_snapshot(*, repo_root: Path = ROOT, now: datetime, as_of: date | None 
         raise SnapshotError("this ledger holds the pinned frozen model, so it is not synthetic and cannot be labelled synthetic_fixture")
     report = audit.audit(ledger, as_of=as_of, model_sha=model_sha) if ledger is not None else None
     anchors = anchor_state(audit.build_chain(ledger), anchors_repo, public_key_b64) if ledger is not None else None
+    identity = model_identity(repo_root, model_sha, ledger)
     registry = model_registry.load(registry_path) if registry_path else model_registry.load()
     doc = {
         "format": FORMAT, "origin": origin, "classification": CLASSIFICATION,
         "generated_at_utc": now.isoformat(), "as_of": as_of.isoformat(),
-        "model_identity": model_identity(repo_root, model_sha, ledger),
+        "model_identity": identity,
         "historical_performance": historical_performance(outputs_dir),
         "ingestion_health": ingestion_health(ledger, now),
         "forecasts": forecasts(ledger, report, anchors, as_of, model_sha),
         "lineage": lineage(ledger, report, anchors),
         "provisional_2027": provisional_2027(ledger, report, protocol_state(protocol_path or repo_root / "infra/protocol/preregistered_2027_scoring_protocol.json")),
         "registry": registry,
+        "diagnostics": diagnostics(ledger, report, anchors, identity, as_of, now, model_sha),
     }
     if origin == "synthetic_fixture":
         doc["synthetic_notice"] = SYNTHETIC_NOTICE
@@ -442,7 +583,7 @@ def ledger_holds_frozen_model(ledger: audit.LedgerSnapshot) -> bool:
 
 
 TOP_KEYS = {"format", "origin", "classification", "generated_at_utc", "as_of", "model_identity", "historical_performance",
-            "ingestion_health", "forecasts", "lineage", "provisional_2027", "registry", "content_sha256"}
+            "ingestion_health", "forecasts", "lineage", "provisional_2027", "registry", "diagnostics", "content_sha256"}
 
 
 def validate_snapshot(doc: dict) -> list[str]:
@@ -516,11 +657,79 @@ def validate_snapshot(doc: dict) -> list[str]:
         problems.append("an invalid protocol or seal must fail closed (not sealed, not preregistered) and say why")
     if doc["lineage"].get("state") == "available" and doc["lineage"].get("audit_status") != "pass" and fc.get("state") == "valid":
         problems.append("a failed audit must not coexist with a valid forecast")
+    problems.extend(_validate_diagnostics(doc))
     try:
         model_registry.validate_entries(doc["registry"]["entries"])
     except model_registry.RegistryError as exc:
         problems.append(f"registry: {exc}")
     return problems
+
+
+def _validate_diagnostics(doc: dict) -> list[str]:
+    """Shape and consistency of ``diagnostics``: it may never look cleaner than the sections it was derived from."""
+    d = doc.get("diagnostics")
+    if not isinstance(d, dict) or set(d) != {"ingestion", "vintage_window", "integrity_warnings"}:
+        return ["diagnostics must have exactly ingestion, vintage_window and integrity_warnings"]
+    out: list[str] = []
+    ing, win, warns = d["ingestion"], d["vintage_window"], d["integrity_warnings"]
+    ledger_there = doc["lineage"].get("state") == "available"
+    if not isinstance(ing, dict) or ing.get("state") not in ("available", "unavailable") or not isinstance(win, dict) or win.get("state") not in ("available", "unavailable"):
+        return ["diagnostics sections need state available or unavailable"]
+    if (ing["state"] == "available") != ledger_there or (win["state"] == "available") != ledger_there:
+        out.append("diagnostics ingestion and vintage_window are available exactly when the ledger sections are")
+    if ing["state"] == "unavailable" and (ing.get("sources") or win.get("entries")) and win["state"] == "unavailable":
+        out.append("an unavailable diagnostics section must carry no entries")
+    for src in ing.get("sources", []):
+        status = src.get("status")
+        if status not in SOURCE_STATUSES:
+            out.append(f"diagnostics source {src.get('key')}: unknown status")
+            continue
+        if status == "healthy":
+            if src.get("failure_reason") is not None or src.get("operator_action") is not None or (src.get("over_threshold_hours") or 0) > 0:
+                out.append(f"diagnostics source {src.get('key')}: a healthy source has no failure and no action")
+        else:
+            action = src.get("operator_action")
+            if not src.get("failure_reason") or not isinstance(action, dict) or not action.get("steps") or action.get("runbook") != RUNBOOK_DOC:
+                out.append(f"diagnostics source {src.get('key')}: an unhealthy source needs a reason and the runbook action")
+        if status in ("stale", "never_captured") and src.get("last_success_utc") is not None and (src.get("over_threshold_hours") or 0) <= 0:
+            out.append(f"diagnostics source {src.get('key')}: stale but not past its threshold")
+        if status == "never_captured" and src.get("last_success_utc") is not None:
+            out.append(f"diagnostics source {src.get('key')}: never captured but has a last success")
+    legacy = {s_["key"]: s_["status"] for s_ in doc["ingestion_health"].get("sources", [])}
+    for src in ing.get("sources", []):
+        if legacy.get(src.get("key")) == "no_captures" and src.get("status") != "never_captured":
+            out.append(f"diagnostics source {src.get('key')}: disagrees with ingestion_health (no captures)")
+        if legacy.get(src.get("key")) == "stale" and src.get("status") == "healthy":
+            out.append(f"diagnostics source {src.get('key')}: healthy although ingestion_health says stale")
+    if win["state"] == "available":
+        entries = win.get("entries", [])
+        if len(entries) != WINDOW_DAYS or any(e.get("status") not in VINTAGE_STATUSES for e in entries):
+            out.append(f"vintage_window needs {WINDOW_DAYS} entries with a known status")
+        elif win.get("missing_issue_dates") != [e["issue_date"] for e in entries if e["status"] == "missing"]:
+            out.append("vintage_window.missing_issue_dates must list exactly the missing entries")
+        elif win.get("window") != [entries[0]["issue_date"], entries[-1]["issue_date"]] or entries[-1]["issue_date"] != doc["as_of"]:
+            out.append("vintage_window must end at the snapshot's as_of date")
+        elif win["missing_issue_dates"] and not win.get("operator_action"):
+            out.append("a vintage_window with missing dates needs the runbook action")
+        if any(e.get("status") == "present" and not e.get("run_id") for e in entries):
+            out.append("a present vintage must name its run_id")
+    if not isinstance(warns, list) or any(set(w) != {"code", "severity", "source", "message", "operator_action"} or w["severity"] not in ("info", "warning", "critical") or w["source"] not in ("audit", "anchors", "model_hash") for w in warns):
+        return out + ["diagnostics.integrity_warnings entries need code, severity, source, message and operator_action"]
+    codes = {w["code"] for w in warns}
+    lin = doc["lineage"]
+    if lin.get("state") == "available":
+        if lin.get("audit_status") != "pass" and "audit_failed" not in codes:
+            out.append("a failed audit must appear in the integrity warnings")
+        state = lin["anchors"].get("state")
+        if state == "failed" and "anchors_failed" not in codes:
+            out.append("failed anchors must appear in the integrity warnings")
+        if state == "not_checked" and "anchors_not_checked" not in codes:
+            out.append("unchecked anchors must appear in the integrity warnings")
+    elif "ledger_unavailable" not in codes:
+        out.append("a missing ledger must appear in the integrity warnings")
+    if doc["model_identity"].get("pin_matches_code") is not True and "model_hash_mismatch" not in codes:
+        out.append("a model hash that does not match the pin must appear in the integrity warnings")
+    return out
 
 
 # ------------------------------------------------------------------------------------------ output safety ----
