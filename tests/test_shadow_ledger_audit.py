@@ -334,27 +334,16 @@ def test_a_revised_source_value_is_reported_quarantined_and_never_overwrites(tmp
     assert len(originals) == 2 and {c["observed_retained_cpue"] for c in originals} == {0.3, 0.6}  # both versions kept
 
 
-def test_a_published_day_that_later_disappears_is_reported(tmp_path):
-    w = World(tmp_path)
-    first = w.capture(datetime(2027, 8, 5, 14, tzinfo=UTC), {1: (10, 2), 2: (10, 3), 3: (10, 1)})
-    second = w.capture(datetime(2027, 8, 7, 14, tzinfo=UTC), {1: (10, 2), 3: (10, 1)}, stage=True)
-    report = w.audit()
-    gone = [f for f in report["review_findings"] if f["code"] == "published_day_disappeared"]
-    assert [f["date"] for f in gone] == ["2027-08-02"]
-    assert gone[0]["after_capture"] == first and gone[0]["missing_from_capture"] == second
-    assert any(c["forecast_date_local"] == date(2027, 8, 2) for c in w.snapshot.candidates)  # earlier evidence preserved
-
-
-@pytest.mark.xfail(strict=True, reason="AUDIT FINDING (docs/SHADOW_FORECAST_READINESS.md, gap G4): the production evaluator "
-                   "still pairs a day that WDFW later retracted from the page; only the audit reports it. Fixing it needs "
-                   "capture-level inputs in wdfw_prospective_eval.read_inputs (a reviewed behaviour change). When fixed, "
-                   "this XPASSes and strict mode forces removing the marker.")
-def test_production_evaluator_should_quarantine_a_day_the_source_later_retracted(tmp_path):
+def test_a_day_missing_from_one_capture_is_pending_not_retracted(tmp_path):
     w = World(tmp_path)
     w.capture(datetime(2027, 8, 5, 14, tzinfo=UTC), {1: (10, 2), 2: (10, 3), 3: (10, 1)})
     w.capture(datetime(2027, 8, 7, 14, tzinfo=UTC), {1: (10, 2), 3: (10, 1)})
+    report = w.audit()
+    assert [f["absent_valid_captures"] for f in report["review_findings"] if f["code"] == "absence_pending"] == [1]
+    assert not [f for f in report["review_findings"] if f["code"] == "retraction_confirmed"]
     day2 = next(d for d in w.evaluate()["evidence"]["days"] if d["forecast_date"] == "2027-08-02")
-    assert not day2["diagnostic_pair_only"]
+    assert day2["diagnostic_pair_only"] and day2["retraction_state"] == "absence_pending"  # still scored until confirmed
+    assert any(c["forecast_date_local"] == date(2027, 8, 2) for c in w.snapshot.candidates)  # earlier evidence preserved
 
 
 def test_identical_recaptures_are_not_revisions(tmp_path):

@@ -32,9 +32,10 @@ def tides_variant(delta: float = 0.0) -> bytes:
     return ("\n".join(lines) + "\n").encode()
 
 
-def wdfw_page(rows: dict[int, object]) -> bytes:
-    """rows: day -> (anglers, kept) | 'nosample' | 'closed' | 'blank'."""
-    body = ["<html><body><h2>2027</h2><table><tr><th>Date</th><th>Boats</th><th>Anglers</th><th>Chinook Kept</th>"
+def wdfw_page(rows: dict[int, object], other_years: tuple = ()) -> bytes:
+    """rows: day -> (anglers, kept) | 'nosample' | 'closed' | 'blank'. ``other_years`` adds older year sections."""
+    older = "".join(f"<h2>{y}</h2><table><tr><th>Date</th></tr><tr><td>Aug 1</td></tr></table>" for y in other_years)
+    body = [f"<html><body>{older}<h2>2027</h2><table><tr><th>Date</th><th>Boats</th><th>Anglers</th><th>Chinook Kept</th>"
             "<th>Coho Kept</th><th>Comments</th></tr>"]
     for day, value in sorted(rows.items()):
         if value == "nosample":
@@ -106,15 +107,20 @@ class World:
         self.runs[day] = manifest["run_id"]
         return manifest["run_id"]
 
-    def capture(self, accepted: datetime, rows: dict[int, object], *, stage: bool = True) -> str:
-        raw = wdfw_page(rows)
+    def capture(self, accepted: datetime, rows: dict[int, object], *, stage: bool = True, other_years: tuple = ()) -> str:
+        return self.capture_raw(accepted, wdfw_page(rows, other_years), stage=stage)
+
+    def capture_raw(self, accepted: datetime, raw: bytes, *, stage: bool = True, status: str = "raw_needs_review",
+                    digest: str | None = None) -> str:
         self.captures += 1
         sha = hashlib.sha256(raw).hexdigest()
         capture_id = hashlib.sha256(f"capture-{self.captures}".encode()).hexdigest()
         self.snapshot.blobs[sha] = raw
         self.snapshot.captures.append({
             "capture_id": capture_id, "source_key": audit.SOURCE_KEY, "source_url": "https://example.invalid/wdfw",
-            "sha256": sha, "retrieved_at_utc": accepted, "accepted_at_utc": accepted, "data_status": "raw_needs_review"})
+            "sha256": digest or sha, "retrieved_at_utc": accepted, "accepted_at_utc": accepted, "data_status": status})
+        if digest:
+            self.snapshot.blobs[digest] = raw
         if stage:
             for c in prospective.candidates_from_source(raw, capture_id, accepted):
                 # the database returns a real date for this column

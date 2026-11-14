@@ -34,6 +34,7 @@ from .private_cloud_backup import ORIGINAL_RUN, decode, verify_bundle
 from .shadow_forecast import LOCAL_TZ, SCHEMA, build_shadow_predictions, canonical_bytes, sha
 from .shadow_model import load_spec
 from . import wdfw_prospective_eval as prospective
+from .wdfw_capture_history import build_capture_history
 
 CHAIN_DOMAIN = "chrome-ai-shadow-ledger-chain-v1"
 ANCHOR_FORMAT = "chrome-ai-shadow-ledger-anchor-v1"
@@ -448,11 +449,6 @@ def check_observations(snapshot: LedgerSnapshot) -> tuple[list[dict], list[dict]
             violations.extend(_missingness_violations(r, _day(r["forecast_date_local"])))
         current = {d: (r["sample_status"], r["observed_retained_cpue"]) for d, r in by_date.items()}
         if previous is not None:
-            for d in sorted(set(previous) - set(current)):
-                review.append({"code": "published_day_disappeared", "date": d, "after_capture": previous_id,
-                               "missing_from_capture": capture["capture_id"],
-                               "detail": "A day that an earlier capture published is absent from a later one: "
-                                         "manual review; the earlier observation is preserved and never overwritten."})
             for d in sorted(set(previous) & set(current)):
                 if previous[d] != current[d]:
                     review.append({"code": "source_revision", "date": d, "capture_id": capture["capture_id"],
@@ -460,6 +456,7 @@ def check_observations(snapshot: LedgerSnapshot) -> tuple[list[dict], list[dict]
                                              "quarantined from scoring until reviewed."})
         if current or previous is None:
             previous, previous_id = current, capture["capture_id"]
+    review.extend(_retraction_findings(snapshot))
     reproducible = {cid: {r["candidate_id"] for r in by.values()} for cid, by in parsed_by_capture.items()}
     for row in snapshot.candidates:
         known = reproducible.get(row["capture_id"])
@@ -468,6 +465,36 @@ def check_observations(snapshot: LedgerSnapshot) -> tuple[list[dict], list[dict]
                                          "A stored candidate cannot be reproduced from its capture's original bytes",
                                          date=_day(row["forecast_date_local"]).isoformat()))
     return violations, review
+
+
+def capture_history_of(snapshot: LedgerSnapshot) -> dict:
+    """Validity assessment + per-day lifecycle of every archived WDFW capture (see wdfw_capture_history)."""
+    captures = [(c["capture_id"], c["sha256"], c["accepted_at_utc"], c["data_status"], snapshot.blobs.get(c["sha256"], b""))
+                for c in snapshot.captures if c["source_key"] == SOURCE_KEY]
+    return build_capture_history(captures, prospective.candidates_from_source)
+
+
+def _retraction_findings(snapshot: LedgerSnapshot) -> list[dict]:
+    history = capture_history_of(snapshot)
+    findings = []
+    for a in history["assessments"]:
+        if not a["valid"]:
+            findings.append({"code": "invalid_capture", "capture_id": a["capture_id"], "reasons": a["reasons"],
+                             "detail": "Ignored for retraction purposes (outage, malformed, truncated or structurally changed page)."})
+    if history["summary"]["source_structure_changed_needs_review"]:
+        findings.append({"code": "source_structure_changed_needs_review",
+                         "detail": "The most recent captures are all invalid: the WDFW page changed shape or is failing."})
+    for day, info in history["days"].items():
+        if info["state"] == "retracted_pending_review":
+            findings.append({"code": "retraction_confirmed", "date": day, "events": info["events"],
+                             "detail": "Absent from enough consecutive valid captures: excluded from scoring pending review."})
+        elif info["state"] == "absence_pending":
+            findings.append({"code": "absence_pending", "date": day, "absent_valid_captures": info["absent_valid_captures"],
+                             "detail": "Absent from the latest valid capture(s) but not yet confirmed; still scored."})
+        elif info["state"] == "recovered":
+            findings.append({"code": "retraction_recovered", "date": day, "events": info["events"],
+                             "detail": "The day reappeared; the conflict is cleared and the history is kept."})
+    return findings
 
 
 def _missingness_violations(row: dict, day: date) -> list[dict]:
@@ -531,7 +558,8 @@ def evaluation_inputs(snapshot: LedgerSnapshot, *, model_sha: str | None = None)
 def replay_evaluation(snapshot: LedgerSnapshot, *, model_sha: str | None = None) -> dict:
     model_sha = model_sha or MODEL_SHA
     forecasts, observations = evaluation_inputs(snapshot, model_sha=model_sha)
-    return _with_model(model_sha, lambda: prospective.evaluate(forecasts, observations))
+    history = capture_history_of(snapshot)
+    return _with_model(model_sha, lambda: prospective.evaluate(forecasts, observations, history))
 
 
 def check_evaluation_snapshots(snapshot: LedgerSnapshot) -> list[dict]:
@@ -560,13 +588,17 @@ def check_evaluation_snapshots(snapshot: LedgerSnapshot) -> list[dict]:
         if row["paired_diagnostic_days"] == 0 and (row["provisional_model_mae"] is not None or row["provisional_baseline_mae"] is not None):
             out.append(_violation("zero_pairs_not_null", "A zero-pair evaluation reports a number instead of null", snapshot_id=sid))
         for d in days:
-            if d.get("diagnostic_pair_only") and (d["observation_status"] != OBSERVED or d.get("source_revision_conflict")):
+            if d.get("diagnostic_pair_only") and (d["observation_status"] != OBSERVED or d.get("source_revision_conflict")
+                                                  or d.get("retraction_conflict")):
                 out.append(_violation("unscorable_day_paired", "A missing, unsampled or revised day was paired", snapshot_id=sid,
                                       date=d["forecast_date"]))
             if not d.get("diagnostic_pair_only") and "reported_retained_cpue" in d:
                 out.append(_violation("unscorable_day_has_value", "An unpaired day carries an observed value", snapshot_id=sid,
                                       date=d["forecast_date"]))
-        if pairs and row["provisional_model_mae"] is not None:
+        incomplete = [d for d in pairs if "frozen_model_prediction" not in d or "reported_retained_cpue" not in d]
+        if incomplete:
+            out.append(_violation("snapshot_pair_evidence_incomplete", "A paired day lacks its prediction or observation", snapshot_id=sid))
+        elif pairs and row["provisional_model_mae"] is not None:
             mae = sum(abs(d["frozen_model_prediction"] - d["reported_retained_cpue"]) for d in pairs) / len(pairs)
             if not math.isclose(mae, float(row["provisional_model_mae"]), rel_tol=1e-9, abs_tol=1e-12):
                 out.append(_violation("snapshot_mae_mismatch", "Stored error does not follow from its own evidence", snapshot_id=sid))
