@@ -1,0 +1,29 @@
+{
+  "_comment": "Ordered, hash-pinned schema build for an EMPTY PostgreSQL. The second file is the unchanged declarative reference of the deployed schema; it is applied, never copied. Regenerate with `python -m chrome_ai.ledger_schema pin`.",
+  "files": [
+    {
+      "path": "0000_prerequisites.sql",
+      "sha256": "1cb8045eef738f6a19fe6c659cb7bf4c362d25663572fdf9c15f2ef61107f24c"
+    },
+    {
+      "path": "../chrome_ai_private_ledger_reference.sql",
+      "sha256": "a7729a165a2c1b25625c016d516c1d4b23b25a11407cbb0fd0a69f706cddb7b2"
+    },
+    {
+      "path": "0002_source_archive.sql",
+      "sha256": "1eabe2d811484b1aa73f388c81cfa0f7b3b4bc36f0f20fb7f830526db17798da"
+    },
+    {
+      "path": "0003_prospective_2027.sql",
+      "sha256": "ef84f56c2a4bf0d1c3b307e4cb59cce0b85675daf14c11ecf8c070836953037f"
+    },
+    {
+      "path": "0004_truncate_guard.sql",
+      "sha256": "8b18b1cb8ef08be36c9617283253dc348501d8c246b4f7c8d078669c580f1525"
+    },
+    {
+      "path": "0005_writer_privileges.sql",
+      "sha256": "a6050e86659fefa5d84ba35f499031edff69edc9f70d7088a9b8ff7b31037428"
+    }
+  ]
+}
