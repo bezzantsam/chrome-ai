@@ -18,11 +18,11 @@ research/candidate data and public releases stay separate (nothing here reads or
 
 | # | Gap | Evidence | Remedy in this PR |
 |---|---|---|---|
-| G1 | **No hash chain / no out-of-database proof of append-only history.** Anyone able to disable triggers (DB owner, restored copy, compromised admin) could rewrite or delete an issuance undetected. | `forecast_issuances` has no link column; nothing recomputes history. | `chrome_ai/shadow_ledger_audit.py`: SHA-256 chain over every issuance (ordered by server acceptance) incl. a digest of its stored predictions; a hash-only **anchor** file must remain a prefix. Detects delete, insert, re-order, back-date, rewrite (tests below). |
+| G1 | **No hash chain / no out-of-database proof of append-only history.** Anyone able to disable triggers (DB owner, restored copy, compromised admin) could rewrite or delete an issuance undetected. | `forecast_issuances` has no link column; nothing recomputes history. | `chrome_ai/shadow_ledger_audit.py`: SHA-256 chain over every issuance (ordered by server acceptance) incl. a digest of its stored predictions; a hash-only **anchor** file must remain a prefix. Detects delete, insert, re-order, back-date, rewrite (tests below). **Closed by the follow-up work** in [SHADOW_FORECAST_INTEGRITY.md](SHADOW_FORECAST_INTEGRITY.md): weekly anchors committed to a protected git branch, chained and verified from git objects, with an optional external signature and an optional Object-Lock copy. |
 | G2 | **Stored prediction rows are trusted, not re-verified, at scoring time.** `wdfw_prospective_eval.read_inputs` reads DB values; the immutable ledger bytes are never compared. | `read_inputs` SQL. | Audit recomputes the ledger digest, every `prediction_id`, compares stored rows to the ledger bytes and (optionally) replays the frozen model on the archived NOAA bytes. A *consistently* rewritten ledger+digests is still caught (replay + anchor). |
 | G3 | **"Frozen before the outcome existed" is true by construction but never asserted.** | `choose_seven_day_forecasts` / `evaluate`. | Audit asserts every stored prediction was server-accepted strictly before the first captured observation of its target, strictly before the target day, and every observation was captured after its day ended. A property test over random seasons shows it holds for production selection. |
-| G4 | **A day WDFW later retracts is still scored.** The evaluator only compares candidate rows that exist; a capture that drops a previously published day leaves no trace, so the old value is paired with `source_revision_conflict = false`. | `test_production_evaluator_should_quarantine_a_day_the_source_later_retracted` (strict xfail, reproduces it). | Audit re-parses each capture from its original bytes and reports `published_day_disappeared` (and `source_revision`). **Not fixed in production**: it needs capture-level inputs in `read_inputs`/`evaluate`, a reviewed behaviour change (see decisions). |
-| G5 | **Divergent same-day vintages are silently ignored.** First accepted wins (correct), but a later same-day issuance with different values (e.g. revised NOAA predictions) is invisible. | `choose_seven_day_forecasts`. | Reported as `same_day_vintage_divergence` (review finding) naming scored and ignored runs. |
+| G4 | **A day WDFW later retracts is still scored.** The evaluator only compared candidate rows that exist; a capture that dropped a previously published day left no trace, so the old value was paired with `source_revision_conflict = false`. | Was a strict xfail; it now passes as `test_the_old_xfail_scenario_...` in `tests/test_wdfw_retraction.py`. | **Fixed (approved behaviour change).** `chrome_ai/wdfw_capture_history.py` re-parses every archived capture and applies explicit validity criteria V1-V6; a day absent from **3 consecutive valid captures spanning at least 24 h** becomes `retracted_pending_review` (a conflict, excluded, never zero); an outage, error/maintenance page, malformed, truncated or implausible capture is *not* a retraction; a reappearing day clears the conflict and the history is kept. See SHADOW_FORECAST_INTEGRITY.md. |
+| G5 | **Divergent same-day vintages and observation revisions are silently ignored.** First accepted wins (correct), but a later same-day issuance with different values (e.g. revised NOAA predictions) was invisible. | `choose_seven_day_forecasts`. | **Closed.** `chrome_ai/revision_report.py` writes an explicit JSON + Markdown report: original and later vintages, run ids, capture hashes, field diffs, and which vintage is used for scoring (first accepted). The audit still reports `same_day_vintage_divergence`. |
 | G6 | **Missed issuance days are only visible as a count.** | evaluation `eligible_forecast_days`. | `primary_vintage_coverage`: per target `primary_vintage_present` / `pending` / `missing_vintage_stays_missing` / `not_scheduled`; missing targets are never reconstructed or scored. |
 | G7 | Timing sanity (claimed vs accepted, window) is only enforced at insert time. | `archive_new_vintage`. | Re-checked retroactively for every stored vintage, plus the manifest's declared seven-day target for its own issue day. |
 | G8 | Content-addressed candidates and evaluation snapshots are never re-verified. | ids are SHA-256s of canonical content, never recomputed. | Audit recomputes `candidate_id`, `snapshot_id`, the error from its own evidence, null-on-zero-pairs, and that no scorable-looking value sits on an unscorable day. |
@@ -57,7 +57,7 @@ edited, back-dated, inserted-early, consistently re-hashed ledger, swapped bytes
 skew, non-future target, missing/zero/rehashed observations, altered source bytes, tampered snapshots); revisions,
 retractions, same-day divergence, missed days and genuine zeros behave as documented; 12 seeded random seasons assert
 every invariant; the CLI round-trips a backup bundle, writes a hash-only anchor once, and detects later tampering.
-One strict `xfail` reproduces G4 in the production evaluator.
+The former strict `xfail` for G4 now passes; the new retraction, anchor, revision-report and frozen-model tests are listed in SHADOW_FORECAST_INTEGRITY.md.
 
 ## What is NOT proven
 
@@ -67,8 +67,9 @@ One strict `xfail` reproduces G4 in the production evaluator.
 - The WDFW first-publication time is unknowable; only *capture* time is evidenced (existing documented limit).
 - No accuracy, skill or publication claim is made, and `approved_scoring_rows` stays 0.
 
-## Decisions for the owner (smallest first)
+## Decisions for the owner
 
-1. Approve committing a weekly hash-only anchor next to the weekly backup (needs a workflow change, which this branch does not make).
-2. Approve a reviewed change to `wdfw_prospective_eval.read_inputs`/`evaluate` so a retracted day becomes a `source_revision_conflict` (closes G4; flips the strict xfail).
-3. Optionally run `shadow_ledger_audit` as a read-only step in the July preflight and every August after the backup job.
+Decisions 1 and 2 of the first version of this document were **approved** and are implemented in the follow-up commits
+(anchors: `chrome_ai/ledger_anchor.py` + the inactive proposed workflow; retraction conflicts: `wdfw_capture_history.py`).
+Still open: optionally run `shadow_ledger_audit` as a read-only step in the July preflight and every August after the backup
+job, and every activation step listed in SHADOW_FORECAST_INTEGRITY.md.
