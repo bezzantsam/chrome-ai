@@ -20,8 +20,10 @@ import subprocess
 
 import pytest
 
-psycopg = pytest.importorskip("psycopg")
-pytest.importorskip("cryptography")
+from integration_gate import require_module
+
+psycopg = require_module("psycopg")
+require_module("cryptography")
 
 from chrome_ai import ledger_anchor as la
 from chrome_ai import ledger_restore as lr

@@ -12,7 +12,9 @@ import shutil
 
 import pytest
 
-psycopg = pytest.importorskip("psycopg")
+from integration_gate import require_module
+
+psycopg = require_module("psycopg")
 from psycopg import errors  # noqa: E402
 
 from chrome_ai import cloud_automation as automation  # noqa: E402
@@ -181,10 +183,7 @@ def test_every_weakening_of_the_posture_is_detected_and_rolled_back(pg_cluster, 
     statement, code = WEAKENINGS[name]
     with owner(pg_cluster, db) as conn:
         assert ls.security_violations(conn) == []
-        try:
-            conn.execute(statement)
-        except psycopg.Error:
-            pytest.skip("this PostgreSQL version rejects the weakening itself")
+        conn.execute(statement)          # a weakening the server itself rejects would be an error here, never a silent skip
         codes = {v["code"] for v in ls.security_violations(conn)}
         assert code in codes, codes
         conn.rollback()

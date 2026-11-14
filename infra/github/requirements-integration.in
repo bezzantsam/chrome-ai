@@ -1,0 +1,10 @@
+# Runtime for the REQUIRED integration CI job (real PostgreSQL rebuild/DR tests + fake S3 via moto + the real aws CLI client).
+# The repository's cloud requirement set plus moto's local S3 server and the aws CLI (v1 is the pip-installable client; the
+# code only uses `aws s3` / `aws s3api` verbs). Compiled WITH HASHES for Python 3.11 and 3.12 (universal); the job installs with
+# --require-hashes --only-binary=:all: so a changed or substituted package fails the job.
+# Regenerate (review the diff!):
+#   uv pip compile infra/github/requirements-integration.in --universal --generate-hashes --python-version 3.11 \
+#     -o infra/github/requirements-integration.lock
+-r ../../requirements-cloud.txt
+moto[server]==5.2.5
+awscli==1.46.3

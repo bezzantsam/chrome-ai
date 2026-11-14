@@ -20,7 +20,9 @@ from chrome_ai import shadow_ledger_audit as audit
 from shadow_ledger_world import World
 from test_shadow_ledger_audit import _write_bundle
 
-pytest.importorskip("cryptography")
+from integration_gate import require_module  # noqa: E402
+
+require_module("cryptography")
 
 UTC = timezone.utc
 WEEK0 = datetime(2027, 8, 2, 9, 0, tzinfo=UTC)

@@ -6,10 +6,12 @@ import subprocess
 
 import pytest
 
+from integration_gate import pytest_make_collect_report, pytest_runtest_makereport, require_module  # noqa: F401  (hooks)
+
 
 @pytest.fixture(scope="session")
 def pg_cluster(tmp_path_factory):
-    pytest.importorskip("psycopg")
+    require_module("psycopg")
     from test_offsite_integration import Postgres, find_pg_bin, unavailable   # lazy: that module imports optional packages
     bindir = find_pg_bin()
     if bindir is None:

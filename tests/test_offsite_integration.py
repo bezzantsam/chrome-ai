@@ -35,20 +35,16 @@ import time
 
 import pytest
 
-psycopg = pytest.importorskip("psycopg")
-pytest.importorskip("cryptography")
+from integration_gate import require_module, unavailable, required  # noqa: E402
+
+psycopg = require_module("psycopg")
+require_module("cryptography")
 
 from chrome_ai import offsite_backup as ob  # noqa: E402
 from chrome_ai import private_cloud_backup as backup  # noqa: E402
 from chrome_ai import restore_drill  # noqa: E402
 
-REQUIRE = os.environ.get("CHROME_AI_REQUIRE_INTEGRATION") == "1"
-
-
-def unavailable(reason: str):
-    if REQUIRE:
-        pytest.fail(f"integration prerequisite missing: {reason}")
-    pytest.skip(reason)
+REQUIRE = required()
 
 
 def tool_dirs() -> list[str]:
