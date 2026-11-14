@@ -1,0 +1,895 @@
+{
+  "contains_performance_results": false,
+  "decisions_deadline_recommended": "2027-07-25",
+  "document": "docs/PREREGISTERED_2027_SCORING_PROTOCOL.md",
+  "format": "chrome-ai-preregistered-2027-scoring-protocol-v1",
+  "frozen": {
+    "analysis_window": {
+      "meaning": "The evaluator runs only inside this window (or read-only outside).",
+      "sources": [
+        {
+          "contains": "The runner is allowed to process only",
+          "file": "docs/PROSPECTIVE_2027_EVALUATION.md",
+          "line": 19
+        },
+        {
+          "contains": "LAST_PROCESS_DAY =",
+          "file": "chrome_ai/wdfw_prospective_eval.py",
+          "line": 34
+        }
+      ],
+      "value": {
+        "process_from": "2027-08-01",
+        "process_until": "2028-03-31"
+      }
+    },
+    "append_only_limits": {
+      "meaning": "Immutability inside the database stops ordinary edits but not the owner; independent anchors and backups provide the out-of-database evidence.",
+      "sources": [
+        {
+          "contains": "Do **not** claim it is WORM storage",
+          "file": "docs/CLOUD_LEDGER_DEPLOYMENT.md",
+          "line": 21
+        },
+        {
+          "contains": "## 1. Weekly hash-only ledger anchors",
+          "file": "docs/SHADOW_FORECAST_INTEGRITY.md",
+          "line": 7
+        }
+      ],
+      "value": "database_triggers_are_not_worm_owner_can_administer"
+    },
+    "baseline_for_diagnostic": {
+      "meaning": "The comparator in the stored diagnostic is the same-date fixed seasonal baseline written into each issued prediction row before the target day.",
+      "sources": [
+        {
+          "contains": "same-date frozen seasonal baseline",
+          "file": "docs/ML_OPERATIONS_ROADMAP.md",
+          "line": 57
+        },
+        {
+          "contains": "\"fixed_seasonal_baseline_cpue\"",
+          "file": "chrome_ai/shadow_forecast.py",
+          "line": 109
+        },
+        {
+          "contains": "baseline_errors.append",
+          "file": "chrome_ai/wdfw_prospective_eval.py",
+          "line": 322
+        }
+      ],
+      "value": {
+        "column": "fixed_seasonal_baseline_cpue",
+        "stored_at_issuance": true
+      }
+    },
+    "diagnostic_only_status": {
+      "meaning": "The stored evaluation is a provisional diagnostic: model vs fixed-seasonal-baseline absolute-error MAE over independently paired days; scoring_approved is false and no official prospective skill claim exists until WDFW sample/retention QA and the publication-time/revision audit finish. A zero-pair MAE is null, never zero.",
+      "sources": [
+        {
+          "contains": "Explicit `scoring_approved=false`",
+          "file": "docs/PROSPECTIVE_2027_EVALUATION.md",
+          "line": 17
+        },
+        {
+          "contains": "**`approved_scoring_rows = 0`**",
+          "file": "docs/PROSPECTIVE_2027_EVALUATION.md",
+          "line": 34
+        },
+        {
+          "contains": "\"scoring_status\": \"unapproved_provisional_only\"",
+          "file": "chrome_ai/wdfw_prospective_eval.py",
+          "line": 334
+        },
+        {
+          "contains": "abs(pred[\"model\"] - obs[\"observed\"])",
+          "file": "chrome_ai/wdfw_prospective_eval.py",
+          "line": 319
+        },
+        {
+          "contains": "if paired_days else None",
+          "file": "chrome_ai/wdfw_prospective_eval.py",
+          "line": 341
+        }
+      ],
+      "value": {
+        "approved_scoring_rows": 0,
+        "scoring_approved": false,
+        "scoring_status": "unapproved_provisional_only",
+        "zero_pair_mae": null
+      }
+    },
+    "issuance_window": {
+      "meaning": "The runner issues only on these Pacific days, rejects an issuance whose claimed time disagrees with the database clock, and skips rather than backdates a run that crosses local midnight.",
+      "sources": [
+        {
+          "contains": "FIRST_RUN_DAY =",
+          "file": "chrome_ai/cloud_automation.py",
+          "line": 31
+        },
+        {
+          "contains": "LAST_RUN_DAY =",
+          "file": "chrome_ai/cloud_automation.py",
+          "line": 32
+        },
+        {
+          "contains": "if delay < -30 or delay > 600",
+          "file": "chrome_ai/cloud_automation.py",
+          "line": 139
+        },
+        {
+          "contains": "Issue crossed local midnight",
+          "file": "chrome_ai/cloud_automation.py",
+          "line": 219
+        },
+        {
+          "contains": "July 25",
+          "file": "docs/SCHEDULED_CLOUD_ISSUANCE.md",
+          "line": 49
+        }
+      ],
+      "value": {
+        "claimed_vs_server_clock_seconds": [
+          -30,
+          600
+        ],
+        "first_run_day": "2027-07-25",
+        "last_run_day": "2027-08-24",
+        "midnight_crossing": "refused_not_backdated"
+      }
+    },
+    "missing_vintage": {
+      "meaning": "No issuance on that Pacific day means missing coverage for the target: never reconstructed, never backfilled, never replaced by the November 2026 forecast.",
+      "sources": [
+        {
+          "contains": "missing forecast coverage",
+          "file": "docs/PROSPECTIVE_2027_EVALUATION.md",
+          "line": 7
+        },
+        {
+          "contains": "never backdated",
+          "file": "docs/SCHEDULED_CLOUD_ISSUANCE.md",
+          "line": 49
+        },
+        {
+          "contains": "do not invent one",
+          "file": "docs/SCHEDULED_CLOUD_ISSUANCE.md",
+          "line": 51
+        }
+      ],
+      "value": "missing_forecast_coverage_never_reconstructed"
+    },
+    "model": {
+      "meaning": "The model and the 31 original predictions are never edited, retrained or backdated.",
+      "sources": [
+        {
+          "contains": "never edited, retrained, or backdated",
+          "file": "docs/PROSPECTIVE_2027_EVALUATION.md",
+          "line": 5
+        },
+        {
+          "contains": "\"model_sha256\"",
+          "file": "attestations/2027/20261111T083414941082Z-7450d011-fecdac1d.json",
+          "line": 9
+        },
+        {
+          "contains": "\"run_id\"",
+          "file": "attestations/2027/20261111T083414941082Z-7450d011-fecdac1d.json",
+          "line": 6
+        },
+        {
+          "contains": "\"record_count\"",
+          "file": "attestations/2027/20261111T083414941082Z-7450d011-fecdac1d.json",
+          "line": 13
+        },
+        {
+          "contains": "MODEL_SHA =",
+          "file": "chrome_ai/cloud_automation.py",
+          "line": 33
+        }
+      ],
+      "value": {
+        "model_id": "chinook-wdfw-ridge-2014-2026-shadow-v1",
+        "model_sha256": "7450d0115e4e2209c30e288045fc78ff766644e89b33cde048b211a97f077cdd",
+        "original_forecast_rows": 31,
+        "original_run_id": "20261111T083414941082Z-7450d011-fecdac1d"
+      }
+    },
+    "no_outcome_use": {
+      "meaning": "Neither 2027 experiment may use 2027 outcomes; the sunrise +/-150 minute hypothesis is separate and frozen.",
+      "sources": [
+        {
+          "contains": "Neither can use 2027 catch outcomes",
+          "file": "docs/ML_OPERATIONS_ROADMAP.md",
+          "line": 24
+        },
+        {
+          "contains": "must not be redefined after seeing results",
+          "file": "docs/PORTFOLIO_MODEL_RESULTS.md",
+          "line": 86
+        }
+      ],
+      "value": "no_2027_outcome_used_to_generate_or_change_2027_forecasts_or_the_sunrise_hypothesis"
+    },
+    "observation_statuses": {
+      "meaning": "Only observed_unverified_regulations can ever be paired, and only as unverified-regulation diagnostics. All others are non-scoring; no zero fills; blank or partial strata are incomplete, not zero.",
+      "sources": [
+        {
+          "contains": "Observation status",
+          "file": "docs/PROSPECTIVE_2027_EVALUATION.md",
+          "line": 11
+        },
+        {
+          "contains": "STATUSES = {",
+          "file": "chrome_ai/wdfw_prospective_eval.py",
+          "line": 37
+        },
+        {
+          "contains": "incomplete_strata",
+          "file": "chrome_ai/wdfw_prospective_eval.py",
+          "line": 43
+        },
+        {
+          "contains": "cpue > 2.0",
+          "file": "chrome_ai/wdfw_prospective_eval.py",
+          "line": 143
+        }
+      ],
+      "value": [
+        "illegal_retention_flagged",
+        "implausible_cpue_review",
+        "incomplete_strata",
+        "not_sampled",
+        "observed_unverified_regulations",
+        "retention_closed_or_release_only",
+        "retention_note_conflict"
+      ]
+    },
+    "outcome_source": {
+      "meaning": "Only the SHA-verified WDFW Buoy 10 HTML archived in source_blobs/source_captures is an outcome; ODFW, NOAA observed conditions and tide predictions are not labels.",
+      "sources": [
+        {
+          "contains": "Outcome source",
+          "file": "docs/PROSPECTIVE_2027_EVALUATION.md",
+          "line": 9
+        },
+        {
+          "contains": "pinned parser",
+          "file": "docs/PROSPECTIVE_2027_EVALUATION.md",
+          "line": 11
+        },
+        {
+          "contains": "PARSER =",
+          "file": "chrome_ai/wdfw_prospective_eval.py",
+          "line": 29
+        },
+        {
+          "contains": "EVALUATION_VERSION =",
+          "file": "chrome_ai/wdfw_prospective_eval.py",
+          "line": 30
+        },
+        {
+          "contains": "SOURCE =",
+          "file": "chrome_ai/wdfw_prospective_eval.py",
+          "line": 35
+        }
+      ],
+      "value": {
+        "evaluation_version": "seven-day-retained-chinook-v1",
+        "parser_version": "staging/0.6|prospective/1",
+        "source_key": "wdfw_buoy10_index"
+      }
+    },
+    "primary_vintage_rule": {
+      "meaning": "For each target day, the first server-accepted frozen-model issuance whose Pacific calendar date is exactly seven days earlier. Nothing else is ever substituted.",
+      "sources": [
+        {
+          "contains": "first server-accepted",
+          "file": "docs/PROSPECTIVE_2027_EVALUATION.md",
+          "line": 7
+        },
+        {
+          "contains": "Predeclared prospective scoring vintage",
+          "file": "docs/SCHEDULED_CLOUD_ISSUANCE.md",
+          "line": 51
+        },
+        {
+          "contains": "HORIZON_DAYS =",
+          "file": "chrome_ai/cloud_automation.py",
+          "line": 30
+        },
+        {
+          "contains": "HORIZON =",
+          "file": "chrome_ai/wdfw_prospective_eval.py",
+          "line": 36
+        },
+        {
+          "contains": "def choose_seven_day_forecasts",
+          "file": "chrome_ai/wdfw_prospective_eval.py",
+          "line": 218
+        }
+      ],
+      "value": {
+        "horizon_local_calendar_days": 7,
+        "selection": "first_server_accepted_issuance_on_that_calendar_date",
+        "timezone": "America/Los_Angeles"
+      }
+    },
+    "retraction_rule": {
+      "meaning": "Approved in PR #18 (OPEN until merged): a day is retracted only after 3 consecutive valid captures spanning at least 24 hours omit it; invalid or implausible captures are no evidence; a retracted day is a conflict, excluded, never zero.",
+      "sources": [
+        {
+          "contains": "**V1**",
+          "file": "docs/SHADOW_FORECAST_INTEGRITY.md",
+          "line": 58
+        },
+        {
+          "contains": "**V6**",
+          "file": "docs/SHADOW_FORECAST_INTEGRITY.md",
+          "line": 63
+        },
+        {
+          "contains": "**N = 3 consecutive valid captures**",
+          "file": "docs/SHADOW_FORECAST_INTEGRITY.md",
+          "line": 66
+        },
+        {
+          "contains": "RETRACTION_CONFIRMATIONS =",
+          "file": "chrome_ai/wdfw_capture_history.py",
+          "line": 38
+        },
+        {
+          "contains": "RETRACTION_MIN_SPAN =",
+          "file": "chrome_ai/wdfw_capture_history.py",
+          "line": 39
+        },
+        {
+          "contains": "MIN_REFERENCE_DAYS =",
+          "file": "chrome_ai/wdfw_capture_history.py",
+          "line": 40
+        },
+        {
+          "contains": "MIN_COVERAGE_FRACTION =",
+          "file": "chrome_ai/wdfw_capture_history.py",
+          "line": 41
+        }
+      ],
+      "value": {
+        "consecutive_valid_captures_required": 3,
+        "min_coverage_fraction": 0.5,
+        "min_reference_days": 4,
+        "minimum_span_hours": 24,
+        "scoring": "excluded_never_zero",
+        "state": "retracted_pending_review",
+        "validity_criteria": [
+          "V1",
+          "V2",
+          "V3",
+          "V4",
+          "V5",
+          "V6"
+        ]
+      }
+    },
+    "source_revisions": {
+      "meaning": "The same day with different valid values or sampling classifications across captures is quarantined as a conflict; earlier observations are never overwritten.",
+      "sources": [
+        {
+          "contains": "Source revisions",
+          "file": "docs/PROSPECTIVE_2027_EVALUATION.md",
+          "line": 13
+        },
+        {
+          "contains": "\"source_revision_conflict\"",
+          "file": "chrome_ai/wdfw_prospective_eval.py",
+          "line": 307
+        }
+      ],
+      "value": "source_revision_conflict_quarantined_until_manual_review_no_auto_overwrite"
+    },
+    "target": {
+      "meaning": "WDFW retained Chinook per sampled angler for August 1-31, 2027; not a catch probability.",
+      "sources": [
+        {
+          "contains": "**Primary target:**",
+          "file": "docs/ML_OPERATIONS_ROADMAP.md",
+          "line": 21
+        },
+        {
+          "contains": "August 1",
+          "file": "docs/PROSPECTIVE_2027_EVALUATION.md",
+          "line": 7
+        },
+        {
+          "contains": "FIRST_DATE =",
+          "file": "chrome_ai/wdfw_prospective_eval.py",
+          "line": 31
+        },
+        {
+          "contains": "LAST_DATE =",
+          "file": "chrome_ai/wdfw_prospective_eval.py",
+          "line": 32
+        }
+      ],
+      "target_days": {
+        "first": "2027-08-01",
+        "last": "2027-08-31"
+      },
+      "value": "sampled_legal_retained_chinook_per_sampled_angler"
+    }
+  },
+  "owner_decisions": [
+    {
+      "decided_at_utc": null,
+      "decided_by": null,
+      "decision_commit": null,
+      "frozen_context": [
+        {
+          "contains": "Explicit `scoring_approved=false`",
+          "file": "docs/PROSPECTIVE_2027_EVALUATION.md",
+          "line": 17
+        },
+        {
+          "contains": "Evaluate MAE and skill",
+          "file": "docs/ML_OPERATIONS_ROADMAP.md",
+          "line": 57
+        }
+      ],
+      "id": "OD-1",
+      "must_be_decided_before": "2027-07-25",
+      "options": [
+        {
+          "description": "Mean over eligible paired days of |baseline - observed| minus |model - observed| (CPUE units).",
+          "id": "A",
+          "label": "pooled_mae_difference",
+          "tradeoffs": "Same pair-wise quantity the stored diagnostic already holds; dominated by high-CPUE days; daily errors are serially dependent."
+        },
+        {
+          "description": "1 - MAE(model) / MAE(baseline) over eligible paired days.",
+          "id": "B",
+          "label": "pooled_mae_skill",
+          "tradeoffs": "Comparable with the historical skill figures; undefined when baseline MAE is 0 and unstable when it is small."
+        },
+        {
+          "description": "Fraction of eligible paired days on which the model's absolute error is smaller than the baseline's (ties reported separately).",
+          "id": "C",
+          "label": "paired_win_fraction",
+          "tradeoffs": "Insensitive to outliers; ignores error magnitude."
+        },
+        {
+          "description": "Rank correlation between predicted and observed values across eligible paired days, reported next to the baseline's.",
+          "id": "D",
+          "label": "rank_agreement",
+          "tradeoffs": "Measures day-ranking usefulness; the seasonal baseline is smooth and may yield ties or little variation."
+        },
+        {
+          "description": "No confirmatory metric: A-D are reported as descriptive statistics with no success criterion.",
+          "id": "E",
+          "label": "descriptive_only",
+          "tradeoffs": "Cannot support a skill claim; removes the risk of choosing a metric after seeing outcomes."
+        }
+      ],
+      "question": "Which single quantity is the confirmatory primary metric (if any)?",
+      "status": "OWNER DECISION REQUIRED",
+      "topic": "primary_metric",
+      "value": null
+    },
+    {
+      "decided_at_utc": null,
+      "decided_by": null,
+      "decision_commit": null,
+      "frozen_context": [
+        {
+          "contains": "same-date frozen seasonal baseline",
+          "file": "docs/ML_OPERATIONS_ROADMAP.md",
+          "line": 57
+        }
+      ],
+      "id": "OD-2",
+      "options": [
+        {
+          "description": "Only the baseline stored in each issued row.",
+          "id": "A",
+          "label": "stored_baseline_only",
+          "tradeoffs": "Cannot be tuned after the fact; offers one comparator."
+        },
+        {
+          "description": "The owner lists additional comparators now; each must be computable from information available before issuance and be written down before outcomes exist.",
+          "id": "B",
+          "label": "pre_listed_additional",
+          "tradeoffs": "More context; each added comparator is another comparison to account for."
+        },
+        {
+          "description": "Report the model's errors without a comparator.",
+          "id": "C",
+          "label": "none_declared_comparator_free",
+          "tradeoffs": "Cannot judge skill."
+        }
+      ],
+      "question": "Are any comparators beyond the stored fixed seasonal baseline reported, and which?",
+      "status": "OWNER DECISION REQUIRED",
+      "topic": "secondary_comparators",
+      "value": null
+    },
+    {
+      "decided_at_utc": null,
+      "decided_by": null,
+      "decision_commit": null,
+      "frozen_context": [
+        {
+          "contains": "A 0-pair evaluation has **null**",
+          "file": "docs/PROSPECTIVE_2027_EVALUATION.md",
+          "line": 17
+        },
+        {
+          "contains": "pair = bool(pred and obs",
+          "file": "chrome_ai/wdfw_prospective_eval.py",
+          "line": 297
+        }
+      ],
+      "id": "OD-3",
+      "must_be_decided_before": "2027-07-25",
+      "options": [
+        {
+          "description": "A fixed integer N of eligible paired days (owner supplies N, 1..31).",
+          "id": "A",
+          "label": "absolute_count",
+          "tradeoffs": "Simple; ignores clustering in time."
+        },
+        {
+          "description": "A fraction of the 31 target days (owner supplies the fraction).",
+          "id": "B",
+          "label": "fraction_of_target_days",
+          "tradeoffs": "Scales with the window; equivalent to a count."
+        },
+        {
+          "description": "A count N plus a minimum number of distinct calendar weeks with at least one pair (owner supplies both).",
+          "id": "C",
+          "label": "count_and_spread",
+          "tradeoffs": "Guards against a result resting on one run period; adds a second threshold."
+        },
+        {
+          "description": "No minimum; every report states the number of pairs and is labelled inconclusive or descriptive.",
+          "id": "D",
+          "label": "no_minimum_always_labelled",
+          "tradeoffs": "Never withholds a result; relies on the reader to weigh small samples."
+        }
+      ],
+      "question": "What minimum number of eligible paired days is required before any comparative statement is made, and what is reported below it?",
+      "required_values": [
+        "N or fraction",
+        "reporting label when below the minimum"
+      ],
+      "status": "OWNER DECISION REQUIRED",
+      "topic": "minimum_eligible_observations",
+      "value": null
+    },
+    {
+      "decided_at_utc": null,
+      "decided_by": null,
+      "decision_commit": null,
+      "frozen_context": [
+        {
+          "contains": "valid-looking row in an agency table",
+          "file": "docs/PROSPECTIVE_2027_EVALUATION.md",
+          "line": 11
+        },
+        {
+          "contains": "regulation_status = not_verified_for_fishing_date",
+          "file": "docs/ML_OPERATIONS_ROADMAP.md",
+          "line": 25
+        },
+        {
+          "contains": "No independently reviewed 2027 regulation calendar yet",
+          "file": "chrome_ai/wdfw_prospective_eval.py",
+          "line": 148
+        }
+      ],
+      "id": "OD-4",
+      "options": [
+        {
+          "description": "Archive official WDFW fishing-rule notices and emergency rules as SHA-256-verified captures and require a matching rule for each day.",
+          "id": "A",
+          "label": "archived_official_rule_notices",
+          "tradeoffs": "Official and independent of the catch table; needs a capture process and a reading rule for each notice."
+        },
+        {
+          "description": "A reviewer confirms each day from two independent official sources and records both.",
+          "id": "B",
+          "label": "two_source_manual_check",
+          "tradeoffs": "Flexible; labour-intensive and subjective unless the record format is fixed."
+        },
+        {
+          "description": "Verify only days where a closure or restriction applies; other days stay 'unverified regulations'.",
+          "id": "C",
+          "label": "closure_days_only",
+          "tradeoffs": "Less work; unclosed days can never be called verified."
+        },
+        {
+          "description": "No verification: every result is reported as 'unverified regulations' and scoring_approved stays false.",
+          "id": "D",
+          "label": "no_verification_claims_scoped",
+          "tradeoffs": "No new process; no official skill claim is possible."
+        }
+      ],
+      "question": "What independent evidence is required to treat a day's Chinook retention status as verified (removing 'unverified regulations')?",
+      "status": "OWNER DECISION REQUIRED",
+      "topic": "retention_rule_evidence",
+      "value": null
+    },
+    {
+      "decided_at_utc": null,
+      "decided_by": null,
+      "decision_commit": null,
+      "frozen_context": [
+        {
+          "contains": "source_revision_conflict",
+          "file": "docs/PROSPECTIVE_2027_EVALUATION.md",
+          "line": 13
+        },
+        {
+          "contains": "A day is **retracted** only after",
+          "file": "docs/SHADOW_FORECAST_INTEGRITY.md",
+          "line": 66
+        }
+      ],
+      "id": "OD-5",
+      "options": [
+        {
+          "description": "The owner decides each case from the archived captures only (model and baseline values hidden) and commits a written record before any scores are recomputed.",
+          "id": "A",
+          "label": "owner_blind_record",
+          "tradeoffs": "Cheap; a single reviewer."
+        },
+        {
+          "description": "Two reviewers decide independently, blind to model values; disagreements are listed and the day stays excluded.",
+          "id": "B",
+          "label": "two_reviewers_blind",
+          "tradeoffs": "Stronger; needs a second person."
+        },
+        {
+          "description": "Fixed rules only (first capture wins or conflict days stay excluded permanently); no human override.",
+          "id": "C",
+          "label": "rules_only_no_override",
+          "tradeoffs": "No discretion to bias; may exclude usable days."
+        },
+        {
+          "description": "The owner decides with all values visible.",
+          "id": "D",
+          "label": "unblinded_owner",
+          "tradeoffs": "Fastest; allows outcome-aware choices."
+        }
+      ],
+      "question": "Who resolves quarantined conflicts (revisions, retractions, incomplete captures), by what record, and are they blind to model values?",
+      "required_values": [
+        "reviewer(s)",
+        "blinding",
+        "record format and location",
+        "time limit per conflict"
+      ],
+      "status": "OWNER DECISION REQUIRED",
+      "topic": "conflict_resolution_and_review",
+      "value": null
+    },
+    {
+      "decided_at_utc": null,
+      "decided_by": null,
+      "decision_commit": null,
+      "frozen_context": [
+        {
+          "contains": "coverage/CI caveats",
+          "file": "docs/ML_OPERATIONS_ROADMAP.md",
+          "line": 58
+        }
+      ],
+      "id": "OD-6",
+      "options": [
+        {
+          "description": "Block bootstrap over consecutive paired days (owner fixes block length, resamples and interval level).",
+          "id": "A",
+          "label": "block_bootstrap_days",
+          "tradeoffs": "Respects serial dependence; few blocks with few days."
+        },
+        {
+          "description": "Paired sign test or signed-rank test on daily error differences (owner fixes the test and alpha).",
+          "id": "B",
+          "label": "paired_sign_or_signed_rank",
+          "tradeoffs": "Simple; assumes exchangeable days."
+        },
+        {
+          "description": "Permutation test that swaps model and baseline within date blocks.",
+          "id": "C",
+          "label": "date_block_permutation",
+          "tradeoffs": "Weaker assumptions; needs a block definition."
+        },
+        {
+          "description": "No interval; publish the full per-day paired table.",
+          "id": "D",
+          "label": "descriptive_no_interval",
+          "tradeoffs": "No distributional assumption; no inference."
+        },
+        {
+          "description": "Another method specified in full before July 25, 2027.",
+          "id": "E",
+          "label": "other_owner_specified",
+          "tradeoffs": "Must be unambiguous and computable from stored records."
+        }
+      ],
+      "question": "How is uncertainty of the primary metric quantified, if at all?",
+      "required_values": [
+        "method",
+        "alpha or interval level",
+        "block length if any"
+      ],
+      "status": "OWNER DECISION REQUIRED",
+      "topic": "uncertainty_method",
+      "unit_of_analysis_note": "One season gives one year, so year-level inference is not available.",
+      "value": null
+    },
+    {
+      "decided_at_utc": null,
+      "decided_by": null,
+      "decision_commit": null,
+      "frozen_context": [
+        {
+          "contains": "no official prospective skill claim",
+          "file": "docs/PROSPECTIVE_2027_EVALUATION.md",
+          "line": 17
+        },
+        {
+          "contains": "Report first the 2027 prospective results",
+          "file": "docs/ML_OPERATIONS_ROADMAP.md",
+          "line": 58
+        }
+      ],
+      "id": "OD-7",
+      "options": [
+        {
+          "description": "The same private report (template in the protocol document) is produced whatever the outcome.",
+          "id": "A",
+          "label": "same_private_report_always",
+          "tradeoffs": "Internal record only."
+        },
+        {
+          "description": "As A, plus a public summary of the result in either direction; any publication still needs separate explicit owner authorization at that time.",
+          "id": "B",
+          "label": "private_report_plus_public_summary",
+          "tradeoffs": "Counters selective reporting; publication is a later decision."
+        },
+        {
+          "description": "No advance commitment.",
+          "id": "C",
+          "label": "no_commitment",
+          "tradeoffs": "Leaves reporting to later discretion."
+        }
+      ],
+      "question": "What is committed regardless of direction, and when?",
+      "status": "OWNER DECISION REQUIRED",
+      "topic": "negative_and_null_result_reporting",
+      "value": null
+    },
+    {
+      "decided_at_utc": null,
+      "decided_by": null,
+      "decision_commit": null,
+      "frozen_context": [
+        {
+          "contains": "The runner is allowed to process only",
+          "file": "docs/PROSPECTIVE_2027_EVALUATION.md",
+          "line": 19
+        },
+        {
+          "contains": "LAST_PROCESS_DAY =",
+          "file": "chrome_ai/wdfw_prospective_eval.py",
+          "line": 34
+        }
+      ],
+      "id": "OD-8",
+      "options": [
+        {
+          "description": "At the end of the evaluator window, 2028-03-31.",
+          "id": "A",
+          "label": "code_window_end",
+          "tradeoffs": "Allows late WDFW publication and revisions; long wait."
+        },
+        {
+          "description": "When all conflicts are adjudicated and OD-4 evidence is complete, with a dated freeze commit.",
+          "id": "B",
+          "label": "after_review_complete",
+          "tradeoffs": "Tied to the work; open-ended without a latest date."
+        },
+        {
+          "description": "A fixed date chosen now (owner supplies it).",
+          "id": "C",
+          "label": "fixed_calendar_date",
+          "tradeoffs": "Predictable; late data may be missed."
+        }
+      ],
+      "question": "When are the data and the protocol frozen for the primary analysis?",
+      "status": "OWNER DECISION REQUIRED",
+      "topic": "analysis_freeze_date",
+      "value": null
+    },
+    {
+      "decided_at_utc": null,
+      "decided_by": null,
+      "decision_commit": null,
+      "frozen_context": [
+        {
+          "contains": "rank-of-day usefulness",
+          "file": "docs/ML_OPERATIONS_ROADMAP.md",
+          "line": 57
+        }
+      ],
+      "id": "OD-9",
+      "options": [
+        {
+          "description": "Only analyses written in the sealed protocol.",
+          "id": "A",
+          "label": "protocol_only",
+          "tradeoffs": "No forking paths; less to learn."
+        },
+        {
+          "description": "Others allowed if committed to the repository with a timestamp before they are run and labelled exploratory in every report.",
+          "id": "B",
+          "label": "exploratory_labelled_logged",
+          "tradeoffs": "Flexible; the owner must keep the log honest."
+        },
+        {
+          "description": "No restriction.",
+          "id": "C",
+          "label": "unrestricted",
+          "tradeoffs": "No protection against outcome-driven choices."
+        }
+      ],
+      "question": "What analyses beyond the protocol are allowed, and how are they labelled?",
+      "status": "OWNER DECISION REQUIRED",
+      "topic": "exploratory_analysis_policy",
+      "value": null
+    },
+    {
+      "decided_at_utc": null,
+      "decided_by": null,
+      "decision_commit": null,
+      "frozen_context": [
+        {
+          "contains": "**`approved_scoring_rows = 0`**",
+          "file": "docs/PROSPECTIVE_2027_EVALUATION.md",
+          "line": 34
+        },
+        {
+          "contains": "Next work:",
+          "file": "docs/PROSPECTIVE_2027_EVALUATION.md",
+          "line": 36
+        }
+      ],
+      "id": "OD-10",
+      "options": [
+        {
+          "description": "Build a reviewed, append-only approval workflow (schema change; the reconstructed schema currently forbids scoring_approved=true).",
+          "id": "A",
+          "label": "append_only_approval_workflow",
+          "tradeoffs": "In-database record; needs migration and tests."
+        },
+        {
+          "description": "Record approvals as signed commits in the private repository and compute approved scores offline from a verified backup.",
+          "id": "B",
+          "label": "approvals_outside_database",
+          "tradeoffs": "No schema change; two systems to reconcile."
+        },
+        {
+          "description": "Never promote; everything stays a provisional diagnostic.",
+          "id": "C",
+          "label": "never_promote",
+          "tradeoffs": "Simplest; no official claim possible."
+        }
+      ],
+      "question": "How would a day or season ever move from provisional diagnostic to approved scoring?",
+      "status": "OWNER DECISION REQUIRED",
+      "topic": "scoring_approval_mechanism",
+      "value": null
+    }
+  ],
+  "preregistered": false,
+  "status": "DRAFT_AWAITING_OWNER_DECISIONS"
+}
