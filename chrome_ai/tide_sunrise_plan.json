@@ -1,0 +1,78 @@
+{
+  "plan_id": "tide-sunrise-retrospective/1",
+  "issue": "bezzantsam/chrome-ai#14",
+  "status": "preregistered_retrospective_research_only",
+  "population": {
+    "source": "wdfw_retained_chinook_cpue",
+    "selection": "chrome_ai.provisional_eval.select_audited_august(view, qa, 'chinook')",
+    "holdout_years": "expanding_year_folds(min_train_years=2); folds need >=15 train rows and >=3 test rows",
+    "max_year": 2026,
+    "frozen_2027_outcomes_used": false
+  },
+  "model": {
+    "estimator": "chrome_ai.benchmark.make_models()['ridge']",
+    "alpha": 10.0,
+    "prediction_floor": 0.0,
+    "tuning": "none"
+  },
+  "astronomy": {
+    "primary_tide_station": "9439040",
+    "sensitivity_tide_station": "9439011",
+    "tide_kind": "astronomical_hilo_predictions",
+    "tide_time_zone": "lst_ldt",
+    "sunrise_algorithm": "legacy sunrise_ridge_ablation.sunrise_local_astoria (46.1879N, 123.8313W, PDT)",
+    "sunrise_cross_check": "NOAA/Meeus solar position, must agree within 2 minutes",
+    "window_minutes": 60,
+    "boundary_minutes": 5,
+    "fixed_clock_anchor_minutes_local": 375,
+    "max_bracketing_gap_minutes": 540
+  },
+  "variants": {
+    "season_only": ["august_day"],
+    "control": ["august_day", "tide_high_ft", "tide_low_ft", "tide_range_ft"],
+    "fixed_clock_phase": ["control", "tide_phase_cos_fixed", "tide_phase_sin_fixed"],
+    "sunrise_clock": ["control", "sunrise_minutes"],
+    "sunrise_phase": ["control", "tide_phase_cos_sunrise", "tide_phase_sin_sunrise"],
+    "daily_double_flags": ["control", "high_within_60m", "low_within_60m"],
+    "sunrise_phase_x_range": [
+      "control", "tide_phase_cos_sunrise", "tide_phase_sin_sunrise",
+      "cos_sunrise_x_range", "sin_sunrise_x_range"
+    ]
+  },
+  "primary_contrasts": [
+    ["control", "sunrise_phase"],
+    ["control", "daily_double_flags"],
+    ["control", "sunrise_phase_x_range"]
+  ],
+  "secondary_contrasts": [
+    ["control", "season_only"],
+    ["control", "fixed_clock_phase"],
+    ["control", "sunrise_clock"],
+    ["fixed_clock_phase", "sunrise_phase"]
+  ],
+  "inference": {
+    "metric": "mean absolute error of retained Chinook per sampled angler, identical held-out days",
+    "unit_of_inference": "held-out calendar year",
+    "ci": "year-cluster bootstrap of pooled relative MAE gain, percentile 95%",
+    "bootstrap_replicates": 10000,
+    "bootstrap_seed": 20261114,
+    "test": "exact two-sided sign-flip test on year-level MAE differences",
+    "multiple_testing": "Holm across the three primary contrasts only",
+    "alpha_family": 0.05,
+    "screen": "chrome_ai.feature_policy.screen_forward_year_ablation defaults (median gain >= 2%, >= 60% of years better)"
+  },
+  "decision_rule": "A variant is reported as exploratory-supported only if ALL hold: Holm-adjusted p < 0.05; bootstrap CI of pooled relative MAE gain excludes 0; the feature_policy screen passes; the pooled gain is positive in both August halves (days 1-15, 16-31) and in both halves of the held-out years. Otherwise the report states no supported incremental benefit. Nothing here selects a production model.",
+  "robustness": {
+    "leave_one_year_out": true,
+    "august_halves": "days 1-15 and 16-31",
+    "tide_range_terciles": "cut points from tide_range_ft of the eligible sample dates (outcome-free)",
+    "holdout_year_halves": "earlier half versus later half of the held-out years",
+    "boundary_sensitivity": "rescore on days with no window flag within +/-5 minutes of the 60-minute cutoff",
+    "station_sensitivity": "recompute sunrise-aligned features from the 9439011 Hammond predictions, control columns unchanged",
+    "sunrise_sensitivity": "recompute flags with the NOAA/Meeus sunrise and count disagreements"
+  },
+  "descriptive_not_skill": [
+    "mean retained CPUE by sunrise alignment category (HIGH, LOW, NEITHER within 60 minutes) with year-cluster bootstrap CIs",
+    "mean out-of-sample control Ridge residual by the same categories"
+  ]
+}
