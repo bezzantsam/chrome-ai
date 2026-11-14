@@ -345,3 +345,297 @@ def test_committed_synthetic_examples_satisfy_the_contract_and_are_labelled_synt
         doc = json.loads(file.read_text())
         assert ops.validate_snapshot(doc) == [] and doc["origin"] == "synthetic_fixture"
     assert json.loads(files[1].read_text())["forecasts"]["state"] == "no_valid_forecast"
+
+
+# ============================================================ review #5904558849 ====
+# (1) protocol seal integrity ------------------------------------------------------------------------------------------------
+def _sealed_protocol(tmp_path: Path, *, preregistered=True, decisions=None, name="protocol.json") -> Path:
+    path = tmp_path / name
+    path.write_text(json.dumps({"status": "PREREGISTERED" if preregistered else "DRAFT_AWAITING_OWNER_DECISIONS", "preregistered": preregistered,
+                                "owner_decisions": decisions if decisions is not None else [{"id": "OD-1", "topic": "metric", "status": "RESOLVED"}]}, indent=1))
+    return path
+
+
+def _seal(path: Path, digest: str | None = None, name: str | None = None) -> Path:
+    seal = path.with_suffix(".json.sha256")
+    seal.write_text(f"{digest or hashlib.sha256(path.read_bytes()).hexdigest()}  {name or path.name}\n")
+    return seal
+
+
+def test_a_verified_seal_is_the_only_way_to_show_sealed_and_preregistered(tmp_path):
+    path = _sealed_protocol(tmp_path)
+    assert ops.protocol_state(path)["state"] == "invalid_seal"                    # claims preregistered but no seal: fail closed
+    assert ops.protocol_state(path)["sealed"] is False and ops.protocol_state(path)["preregistered"] is False
+    _seal(path)
+    state = ops.protocol_state(path)
+    assert state["state"] == "read" and state["seal_state"] == "valid" and state["sealed"] is True and state["preregistered"] is True and state["problems"] == []
+
+
+def test_a_protocol_edited_after_sealing_is_an_explicit_invalid_seal_not_sealed(tmp_path):
+    path = _sealed_protocol(tmp_path)
+    _seal(path)
+    path.write_text(path.read_text().replace('"RESOLVED"', '"CHANGED AFTER THE SEAL"'))
+    state = ops.protocol_state(path)
+    assert state["state"] == "invalid_seal" and state["seal_state"] == "mismatch"
+    assert state["sealed"] is False and state["preregistered"] is False
+    assert any("changed after it was sealed" in p for p in state["problems"])
+
+
+@pytest.mark.parametrize("content", ["", "\n", "0" * 64, "0" * 64 + "  protocol.json", "z" * 64 + "  protocol.json\n", "A" * 64 + "  protocol.json\n",
+                                     "{digest}  other.json\n", "{digest} protocol.json\n", "{digest}  protocol.json\nextra\n", "{digest}  ../protocol.json\n", "\x00" * 10])
+def test_forged_or_malformed_seals_fail_closed(tmp_path, content):
+    path = _sealed_protocol(tmp_path)
+    path.with_suffix(".json.sha256").write_text(content.replace("{digest}", hashlib.sha256(path.read_bytes()).hexdigest()))
+    state = ops.protocol_state(path)
+    assert state["state"] == "invalid_seal" and state["sealed"] is False and state["preregistered"] is False and state["problems"]
+
+
+def test_a_seal_that_is_a_symlink_a_directory_or_oversized_is_invalid(tmp_path):
+    path = _sealed_protocol(tmp_path)
+    real = tmp_path / "real.seal"
+    real.write_text(f"{hashlib.sha256(path.read_bytes()).hexdigest()}  protocol.json\n")
+    seal = path.with_suffix(".json.sha256")
+    seal.symlink_to(real)
+    assert ops.protocol_state(path)["seal_state"] == "invalid_format" and ops.protocol_state(path)["sealed"] is False
+    seal.unlink()
+    seal.write_text("a" * 5000)
+    assert ops.protocol_state(path)["seal_state"] == "invalid_format"
+    seal.unlink()
+    seal.mkdir()
+    assert ops.protocol_state(path)["seal_state"] == "invalid_format" and ops.protocol_state(path)["sealed"] is False
+
+
+def test_a_valid_seal_cannot_hide_unresolved_decisions_or_a_protocol_that_is_not_preregistered(tmp_path):
+    open_ = _sealed_protocol(tmp_path, decisions=[{"id": "OD-1", "topic": "m", "status": ops.PROTOCOL_UNRESOLVED}], name="a.json")
+    _seal(open_)
+    state = ops.protocol_state(open_)
+    assert state["sealed"] is False and state["preregistered"] is False and state["state"] == "invalid_seal" and state["unresolved_decisions"] == ["OD-1"]
+    draft = _sealed_protocol(tmp_path, preregistered=False, name="b.json")
+    _seal(draft)
+    assert ops.protocol_state(draft)["sealed"] is False and ops.protocol_state(draft)["state"] == "invalid_seal"
+
+
+def test_unreadable_or_wrong_shape_protocols_fail_closed_without_raising(tmp_path):
+    for text in ("{not json", "[]", "{}", '{"owner_decisions": 5}', '{"owner_decisions": [{"id": "OD-1"}]}'):
+        bad = tmp_path / "x.json"
+        bad.write_text(text)
+        _seal(bad)
+        state = ops.protocol_state(bad)
+        assert state["state"] == "invalid_protocol" and state["sealed"] is False and state["preregistered"] is False and state["problems"], text
+
+
+def test_a_snapshot_cannot_carry_sealed_without_a_verified_seal(world):
+    base = build(world)
+
+    def problems(edit):
+        doc = deepcopy(base)
+        edit(doc["provisional_2027"]["protocol"])
+        doc["content_sha256"] = ops.content_sha256(doc)
+        return ops.validate_snapshot(doc)
+
+    assert any("seal verifies" in p for p in problems(lambda p: p.update(sealed=True, seal_state="absent", state="read")))
+    assert any("without a verified seal" in p for p in problems(lambda p: p.update(preregistered=True, sealed=False)))
+    assert any("fail closed" in p for p in problems(lambda p: p.update(state="invalid_seal", sealed=False, preregistered=False, problems=[])))
+    assert any("fail closed" in p for p in problems(lambda p: p.update(state="invalid_seal", sealed=True, preregistered=True, problems=["x"], seal_state="valid")))
+
+
+def test_equivalent_to_scoring_protocol_from_pr21_when_it_is_present(tmp_path):
+    sp = pytest.importorskip("chrome_ai.scoring_protocol")          # PR #21; absent from this stack until it is integrated
+    scenarios = {
+        "draft_no_seal": (False, None), "claims_no_seal": (True, None), "valid": (True, "valid"), "edited_after_seal": (True, "edited"), "draft_with_stale_seal": (False, "stale"),
+    }
+    for name, (claims, mode) in scenarios.items():
+        path = _sealed_protocol(tmp_path, preregistered=claims, name=f"{name}.json")
+        cfg = json.loads(path.read_text())
+        if mode in ("valid", "edited"):
+            _seal(path)
+        if mode == "edited":
+            path.write_text(path.read_text() + " ")
+        if mode == "stale":
+            _seal(path, digest="1" * 64)
+        theirs = sp.seal_problems(cfg, path, path.with_suffix(".json.sha256"))
+        mine_state = ops.seal_state(path)[0]
+        mine_bad = mine_state in ("mismatch", "invalid_format") or (mine_state == "absent" and claims)
+        assert bool(theirs) == mine_bad, (name, theirs, mine_state)
+    # the real protocol file of PR #21: with no seal and unresolved decisions it is neither sealed nor preregistered
+    real = ops.protocol_state(Path(sp.CONFIG))
+    assert real["sealed"] is False and real["preregistered"] is False and real["unresolved_decisions"]
+
+
+# (2) output path safety -----------------------------------------------------------------------------------------------------
+import os
+import subprocess
+
+
+def _git_repo(path: Path, ignore: str | None = ".private/\n") -> Path:
+    path.mkdir(parents=True)
+    subprocess.run(["git", "init", "-q", str(path)], check=True)
+    if ignore is not None:
+        (path / ".gitignore").write_text(ignore)
+    return path
+
+
+def _refused(out: Path, capsys=None):
+    with pytest.raises(ops.SnapshotError):
+        ops.check_output_path(out)
+    assert not out.exists()
+
+
+def test_the_documented_private_location_in_a_consuming_repo_is_accepted_and_created_private(tmp_path, capsys):
+    web = _git_repo(tmp_path / "chrome-ai-web")
+    out = web / ".private/ops/snapshot.json"
+    assert ops.main(["--out", str(out), "--outputs-dir", str(write_outputs(tmp_path / "o"))]) == 0
+    assert out.is_file() and (out.stat().st_mode & 0o777) == 0o600 and (out.parent.stat().st_mode & 0o777) == 0o700
+    status = subprocess.run(["git", "-C", str(web), "status", "--porcelain"], capture_output=True, text=True, check=True).stdout
+    assert "snapshot" not in status and ".private" not in status       # git does not see it
+
+
+def test_unsafe_destinations_are_refused_before_anything_is_written(tmp_path, capsys):
+    web = _git_repo(tmp_path / "web")
+    unsafe = [
+        web / "snapshot.json",                                  # in the working tree, not under .private
+        web / "public" / ".private" / "snapshot.json",          # under a public directory
+        web / "docs" / ".private" / "snapshot.json",
+        web / ".private" / "ops" / "snapshot.txt",              # not *.json
+        ROOT / "docs/ops/private-ledger.json",                  # inside this repository
+        ROOT / ".private/ops/snapshot.json",                    # even a .private directory inside this repository
+        ROOT / "tests/snapshot.json",
+        tmp_path / "loose" / "snapshot.json",                   # not under .private at all
+        Path("/tmp") / "ops-snapshot-unsafe.json",
+    ]
+    for out in unsafe:
+        _refused(out)
+    assert not (web / "public").exists() and not (web / "docs").exists() and not (tmp_path / "loose").exists()
+    for out in unsafe[:3]:
+        assert ops.main(["--out", str(out)]) == 2
+        assert "refused" in capsys.readouterr().err
+
+
+def test_a_consuming_repo_that_does_not_ignore_private_or_that_tracks_the_file_is_refused(tmp_path):
+    no_ignore = _git_repo(tmp_path / "no-ignore", ignore=None)
+    _refused(no_ignore / ".private/ops/snapshot.json")
+    assert not (no_ignore / ".private").exists()
+    tracked = _git_repo(tmp_path / "tracked")
+    target = tracked / ".private/ops/snapshot.json"
+    target.parent.mkdir(parents=True)
+    target.write_text("{}")
+    subprocess.run(["git", "-C", str(tracked), "add", "-f", ".private/ops/snapshot.json"], check=True)
+    target.unlink()
+    with pytest.raises(ops.SnapshotError, match="tracked"):
+        ops.check_output_path(target)
+
+
+def test_symlinks_cannot_redirect_the_write(tmp_path):
+    web = _git_repo(tmp_path / "web")
+    victim = tmp_path / "victim.json"
+    victim.write_text("precious")
+    (web / ".private/ops").mkdir(parents=True)
+    # symlinked final file (existing target and dangling)
+    final = web / ".private/ops/snapshot.json"
+    final.symlink_to(victim)
+    with pytest.raises(ops.SnapshotError, match="symlink"):
+        ops.check_output_path(final)
+    dangling = web / ".private/ops/dangling.json"
+    dangling.symlink_to(tmp_path / "nowhere.json")
+    with pytest.raises(ops.SnapshotError, match="symlink"):
+        ops.check_output_path(dangling)
+    assert victim.read_text() == "precious" and not (tmp_path / "nowhere.json").exists()
+    # symlinked parent that points into this repository, and one that points at a docs directory
+    into_repo = tmp_path / "into-repo"
+    into_repo.symlink_to(ROOT / "docs")
+    for link_out in (into_repo / "snapshot.json", into_repo / ".private" / "snapshot.json"):
+        _refused(link_out)
+    assert not (ROOT / "docs/snapshot.json").exists() and not (ROOT / "docs/.private").exists()
+    # a ".private" that is really a symlink to a public directory
+    (web / "public").mkdir()
+    (web / "link").symlink_to(web / "public")
+    _refused(web / "link" / "snapshot.json")
+    fake_private = tmp_path / "w2"
+    _git_repo(fake_private)
+    (fake_private / "docs").mkdir()
+    (fake_private / ".private").rmdir() if (fake_private / ".private").exists() else None
+    (fake_private / ".private").symlink_to(fake_private / "docs")
+    _refused(fake_private / ".private" / "snapshot.json")
+    assert list((fake_private / "docs").iterdir()) == []
+
+
+def test_exclusive_creation_is_kept_and_a_race_on_the_parent_is_refused(tmp_path):
+    web = _git_repo(tmp_path / "web")
+    out = web / ".private/ops/snapshot.json"
+    target = ops.check_output_path(out)
+    ops.write_new_private_file(target, "one")
+    with pytest.raises(FileExistsError):
+        ops.write_new_private_file(target, "two")
+    assert out.read_text() == "one"
+    # a symlink swapped in between check and write is not followed
+    victim = tmp_path / "victim.json"
+    swapped = web / ".private/ops/swapped.json"
+    swapped.symlink_to(victim)
+    with pytest.raises(FileExistsError):
+        ops.write_new_private_file(swapped, "x")
+    assert not victim.exists()
+
+
+# (3) frozen model enforcement -----------------------------------------------------------------------------------------------
+def test_a_private_ledger_snapshot_must_use_the_pinned_frozen_model(world):
+    with pytest.raises(ops.SnapshotError, match="pinned frozen model"):
+        ops.build_snapshot(now=NOW, as_of=AS_OF, ledger=world.snapshot, model_sha=world.model_sha, origin="private_ledger")
+    with pytest.raises(ops.SnapshotError, match="pinned frozen model"):
+        ops.build_snapshot(now=NOW, as_of=AS_OF, ledger=None, model_sha="ab" * 32, origin="private_ledger")
+    ok = ops.build_snapshot(now=NOW, as_of=AS_OF, ledger=None, origin="private_ledger")
+    assert ok["origin"] == "private_ledger" and ok["model_identity"]["model_sha256"] == MODEL_SHA == ok["model_identity"]["pinned_sha256"]
+    assert "synthetic_notice" not in ok
+
+
+def test_the_validator_rejects_a_private_snapshot_edited_to_another_model_even_if_it_forges_its_own_pin(world):
+    ok = ops.build_snapshot(now=NOW, as_of=AS_OF, ledger=None, origin="private_ledger")
+
+    def problems(edit):
+        doc = deepcopy(ok)
+        edit(doc["model_identity"])
+        doc["content_sha256"] = ops.content_sha256(doc)
+        return ops.validate_snapshot(doc)
+
+    other = "cd" * 32
+    assert any("pinned frozen model" in p for p in problems(lambda m: m.update(model_sha256=other, pin_matches_code=False)))
+    assert any("pinned frozen model" in p for p in problems(lambda m: m.update(model_sha256=other, pinned_sha256=other, pin_matches_code=True)))   # forged pin
+    assert any("pinned frozen model" in p for p in problems(lambda m: m.update(pin_matches_code=False)))
+    assert problems(lambda m: None) == []
+
+
+def test_synthetic_fixtures_may_use_synthetic_hashes_but_must_say_so_and_cannot_hide_a_real_ledger(world):
+    doc = build(world)
+    assert doc["origin"] == "synthetic_fixture" and doc["model_identity"]["model_sha256"] == world.model_sha != MODEL_SHA
+    assert doc["synthetic_notice"] == ops.SYNTHETIC_NOTICE and ops.validate_snapshot(doc) == []
+    stripped = {k: v for k, v in doc.items() if k != "synthetic_notice"}
+    assert any("top-level keys" in p for p in ops.validate_snapshot(stripped))
+    wrong = {**doc, "synthetic_notice": "fine"}
+    wrong["content_sha256"] = ops.content_sha256(wrong)
+    assert any("synthetic notice" in p for p in ops.validate_snapshot(wrong))
+    real_claiming = {**ops.build_snapshot(now=NOW, as_of=AS_OF, ledger=None, origin="private_ledger"), "synthetic_notice": ops.SYNTHETIC_NOTICE}
+    assert any("top-level keys" in p for p in ops.validate_snapshot(real_claiming))
+    # a ledger that stores the frozen model, or issuances made with it, is real and cannot be labelled synthetic
+    stored = world.copy_snapshot()
+    stored.artifacts[MODEL_SHA] = b"stand-in bytes"
+    with pytest.raises(ops.SnapshotError, match="cannot be labelled synthetic"):
+        ops.build_snapshot(now=NOW, as_of=AS_OF, ledger=stored, model_sha=world.model_sha, origin="synthetic_fixture")
+    issued = world.copy_snapshot()
+    issued.issuances[0] = {**issued.issuances[0], "model_sha256": MODEL_SHA}
+    with pytest.raises(ops.SnapshotError, match="cannot be labelled synthetic"):
+        ops.build_snapshot(now=NOW, as_of=AS_OF, ledger=issued, model_sha=world.model_sha, origin="synthetic_fixture")
+
+
+def test_the_command_line_can_never_produce_a_synthetic_or_other_model_snapshot(tmp_path, capsys):
+    for flag in (["--origin", "synthetic_fixture"], ["--model-sha", "ab" * 32]):
+        with pytest.raises(SystemExit):
+            ops.main(["--out", str(tmp_path / ".private/ops/x.json"), *flag])
+    capsys.readouterr()
+
+
+def test_inside_this_repository_is_refused_even_when_the_directory_is_gitignored(tmp_path):
+    fake = _git_repo(tmp_path / "chrome-ai-like")               # .private/ is ignored there, so only the "inside this repo" rule can refuse
+    out = fake / ".private/ops/snapshot.json"
+    assert ops.check_output_path(out) == out                    # accepted as a consuming repo ...
+    with pytest.raises(ops.SnapshotError, match="chrome-ai working tree"):
+        ops.check_output_path(out, repo_root=fake)              # ... refused when it is the repository being exported from
+    assert not (fake / ".private").exists()

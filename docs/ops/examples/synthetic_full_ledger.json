@@ -1,7 +1,7 @@
 {
  "as_of": "2027-08-12",
  "classification": "PRIVATE RESEARCH | NOT FOR PUBLICATION | UNAPPROVED",
- "content_sha256": "9de589005fd1b559cf57f43a4ce3092578ec96f5ecb909a5b2e73bb761eee25b",
+ "content_sha256": "828c32ebedf7cc3ba14deedb8709e5aad0b043f7b33582bb5851ae494f11a91d",
  "forecasts": {
   "approved_for_public": false,
   "days": [
@@ -639,6 +639,8 @@
   "protocol": {
    "decisions": [],
    "preregistered": false,
+   "problems": [],
+   "seal_state": "unchecked",
    "sealed": false,
    "state": "protocol_file_absent",
    "unresolved_decisions": []
@@ -670,5 +672,6 @@
   ],
   "format": "chrome-ai-model-registry-v1",
   "source_sha256": "ce3c1cc672b09b37907f68f816f132e89f8aa1bc42598d49fab104f2c0e44edc"
- }
+ },
+ "synthetic_notice": "SYNTHETIC FIXTURE: artificial data for tests and layout work; never produced from the real ledger or the frozen model."
 }

@@ -25,8 +25,10 @@ import csv
 from datetime import date, datetime, timedelta, timezone
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
+import sys
 
 from . import model_registry
 from . import shadow_ledger_audit as audit
@@ -292,18 +294,76 @@ def forecasts(ledger: audit.LedgerSnapshot | None, report: dict | None, anchors:
 
 # ------------------------------------------------------------------------------------------ provisional 2027 ----
 
+SEAL_LINE = re.compile(r"([0-9a-f]{64})  ([^\s/\\]+)\n?")     # exactly what scoring_protocol.seal() writes: "<sha256>  <file name>\n"
+MAX_SEAL_BYTES = 1024
+
+
+def _no_protocol(state: str, problems: list[str]) -> dict:
+    return {"state": state, "sealed": False, "preregistered": False, "seal_state": "unchecked", "unresolved_decisions": [], "decisions": [],
+            "problems": problems}
+
+
+def seal_state(path: Path) -> tuple[str, list[str]]:
+    """Checks the seal file against the protocol bytes. ('absent' | 'valid' | 'invalid_format' | 'mismatch', problems).
+
+    Compatible with ``scoring_protocol.seal`` / ``seal_problems`` (PR #21): the recorded digest must equal the SHA-256 of the exact
+    protocol bytes. Stricter on malformed input: anything that is not the exact two-field line #21 writes, a symlink, an oversized or
+    unreadable seal, or a seal naming a different file is "invalid_format", never "absent" and never "valid"."""
+    path = Path(path)
+    seal = path.with_suffix(".json.sha256")
+    if not seal.is_symlink() and not seal.exists():
+        return "absent", []
+    try:
+        if seal.is_symlink() or not seal.is_file() or seal.stat().st_size > MAX_SEAL_BYTES:
+            return "invalid_format", ["the seal is not a small regular file"]
+        match = SEAL_LINE.fullmatch(seal.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError):
+        return "invalid_format", ["the seal could not be read"]
+    if match is None or match.group(2) != path.name:
+        return "invalid_format", ["the seal is not '<sha256>  <protocol file name>'"]
+    if match.group(1) != _sha_file(path):
+        return "mismatch", ["the protocol file changed after it was sealed"]
+    return "valid", []
+
+
 def protocol_state(path: Path) -> dict:
+    """Seal and preregistration state of the 2027 scoring protocol. Fails closed: ``sealed`` / ``preregistered`` are True only when the
+    seal file records the SHA-256 of the exact protocol bytes, no owner decision is unresolved, the protocol claims PREREGISTERED, and
+    (when ``chrome_ai.scoring_protocol`` from PR #21 is importable and this is its own protocol file) it reports no drift. Any
+    inconsistency is the explicit state ``invalid_seal``; an unreadable protocol is ``invalid_protocol``. Never decides an owner decision."""
     path = Path(path)
     if not path.is_file():
-        return {"state": "protocol_file_absent", "sealed": False, "preregistered": False, "unresolved_decisions": [], "decisions": []}
-    cfg = json.loads(path.read_text())
-    decisions = [{"id": d["id"], "topic": d["topic"], "status": d["status"]} for d in cfg.get("owner_decisions", [])]
-    seal = path.with_suffix(".json.sha256")
-    sealed = seal.is_file()
+        return {**_no_protocol("protocol_file_absent", []), "problems": []}
+    try:
+        cfg = json.loads(path.read_text(encoding="utf-8"))
+        raw = cfg["owner_decisions"]
+        decisions = [{"id": str(d["id"]), "topic": str(d["topic"]), "status": str(d["status"])} for d in raw]
+        if not isinstance(cfg, dict) or not isinstance(raw, list):
+            raise TypeError("owner_decisions must be a list")
+    except (OSError, ValueError, KeyError, TypeError):
+        return _no_protocol("invalid_protocol", ["the protocol file could not be read as a protocol"])
     unresolved = [d["id"] for d in decisions if d["status"] == PROTOCOL_UNRESOLVED]
-    return {"state": "read", "status": cfg.get("status"), "file_sha256": _sha_file(path), "sealed": sealed and not unresolved,
-            "preregistered": bool(cfg.get("preregistered")) and sealed and not unresolved,
-            "unresolved_decisions": unresolved, "decisions": decisions}
+    claims = bool(cfg.get("preregistered")) or cfg.get("status") == "PREREGISTERED"
+    state, problems = seal_state(path)
+    if state == "absent" and claims:
+        problems = ["claims to be preregistered but has no seal"]
+    if state == "valid":
+        if unresolved:
+            problems.append("sealed while owner decisions are unresolved")
+        if not (cfg.get("preregistered") is True and cfg.get("status") == "PREREGISTERED"):
+            problems.append("sealed but does not state status PREREGISTERED with preregistered true")
+        try:
+            from . import scoring_protocol as sp           # PR #21; optional until it is in this stack
+        except ImportError:
+            sp = None
+        if sp is not None and path.resolve() == Path(sp.CONFIG).resolve():
+            problems.extend(f"drift: {p}" for p in sp.all_problems(cfg))
+    out = {"state": "read", "status": cfg.get("status"), "file_sha256": _sha_file(path), "seal_state": state,
+           "sealed": state == "valid" and not problems, "preregistered": state == "valid" and not problems and claims,
+           "unresolved_decisions": unresolved, "decisions": decisions, "problems": problems}
+    if problems:
+        out["state"] = "invalid_seal"
+    return out
 
 
 def provisional_2027(ledger: audit.LedgerSnapshot | None, report: dict | None, protocol: dict) -> dict:
@@ -344,6 +404,10 @@ def build_snapshot(*, repo_root: Path = ROOT, now: datetime, as_of: date | None 
     as_of = as_of or now.astimezone(audit.LOCAL_TZ).date()
     model_sha = model_sha or MODEL_SHA
     repo_root = Path(repo_root)
+    if origin == "private_ledger" and model_sha != MODEL_SHA:
+        raise SnapshotError("a private-ledger snapshot must use the pinned frozen model hash; a different model is only allowed for synthetic fixtures")
+    if origin == "synthetic_fixture" and ledger is not None and ledger_holds_frozen_model(ledger):
+        raise SnapshotError("this ledger holds the pinned frozen model, so it is not synthetic and cannot be labelled synthetic_fixture")
     report = audit.audit(ledger, as_of=as_of, model_sha=model_sha) if ledger is not None else None
     anchors = anchor_state(audit.build_chain(ledger), anchors_repo, public_key_b64) if ledger is not None else None
     registry = model_registry.load(registry_path) if registry_path else model_registry.load()
@@ -358,6 +422,8 @@ def build_snapshot(*, repo_root: Path = ROOT, now: datetime, as_of: date | None 
         "provisional_2027": provisional_2027(ledger, report, protocol_state(protocol_path or repo_root / "infra/protocol/preregistered_2027_scoring_protocol.json")),
         "registry": registry,
     }
+    if origin == "synthetic_fixture":
+        doc["synthetic_notice"] = SYNTHETIC_NOTICE
     doc["content_sha256"] = content_sha256(doc)
     problems = validate_snapshot(doc)
     if problems:
@@ -367,6 +433,14 @@ def build_snapshot(*, repo_root: Path = ROOT, now: datetime, as_of: date | None 
 
 # ------------------------------------------------------------------------------------------------ contract ----
 
+SYNTHETIC_NOTICE = "SYNTHETIC FIXTURE: artificial data for tests and layout work; never produced from the real ledger or the frozen model."
+
+
+def ledger_holds_frozen_model(ledger: audit.LedgerSnapshot) -> bool:
+    """True when the ledger stores the pinned frozen model or any issuance made with it: such a ledger is real, whatever its caller says."""
+    return MODEL_SHA in ledger.artifacts or any(i.get("model_sha256") == MODEL_SHA for i in ledger.issuances)
+
+
 TOP_KEYS = {"format", "origin", "classification", "generated_at_utc", "as_of", "model_identity", "historical_performance",
             "ingestion_health", "forecasts", "lineage", "provisional_2027", "registry", "content_sha256"}
 
@@ -374,8 +448,9 @@ TOP_KEYS = {"format", "origin", "classification", "generated_at_utc", "as_of", "
 def validate_snapshot(doc: dict) -> list[str]:
     """Structural and safety invariants a consumer may rely on. Returns the problems (empty list = valid)."""
     problems: list[str] = []
-    if not isinstance(doc, dict) or set(doc) != TOP_KEYS:
-        return [f"top-level keys must be exactly {sorted(TOP_KEYS)}"]
+    expected = TOP_KEYS | ({"synthetic_notice"} if isinstance(doc, dict) and doc.get("origin") == "synthetic_fixture" else set())
+    if not isinstance(doc, dict) or set(doc) != expected:
+        return [f"top-level keys must be exactly {sorted(expected)}"]
     if doc["format"] != FORMAT:
         problems.append("unknown format")
     if doc["origin"] not in ORIGINS:
@@ -389,6 +464,11 @@ def validate_snapshot(doc: dict) -> list[str]:
         if pattern.search(text):
             problems.append(f"credential-like text present ({pattern.pattern})")
     model = doc["model_identity"]
+    if doc["origin"] == "synthetic_fixture" and doc.get("synthetic_notice") != SYNTHETIC_NOTICE:
+        problems.append("a synthetic fixture must carry the exact synthetic notice")
+    if doc["origin"] == "private_ledger":     # defence in depth: the compared constant is the code's pin, never a value the document supplies
+        if model.get("model_sha256") != MODEL_SHA or model.get("pinned_sha256") != MODEL_SHA or model.get("pin_matches_code") is not True:
+            problems.append("a private-ledger snapshot must describe the pinned frozen model (model_sha256 == MODEL_SHA)")
     if model.get("frozen") is not True or model.get("integrity") not in ("verified", "partially_verified", "unverified", "failed"):
         problems.append("model_identity must be frozen with a known integrity state")
     perf = doc["historical_performance"]
@@ -425,8 +505,15 @@ def validate_snapshot(doc: dict) -> list[str]:
         problems.append("provisional 2027 must be marked UNAPPROVED")
     if prov.get("scoring_approved_rows", 0) != 0:
         problems.append("a scoring-approved row exists in the ledger (never allowed)")
-    if prov["protocol"].get("sealed") is True and prov["protocol"].get("unresolved_decisions"):
+    proto = prov["protocol"]
+    if proto.get("sealed") is True and proto.get("unresolved_decisions"):
         problems.append("the protocol cannot be sealed with unresolved decisions")
+    if proto.get("sealed") is True and (proto.get("seal_state") != "valid" or proto.get("state") != "read" or proto.get("problems")):
+        problems.append("the protocol can be sealed only when its seal verifies against the protocol bytes and nothing is inconsistent")
+    if proto.get("preregistered") is True and proto.get("sealed") is not True:
+        problems.append("the protocol cannot be preregistered without a verified seal")
+    if proto.get("state") in ("invalid_seal", "invalid_protocol") and (proto.get("sealed") or proto.get("preregistered") or not proto.get("problems")):
+        problems.append("an invalid protocol or seal must fail closed (not sealed, not preregistered) and say why")
     if doc["lineage"].get("state") == "available" and doc["lineage"].get("audit_status") != "pass" and fc.get("state") == "valid":
         problems.append("a failed audit must not coexist with a valid forecast")
     try:
@@ -436,24 +523,93 @@ def validate_snapshot(doc: dict) -> list[str]:
     return problems
 
 
+# ------------------------------------------------------------------------------------------ output safety ----
+
+PRIVATE_DIR = ".private"
+DENIED_PARTS = frozenset({"public", "docs", "static", "dist", "build", "out", ".next", "node_modules", "fixtures", "screens", ".github", "tests"})
+
+
+def _enclosing_git_root(directory: Path) -> Path | None:
+    for candidate in (directory, *directory.parents):
+        if (candidate / ".git").exists():
+            return candidate
+    return None
+
+
+def _git(root: Path, *args: str) -> int:
+    import subprocess
+    try:
+        return subprocess.run(["git", "-C", str(root), *args], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False, timeout=30).returncode
+    except (OSError, subprocess.SubprocessError):
+        return 128
+
+
+def check_output_path(out: Path, *, repo_root: Path = ROOT) -> Path:
+    """The only place a snapshot may be written. Returns the symlink-resolved destination, or raises SnapshotError.
+
+    The snapshot can hold forecast values and ledger identifiers, so it must never land where git, a build or a web server could
+    publish it. Rules (all evaluated on the RESOLVED path, so a symlinked parent or final file cannot redirect the write):
+    a ``*.json`` file under a ``.private`` directory; no ``public``/``docs``/``static``/``dist``/``build``/``out``/``.next``/``node_modules``/
+    ``fixtures``/``screens``/``.github``/``tests`` directory anywhere on the path; not inside this repository's working tree; not a symlink;
+    and when inside any other git working tree (the consuming frontend), the file must be git-ignored and not tracked."""
+    out = Path(out)
+    if not out.name.endswith(".json") or out.name in (".json",):
+        raise SnapshotError("the output file must be named *.json")
+    lexical = Path(os.path.abspath(out))
+    if os.path.lexists(lexical) and (lexical.is_symlink() or lexical.is_dir()):
+        raise SnapshotError("the output path is a symlink or a directory; refusing to write through it")
+    target = Path(os.path.realpath(lexical.parent)) / lexical.name        # resolves every existing symlink in the parent chain
+    parts = target.parts[:-1]
+    if PRIVATE_DIR not in parts:
+        raise SnapshotError(f"unsafe destination: the snapshot must be written under a '{PRIVATE_DIR}' directory (e.g. <chrome-ai-web>/{PRIVATE_DIR}/ops/snapshot.json)")
+    for part in parts:
+        if part in DENIED_PARTS:
+            raise SnapshotError(f"unsafe destination: the path passes through a '{part}' directory")
+    repo = Path(os.path.realpath(repo_root))
+    if target == repo or repo in target.parents:
+        raise SnapshotError("unsafe destination: inside the chrome-ai working tree, where it could be committed")
+    work = _enclosing_git_root(target.parent)
+    if work is not None:
+        rel = str(target.relative_to(work))
+        if _git(work, "ls-files", "--error-unmatch", "--", rel) == 0:
+            raise SnapshotError("unsafe destination: the path is tracked by git")
+        if _git(work, "check-ignore", "-q", "--", rel) != 0:
+            raise SnapshotError("unsafe destination: inside a git working tree that does not ignore this path (add .private/ to its .gitignore)")
+    return target
+
+
+def write_new_private_file(target: Path, text: str) -> None:
+    """Exclusive create (never overwrites), owner-only permissions, no symlink followed; re-checks the parent after creating it."""
+    target = Path(target)
+    target.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    if Path(os.path.realpath(target.parent)) != target.parent:
+        raise SnapshotError("unsafe destination: the parent directory changed while it was being created")
+    fd = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0), 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as handle:
+        handle.write(text)
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("--out", type=Path, required=True, help="NEW file to write (never overwrites); keep it under a gitignored private directory")
+    parser.add_argument("--out", type=Path, required=True,
+                        help="NEW *.json file to write, under a gitignored .private/ directory outside this repository (never overwrites)")
     parser.add_argument("--backup-dir", type=Path, help="a verified chrome-ai-appdata-backup-v1 folder (never a database)")
     parser.add_argument("--outputs-dir", type=Path, help="directory holding seasonal_baseline_comparison/ (default: ./outputs if present)")
     parser.add_argument("--anchors-repo", type=Path)
     parser.add_argument("--public-key", default=None)
     parser.add_argument("--as-of", type=date.fromisoformat, default=None)
     args = parser.parse_args(argv)
-    outputs = args.outputs_dir or (ROOT / "outputs" if (ROOT / "outputs").is_dir() else None)
-    ledger = audit.load_backup(args.backup_dir) if args.backup_dir else None
-    doc = build_snapshot(now=datetime.now(timezone.utc), as_of=args.as_of, ledger=ledger, outputs_dir=outputs,
-                         anchors_repo=args.anchors_repo, public_key_b64=args.public_key)
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    with args.out.open("x", encoding="utf-8") as handle:
-        json.dump(doc, handle, indent=1, sort_keys=True)
-        handle.write("\n")
-    print(json.dumps({"written": str(args.out), "content_sha256": doc["content_sha256"], "forecast_state": doc["forecasts"]["state"],
+    try:
+        target = check_output_path(args.out)                          # before anything is read or built
+        outputs = args.outputs_dir or (ROOT / "outputs" if (ROOT / "outputs").is_dir() else None)
+        ledger = audit.load_backup(args.backup_dir) if args.backup_dir else None
+        doc = build_snapshot(now=datetime.now(timezone.utc), as_of=args.as_of, ledger=ledger, outputs_dir=outputs,        # always origin=private_ledger
+                             anchors_repo=args.anchors_repo, public_key_b64=args.public_key)
+        write_new_private_file(target, json.dumps(doc, indent=1, sort_keys=True) + "\n")
+    except SnapshotError as exc:
+        print(f"ops_snapshot: refused: {exc}", file=sys.stderr)
+        return 2
+    print(json.dumps({"written": str(target), "content_sha256": doc["content_sha256"], "forecast_state": doc["forecasts"]["state"],
                       "historical": doc["historical_performance"]["state"], "ledger": "supplied" if ledger else "absent"}))
     return 0
 

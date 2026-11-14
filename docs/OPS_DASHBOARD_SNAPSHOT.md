@@ -42,11 +42,28 @@ python -m chrome_ai.ops_snapshot --out ../chrome-ai-web/.private/ops/snapshot.js
     [--backup-dir <verified backup bundle>] [--outputs-dir outputs] [--anchors-repo <anchors clone>] [--as-of YYYY-MM-DD]
 ```
 
-`--out` must be a new file (an existing file is never overwritten). Without `--backup-dir` the ledger sections say so and
+`--out` is checked **before anything is read or built** and is refused unless it is a new `*.json` file under a `.private/` directory that is
+outside this repository, passes through no `public`/`docs`/`static`/`dist`/`build`/`out`/`.next`/`node_modules`/`fixtures`/`screens`/`.github`/`tests`
+directory, is not a symlink (a symlinked parent is resolved first, and the *resolved* path must satisfy every rule), and, when it sits in a
+git working tree such as the frontend, is git-ignored and untracked. The file is created with `O_EXCL | O_NOFOLLOW`, mode 0600 (parent 0700);
+an existing file is never overwritten. The CLI always writes `origin = private_ledger` with the pinned frozen model: it has no flag for
+a synthetic snapshot or another model. Without `--backup-dir` the ledger sections say so and
 forecasts are `no_valid_forecast`; that is the correct state until an audited ledger bundle is supplied.
 
 Synthetic examples (artificial ledger and numbers, `origin = synthetic_fixture`) used by the frontend's contract tests live in
 `docs/ops/examples/` and are regenerated with `PYTHONPATH=.:tests python tests/make_ops_example.py`.
+
+## Protocol seal and frozen-model enforcement
+
+* `protocol_state()` reports `sealed` / `preregistered` only when the seal file is exactly `<sha256>  <protocol file name>` (what
+  `scoring_protocol.seal()` of PR #21 writes) and that digest equals the SHA-256 of the exact protocol bytes, no owner decision is unresolved,
+  and the protocol states `PREREGISTERED`. A missing seal on a protocol that claims preregistration, a malformed, forged, oversized or symlinked seal,
+  or a protocol edited after sealing gives the explicit state `invalid_seal` (not sealed, not preregistered, with `problems`); an unreadable protocol gives
+  `invalid_protocol`. When PR #21's `chrome_ai.scoring_protocol` is importable and the file is its own protocol, its drift validation (`all_problems`) is also applied.
+  A test proves equivalence with `scoring_protocol.seal_problems` when #21 is present. Owner decisions are listed, never decided.
+* `origin = private_ledger` requires `model_sha256 == MODEL_SHA` (the constant in `cloud_automation`; the document's own `pinned_sha256` is not trusted). `origin = synthetic_fixture`
+  may use synthetic hashes but carries the exact `synthetic_notice`, and a ledger that stores the frozen model or has an issuance made with it is real and
+  cannot be labelled synthetic.
 
 ## Not done / limits
 
