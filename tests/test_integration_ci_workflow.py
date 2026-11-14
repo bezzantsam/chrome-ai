@@ -6,7 +6,7 @@ from pathlib import Path
 import re
 
 ROOT = Path(__file__).resolve().parent.parent
-WORKFLOW = ROOT / "infra/github/workflows-proposed/chrome-ai-integration.yml"
+WORKFLOW = ROOT / ".github/workflows/chrome-ai-integration.yml"
 LOCK = ROOT / "infra/github/requirements-integration.lock"
 SOURCE = ROOT / "infra/github/requirements-integration.in"
 PINS = json.loads((ROOT / "infra/github/action-pins.json").read_text())
