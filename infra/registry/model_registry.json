@@ -1,0 +1,20 @@
+{
+  "format": "chrome-ai-model-registry-v1",
+  "note": "One entry per species/river/model. Only models that actually exist are listed with a model; 'planned' entries must have model = null. Nothing here approves a model for any use.",
+  "entries": [
+    {
+      "registry_id": "wa-or-columbia-buoy10-chinook",
+      "species": "chinook",
+      "water": "Columbia River estuary, Buoy 10 fishery",
+      "jurisdictions": ["WA", "OR"],
+      "status": "frozen_shadow",
+      "model": {
+        "model_id": "chinook-wdfw-ridge-2014-2026-shadow-v1",
+        "model_sha256": "7450d0115e4e2209c30e288045fc78ff766644e89b33cde048b211a97f077cdd",
+        "target": "sampled_legal_retained_chinook_per_sampled_angler"
+      },
+      "evidence_level": "retrospective_post_hoc_selected_not_prospectively_validated",
+      "official_sources": ["wdfw_buoy10_index"]
+    }
+  ]
+}
