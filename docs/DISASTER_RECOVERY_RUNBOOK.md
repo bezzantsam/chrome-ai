@@ -2,7 +2,7 @@
 
 Scope: total loss of the Supabase project (or its pause/deletion). Survivors by design: the **encrypted Object-Lock bucket**, the
 **`ledger-anchors` git branch** (plus any witness commit / pinned public key kept elsewhere), the **backup key**, and the git repository.
-Nothing here touches cloud: the rehearsal is `tests/test_dr_rehearsal.py` (local PostgreSQL + moto/fake S3, 48 tests).
+Nothing here touches cloud: the rehearsal is `tests/test_dr_rehearsal.py` (local PostgreSQL + moto/fake S3, 48 tests; PostgreSQL 16, 17 and 18).
 
 ## Procedure (every step is automated and fails closed)
 

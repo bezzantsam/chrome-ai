@@ -41,8 +41,8 @@ def world(tmp_path_factory):
 
 @pytest.fixture(scope="module")
 def db(pg_cluster, world):
-    ledger_pg.allow_login(pg_cluster)
     name = ledger_pg.rebuilt_database(pg_cluster)
+    ledger_pg.allow_login(pg_cluster)          # the roles exist only after the first migration
     with psycopg.connect(pg_cluster.dsn(name)) as conn:
         ledger_pg.insert_snapshot(conn, world.snapshot, world.model_sha)
     return name
@@ -377,3 +377,15 @@ def test_the_real_application_code_paths_run_unchanged_as_the_least_privilege_ro
 
         summary = dict(world.evaluate())
         assert prospective.archive_evaluation(w, summary) == summary["snapshot_id"]
+
+
+def test_postgresql_17_maintain_privilege_is_treated_as_forbidden_for_the_writer(pg_cluster, db):
+    with owner(pg_cluster, db) as conn:
+        if conn.info.server_version < 170000:
+            pytest.skip("MAINTAIN exists from PostgreSQL 17")
+        conn.execute("grant maintain on chrome_ai.forecast_predictions to chrome_ai_forecast_writer")
+        try:
+            assert "writer_has_forbidden_privilege" in {v["code"] for v in ls.security_violations(conn)}
+        finally:
+            conn.rollback()
+        assert ls.security_violations(conn) == []

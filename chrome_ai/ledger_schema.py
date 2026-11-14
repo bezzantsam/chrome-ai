@@ -110,7 +110,7 @@ def catalog(conn) -> dict:
                      from information_schema.columns where table_schema = %s order by table_name, ordinal_position""", SCHEMA)
     constraints = q("""select c.relname, k.conname, k.contype, pg_get_constraintdef(k.oid)
                          from pg_constraint k join pg_class c on c.oid = k.conrelid join pg_namespace n on n.oid = c.relnamespace
-                        where n.nspname = %s order by 1, 2""", SCHEMA)
+                        where n.nspname = %s and k.contype <> 'n' order by 1, 2""", SCHEMA)   # PostgreSQL 18 lists NOT NULL here; they are in `columns`
     indexes = q("select tablename, indexname, indexdef from pg_indexes where schemaname = %s order by 1, 2", SCHEMA)
     triggers = q("""select c.relname, t.tgname, t.tgenabled, pg_get_triggerdef(t.oid)
                       from pg_trigger t join pg_class c on c.oid = t.tgrelid join pg_namespace n on n.oid = c.relnamespace
@@ -121,7 +121,8 @@ def catalog(conn) -> dict:
                      where schemaname = %s order by 1, 2""", SCHEMA)
     table_acl = q("""select c.relname, case a.grantee when 0 then 'PUBLIC' else pg_get_userbyid(a.grantee) end, a.privilege_type, a.is_grantable
                        from pg_class c join pg_namespace n on n.oid = c.relnamespace, aclexplode(c.relacl) a
-                      where n.nspname = %s and c.relkind in ('r','p') order by 1, 2, 3""", SCHEMA)
+                      where n.nspname = %s and c.relkind in ('r','p') and not (a.privilege_type = 'MAINTAIN' and a.grantee = c.relowner)   -- PostgreSQL 17+ adds the owner's implicit MAINTAIN
+                      order by 1, 2, 3""", SCHEMA)
     column_acl = q("""select c.relname, t.attname, case a.grantee when 0 then 'PUBLIC' else pg_get_userbyid(a.grantee) end, a.privilege_type
                         from pg_attribute t join pg_class c on c.oid = t.attrelid join pg_namespace n on n.oid = c.relnamespace,
                              aclexplode(t.attacl) a
@@ -209,11 +210,12 @@ def security_violations(conn) -> list[dict]:
             bad("role_owns_ledger_objects", f"{role} owns {owned} object(s) in {SCHEMA}")
         if one("select has_schema_privilege(%s, %s, 'CREATE')", role, SCHEMA):
             bad("role_can_create_in_ledger_schema", role)
+    table_privileges = TABLE_PRIVILEGES + (("MAINTAIN",) if conn.info.server_version >= 170000 else ())
     for role in [r for r in BROWSER_ROLES if r in roles]:
         if one("select has_schema_privilege(%s, %s, 'USAGE')", role, SCHEMA):
             bad("browser_role_has_schema_usage", role)
         for table in existing:
-            for priv in TABLE_PRIVILEGES:
+            for priv in table_privileges:
                 if one("select has_table_privilege(%s, %s, %s)", role, f"{SCHEMA}.{table}", priv):
                     bad("browser_role_has_table_privilege", f"{role} has {priv} on {table}")
     if one("select has_schema_privilege('public', %s, 'USAGE') or has_schema_privilege('public', %s, 'CREATE')", SCHEMA, SCHEMA):
@@ -223,7 +225,7 @@ def security_violations(conn) -> list[dict]:
             rel = f"{SCHEMA}.{table}"
             if not one("select has_table_privilege(%s, %s, 'SELECT')", WRITER, rel):
                 bad("writer_cannot_read", f"{WRITER} lacks SELECT on {table}")
-            for priv in ("UPDATE", "DELETE", "TRUNCATE", "REFERENCES", "TRIGGER"):
+            for priv in ("UPDATE", "DELETE", "TRUNCATE", "REFERENCES", "TRIGGER", *table_privileges[7:]):
                 if one("select has_table_privilege(%s, %s, %s)", WRITER, rel, priv):
                     bad("writer_has_forbidden_privilege", f"{WRITER} has table-level {priv} on {table}")
             columns = [r[0] for r in conn.execute("select column_name from information_schema.columns where table_schema=%s and table_name=%s", (SCHEMA, table)).fetchall()]

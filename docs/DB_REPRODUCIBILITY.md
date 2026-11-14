@@ -50,7 +50,7 @@ differ in column order, defaults, constraint names or extra checks. **Run `finge
 Until that diff is empty or explained, recovery from a backup is verified (row digests) but the schema equivalence with
 production is *not* proven. Do not apply these migrations to the live project.
 
-## 3. Security properties proven on a real, local PostgreSQL (`tests/test_ledger_schema_rebuild.py`, 90 tests)
+## 3. Security properties proven on a real, local PostgreSQL (`tests/test_ledger_schema_rebuild.py`, 91 tests)
 
 Rebuilt from empty, twice, to the **same** fingerprint; then attacked as `chrome_ai_forecast_writer`, `anon` and `authenticated`:
 
@@ -68,5 +68,5 @@ Rebuilt from empty, twice, to the **same** fingerprint; then attacked as `chrome
 2. The deployed writer's real grants/policies are unknown; the migrations define the *intended* least-privilege set. The live role should be compared (`verify-security` is read-only and can be run with a read-only login).
 3. Supabase-specific platform behaviour (pooler startup parameters, `postgres` role attributes, extension placement) is emulated, not exercised; no Supabase instance was touched.
 4. Row-level seeding uses explicit timestamps (as a restore does). `archive_new_vintage` checks the DB clock against the claimed time, so 2027-dated synthetic vintages cannot go through the writer before 2027; the writer path was tested with real-time synthetic issuances.
-5. Extension versions (pgcrypto) and PostgreSQL major version are not pinned by the migrations (the catalog records the extension name, not its version).
+5. Extension versions (pgcrypto) are not pinned by the migrations (the catalog records the extension name, not its version). The rebuild, the pinned fingerprint and all P1/P2 tests were verified identical on PostgreSQL **16, 17 and 18** (CI's runner image uses a newer major than my first local run, which exposed two version-dependent catalog details, both normalised: PostgreSQL 18 lists NOT NULL in `pg_constraint`, PostgreSQL 17 adds the owner's implicit `MAINTAIN`; `MAINTAIN` granted to the writer is detected on 17+). Supabase's actual major version was not checked.
 6. CI runs the PostgreSQL tests only where server binaries exist (GitHub's Ubuntu runners have them); moto-backed tests need `moto[server]` and the `aws` CLI. Set `CHROME_AI_REQUIRE_INTEGRATION=1` to make a missing dependency a failure rather than a skip.
