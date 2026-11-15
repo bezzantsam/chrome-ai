@@ -1,0 +1,139 @@
+{
+ "as_of": "2027-08-12",
+ "classification": "PRIVATE RESEARCH | NOT FOR PUBLICATION | UNAPPROVED",
+ "content_sha256": "e4af8d6e7666a38cfd736d22988285805946dbf8373a762973a78143f264a768",
+ "forecasts": {
+  "approved_for_public": false,
+  "days": [
+   {
+    "date": "2027-08-12",
+    "reason": "no_ledger",
+    "state": "no_valid_forecast"
+   },
+   {
+    "date": "2027-08-13",
+    "reason": "no_ledger",
+    "state": "no_valid_forecast"
+   },
+   {
+    "date": "2027-08-14",
+    "reason": "no_ledger",
+    "state": "no_valid_forecast"
+   },
+   {
+    "date": "2027-08-15",
+    "reason": "no_ledger",
+    "state": "no_valid_forecast"
+   },
+   {
+    "date": "2027-08-16",
+    "reason": "no_ledger",
+    "state": "no_valid_forecast"
+   },
+   {
+    "date": "2027-08-17",
+    "reason": "no_ledger",
+    "state": "no_valid_forecast"
+   },
+   {
+    "date": "2027-08-18",
+    "reason": "no_ledger",
+    "state": "no_valid_forecast"
+   },
+   {
+    "date": "2027-08-19",
+    "reason": "no_ledger",
+    "state": "no_valid_forecast"
+   }
+  ],
+  "reasons": [
+   {
+    "code": "no_ledger",
+    "detail": "No verified ledger backup was supplied, so no forecast can be shown."
+   }
+  ],
+  "shadow_prospective_unvalidated": true,
+  "state": "no_valid_forecast",
+  "window": [
+   "2027-08-12",
+   "2027-08-19"
+  ]
+ },
+ "format": "chrome-ai-ops-snapshot-v1",
+ "generated_at_utc": "2027-08-12T15:00:00+00:00",
+ "historical_performance": {
+  "reason": "no outputs directory supplied",
+  "state": "unavailable"
+ },
+ "ingestion_health": {
+  "reason": "no verified ledger backup supplied",
+  "sources": [],
+  "state": "unavailable",
+  "warnings": []
+ },
+ "lineage": {
+  "reason": "no verified ledger backup supplied",
+  "state": "unavailable"
+ },
+ "model_identity": {
+  "attestation": "consistent",
+  "attestation_file_sha256": "2c25a50f8c3cca40cd13c92d2814f5270bb91e4a9fbe26744ac02d0240460f7f",
+  "contains_forecast_values": false,
+  "first_forecast_date": "2027-08-01",
+  "forecast_year": 2027,
+  "frozen": true,
+  "integrity": "partially_verified",
+  "issued_claimed_utc": "2026-11-11T08:34:14.941082+00:00",
+  "last_forecast_date": "2027-08-31",
+  "model_id": "chinook-wdfw-ridge-2014-2026-shadow-v1",
+  "model_sha256": "7450d0115e4e2209c30e288045fc78ff766644e89b33cde048b211a97f077cdd",
+  "model_source_sha256": "990c556d260092691f92b7b260f44e38697631a578b6c2a43f0468392cf4f90b",
+  "note": "Hash identity only. Integrity 'verified' means the attestation and the stored model bytes agree with the pinned hash; it says nothing about predictive skill.",
+  "pin_matches_code": true,
+  "pinned_sha256": "7450d0115e4e2209c30e288045fc78ff766644e89b33cde048b211a97f077cdd",
+  "public_forecast_approval": false,
+  "stored_model_bytes": "not_checked"
+ },
+ "origin": "synthetic_fixture",
+ "provisional_2027": {
+  "approved": false,
+  "label": "UNAPPROVED - provisional diagnostic only",
+  "protocol": {
+   "decisions": [],
+   "preregistered": false,
+   "problems": [],
+   "seal_state": "unchecked",
+   "sealed": false,
+   "state": "protocol_file_absent",
+   "unresolved_decisions": []
+  },
+  "reason": "no verified ledger backup supplied",
+  "state": "unavailable"
+ },
+ "registry": {
+  "entries": [
+   {
+    "evidence_level": "retrospective_post_hoc_selected_not_prospectively_validated",
+    "jurisdictions": [
+     "WA",
+     "OR"
+    ],
+    "model": {
+     "model_id": "chinook-wdfw-ridge-2014-2026-shadow-v1",
+     "model_sha256": "7450d0115e4e2209c30e288045fc78ff766644e89b33cde048b211a97f077cdd",
+     "target": "sampled_legal_retained_chinook_per_sampled_angler"
+    },
+    "official_sources": [
+     "wdfw_buoy10_index"
+    ],
+    "registry_id": "wa-or-columbia-buoy10-chinook",
+    "species": "chinook",
+    "status": "frozen_shadow",
+    "water": "Columbia River estuary, Buoy 10 fishery"
+   }
+  ],
+  "format": "chrome-ai-model-registry-v1",
+  "source_sha256": "ce3c1cc672b09b37907f68f816f132e89f8aa1bc42598d49fab104f2c0e44edc"
+ },
+ "synthetic_notice": "SYNTHETIC FIXTURE: artificial data for tests and layout work; never produced from the real ledger or the frozen model."
+}

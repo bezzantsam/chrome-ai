@@ -21,6 +21,7 @@ from .cloud_source_archive import verify_connection
 from .wdfw_prospective_eval import choose_seven_day_forecasts
 
 ORIGINAL_RUN = "20261111T083414941082Z-7450d011-fecdac1d"
+FEED_STALE_AFTER = timedelta(days=16)   # one threshold, shared with the private ops snapshot (chrome_ai.ops_snapshot)
 EXPECTED_SOURCES = {
     "wdfw_buoy10_index": "WDFW Buoy 10",
     "odfw_columbia_weekly_report": "ODFW weekly Columbia",
@@ -76,7 +77,7 @@ def build_report(conn, *, now: datetime) -> dict:
         value = source_by_key.get(key)
         if value is None:
             alerts.append(f"No archived source captures: {label}")
-        elif value[2] < now - timedelta(days=16):
+        elif value[2] < now - FEED_STALE_AFTER:
             alerts.append(f"Archived source feed may be stale: {label}")
         providers.append({
             "key": key, "label": label,
