@@ -16,7 +16,7 @@ The issuance manifest written by `issue()` is not rewritten after it is sealed. 
 
 ## Command
 
-From this worktree, with the project virtualenv. The frozen paths below are the local read-only candidate and the 2026-11-11 NOAA capture. If either file is missing, the command exits with a specific missing-dependency error and does not write a success summary.
+From this worktree, with the project virtualenv. The frozen paths below are the local read-only candidate and the 2026-11-11 NOAA capture. If either file is missing, the command exits with a specific missing-dependency error and does not write a success summary. `--output-root` must be a new directory; an existing issuance is left unchanged and the command fails closed. An identical summary already at `--summary-json` is left byte for byte. A different summary at that path fails closed.
 
 ```bash
 PYTHONPATH=. python -m chrome_ai.shadow_dry_run --mode rehearsal \
@@ -35,7 +35,9 @@ PYTHONPATH=. python -m chrome_ai.shadow_dry_run \
   --summary-json research_results/shadow_dry_run_acceptance.json
 ```
 
-The summary records `real_fisheries_performance: false` and `prospective_skill_claim: false` on both sections. Two synthetic replays on the same interpreter match byte for byte. The checked-in summary is evidence from the interpreter that produced it, not a cross-version numeric oracle. GitHub CI does not have the gitignored model file. A skipped local-artifact test is a missing dependency, not a successful candidate replay. The committed rehearsal JSON is the local success record.
+The summary records `real_fisheries_performance: false` and `prospective_skill_claim: false` on both sections. Two synthetic replays on the same interpreter match byte for byte. The checked-in summary is evidence from the interpreter that produced it, not a cross-version numeric oracle. GitHub CI does not have the gitignored model file. The suite fails closed on that absence and does not skip. A passing fail-closed test is not a successful candidate replay. The committed rehearsal JSON plus a local run of the command above, on a machine that has the pinned model and the 2026-11-11 capture, is the success record.
+
+This branch also contains `.github/workflows/chrome-ai-integration.yml`. That job runs the same `pytest tests` suite with `CHROME_AI_REQUIRE_INTEGRATION=1` against disposable PostgreSQL and moto. A green job is not a branch-protection required check.
 
 ## Tests
 
@@ -50,4 +52,4 @@ Behaviors covered: one designated seven-day scoring record; outcomes kept out of
 
 ## Still blocked for deployment
 
-Remote immutable storage is not verified. The production scheduler and the live database are not part of this drill. PR #22's reconstructed schema is not fingerprinted against the live project, and those migrations must not be applied from this work. A green integration job is not a branch-protection required check. This drill does not promote the Ridge candidate and does not revive the residual-tide experiment.
+Remote immutable storage is not verified by this rehearsal. The production scheduler is not activated here, and the live database is not opened. PR #22's reconstructed schema is not fingerprinted against the live project until `CHROME_AI_SCHEMA_DSN` is set to a read-only session-pooler URI and `python -m chrome_ai.ledger_schema fingerprint` is run. Those migrations must not be applied from this work. A green integration job is not a branch-protection required check. This drill does not promote the Ridge candidate and does not revive the residual-tide experiment. Synthetic acceptance, a historical replay of previously captured bytes, and prospective evaluation of 2027 outcomes stay separate. Missing 2027 WDFW outcomes block accuracy validation only.

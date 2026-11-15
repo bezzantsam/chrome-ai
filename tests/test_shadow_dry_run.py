@@ -7,8 +7,8 @@ import pytest
 from chrome_ai.forecast_attestation import verify_issuance
 from chrome_ai.shadow_dry_run import (
     COMMAND, DEFAULT_AS_OF, PINNED_RESEARCH_CANDIDATE_SHA256, REHEARSAL_COMMAND,
-    DryRunError, _run_frozen_replay, canonical_bytes, evaluate_later,
-    require_source_provenance, run_local_dry_run, sha, synthetic_tides,
+    DryRunError, _run_frozen_replay, _write_json, canonical_bytes, evaluate_later,
+    main, require_source_provenance, run_local_dry_run, sha, synthetic_tides,
 )
 from chrome_ai.shadow_forecast import sha as forecast_sha
 
@@ -511,14 +511,81 @@ CAPTURE_DIR = Path(
 )
 
 
-def test_frozen_candidate_replay_uses_the_pinned_artifact_without_rewriting_it(tmp_path):
+def _canonical_frozen_artifacts_present() -> bool:
+    return (
+        FROZEN_MODEL.is_file()
+        and (CAPTURE_DIR / "noaa_issued_predicted_tides.csv").is_file()
+        and (CAPTURE_DIR / "issuance_manifest.json").is_file()
+    )
+
+
+def test_frozen_candidate_fails_closed_when_absent_and_replays_when_present(tmp_path, capsys):
+    """Absence fails closed. The pinned replay runs only when the local files exist.
+
+    GitHub does not have the gitignored candidate, so a pass there is only the
+    closed-failure half. That pass is not a successful frozen-candidate replay.
+    """
+    tide = tmp_path / "noaa_issued_predicted_tides.csv"
+    tide.write_bytes(b"date,high\n")
+    manifest = tmp_path / "issuance_manifest.json"
+    manifest.write_text("{}\n")
+    model = tmp_path / "missing-ridge.json"
+    root = tmp_path / "issuance"
+    with pytest.raises(DryRunError, match="Missing frozen Ridge candidate"):
+        _run_frozen_replay(
+            model=model,
+            tide_snapshot=tide,
+            tide_manifest=manifest,
+            output_root=root,
+            as_of=AS_OF,
+        )
+    assert not root.exists()
+
+    summary = tmp_path / "summary.json"
+    cli_root = tmp_path / "cli-issuance"
+    with pytest.raises(SystemExit) as exc:
+        main([
+            "--mode", "frozen-candidate",
+            "--model", str(model),
+            "--tide-snapshot", str(tide),
+            "--tide-manifest", str(manifest),
+            "--output-root", str(cli_root),
+            "--summary-json", str(summary),
+        ])
+    assert exc.value.code == 1
+    assert not cli_root.exists()
+    assert not summary.exists()
+    assert "FAILED: Missing frozen Ridge candidate" in capsys.readouterr().err
+
+    if _canonical_frozen_artifacts_present():
+        _assert_local_pinned_candidate_replay(tmp_path)
+        return
+    canonical_root = tmp_path / "canonical"
+    canonical_summary = tmp_path / "canonical-summary.json"
+    with pytest.raises(SystemExit) as canonical_exc:
+        main([
+            "--mode", "rehearsal",
+            "--model", str(FROZEN_MODEL),
+            "--tide-snapshot", str(CAPTURE_DIR / "noaa_issued_predicted_tides.csv"),
+            "--tide-manifest", str(CAPTURE_DIR / "issuance_manifest.json"),
+            "--output-root", str(canonical_root),
+            "--summary-json", str(canonical_summary),
+        ])
+    assert canonical_exc.value.code == 1
+    assert not canonical_root.exists()
+    assert not canonical_summary.exists()
+    canonical_err = capsys.readouterr().err
+    assert "FAILED:" in canonical_err
+    assert (
+        "Missing frozen Ridge candidate" in canonical_err
+        or "Missing source-attributed tide snapshot" in canonical_err
+    )
+
+
+def _assert_local_pinned_candidate_replay(tmp_path):
+    """Replay the pinned files. Callers run this only when those files exist."""
     tide = CAPTURE_DIR / "noaa_issued_predicted_tides.csv"
     manifest_path = CAPTURE_DIR / "issuance_manifest.json"
-    if not FROZEN_MODEL.is_file() or not tide.is_file() or not manifest_path.is_file():
-        pytest.skip(
-            "Missing frozen Ridge candidate or source-attributed tide snapshot. "
-            "This skip is not a successful frozen-candidate replay."
-        )
     model_before = FROZEN_MODEL.read_bytes()
     capture_before = {
         path.name: path.read_bytes() for path in CAPTURE_DIR.iterdir() if path.is_file()
@@ -615,12 +682,24 @@ def test_frozen_candidate_replay_uses_the_pinned_artifact_without_rewriting_it(t
     assert (folder / "issuance_manifest.json").read_bytes() == issued_bytes
 
 
+def test_summary_json_keeps_identical_bytes_and_refuses_a_different_record(tmp_path):
+    path = tmp_path / "summary.json"
+    payload = {"schema": "chrome-ai-shadow-release-rehearsal-v1", "real_fisheries_performance": False}
+    _write_json(path, payload)
+    original = path.read_bytes()
+    _write_json(path, payload)
+    assert path.read_bytes() == original
+    with pytest.raises(DryRunError, match="Frozen record already exists"):
+        _write_json(path, {**payload, "prospective_skill_claim": True})
+    assert path.read_bytes() == original
+
+
 def test_committed_rehearsal_keeps_the_two_modes_separate():
     path = Path("research_results/shadow_release_rehearsal.json")
     if not path.is_file():
-        pytest.skip(
-            "Local rehearsal summary is not in this checkout. "
-            "This skip is not a successful frozen-candidate replay."
+        pytest.fail(
+            "Committed rehearsal summary is absent. "
+            "This failure is not a successful frozen-candidate replay."
         )
     payload = json.loads(path.read_text())
     synthetic = payload["synthetic_acceptance"]

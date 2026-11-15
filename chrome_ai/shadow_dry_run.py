@@ -792,11 +792,20 @@ def acceptance_summary(
 
 
 def _write_json(path: Path, payload: dict) -> None:
+    """Create a summary exclusively. An identical rerun leaves the file unchanged."""
     dest = _guard_output(path)
     dest.parent.mkdir(parents=True, exist_ok=True)
-    with dest.open("x", encoding="utf-8") as handle:
-        json.dump(payload, handle, indent=2, allow_nan=False)
-        handle.write("\n")
+    encoded = (json.dumps(payload, indent=2, allow_nan=False) + "\n").encode("utf-8")
+    if dest.exists():
+        if dest.read_bytes() != encoded:
+            raise DryRunError("Frozen record already exists")
+        return
+    try:
+        with dest.open("xb") as handle:
+            handle.write(encoded)
+    except FileExistsError as exc:
+        if not dest.is_file() or dest.read_bytes() != encoded:
+            raise DryRunError("Frozen record already exists") from exc
 
 
 def _synthetic_later_outcome(primary: str) -> dict:
