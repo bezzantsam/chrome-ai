@@ -1,5 +1,6 @@
-# Active required-integration workflow. Runs on pull_request and workflow_dispatch.
+# Integration workflow. Runs on pull_request and workflow_dispatch.
 # CHROME_AI_REQUIRE_INTEGRATION=1 fails the job on any missing dependency or unlisted skip.
+# A green job is not a branch-protection required check. This file does not change branch protection.
 # See docs/CI_REQUIRED_INTEGRATION.md.
 name: Chrome AI required integration tests
 

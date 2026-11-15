@@ -1,9 +1,6 @@
 # Required-integration CI: why it exists, what it runs, how to activate it
 
-**Status: workflow file is now active at `.github/workflows/chrome-ai-integration.yml` (moved from the proposed path on this branch).** 
-It triggers on `pull_request` and `workflow_dispatch`. The two matrix jobs are `integration (3.11)` and `integration (3.12)`. 
-Making them required checks on the base branch is a separate branch-protection change and is **not** done by this PR. 
-Nothing here creates a cloud resource or spends money (moto is a local mock; credentials in the tests are dummies).
+**Status: the workflow file is active at `.github/workflows/chrome-ai-integration.yml` on this branch.** It triggers on `pull_request` and `workflow_dispatch`. The matrix jobs are `integration (3.11)` and `integration (3.12)`, and `CHROME_AI_REQUIRE_INTEGRATION=1` fails the job on a missing dependency or an unlisted skip. An earlier head of this PR passed those jobs on GitHub; that result does not apply to later commits until they run. Making the jobs required checks is a branch-protection change and is **not** done by this PR. A green Actions run is not evidence that branch protection requires the jobs. Nothing here creates a cloud resource or spends money (moto is a local mock; credentials in the tests are dummies).
 
 ## The gap this addresses
 
@@ -100,19 +97,23 @@ OBSERVED:
 
 NOT DONE (state plainly): `act` dry run - **not feasible on this box** (no Docker). It would not reproduce GitHub's `ubuntu-latest` image
 (PostgreSQL binaries) anyway. Command for a machine with Docker: `act pull_request -W .github/workflows/chrome-ai-integration.yml -j integration --matrix python-version:3.12`.
-The workflow had never run on GitHub before this activation commit; subsequent PR pushes will exercise it.
+OBSERVED on GitHub for an earlier head only (PR #23, head `fa3f7bb`, run 43588173594, switch `CHROME_AI_REQUIRE_INTEGRATION: 1` visible in the job environment). This merge needs its own run before those numbers are claimed for the new commit:
+
+| Job | Result | Skips |
+|---|---|---|
+| `integration (3.11)` (Python 3.11.18) | **942 passed, 1 skipped**, 156 s | `test_offsite_integration.py` command-log (allow-listed) |
+| `integration (3.12)` (Python 3.12.16) | **942 passed, 1 skipped**, 300 s | the same one |
+
+The runner image has exactly one PostgreSQL installed: `/usr/lib/postgresql/18/bin/initdb` (major 18; the minor was not logged). With 18 the
+MAINTAIN test runs, which is why only one skip remains. The unit `tests` jobs of the same head: 911 passed, 32 skipped (3.11 and 3.12). Those skips are the ones the integration job is there to stop hiding. **Still not enforced:** these jobs are not a branch-protection required check. The branch-protection API is unavailable on this private repository (HTTP 403), and this PR does not change that protection.
 
 ### Expected result once activated
 
 Two jobs, `integration (3.11)` and `integration (3.12)`, both green, about 940 passed, **at most 2 skipped** and only the allow-listed ones in `-rs`
-(1 skip if the runner's PostgreSQL is 17 or newer, 2 if it is 16). The "Show the tools" step prints the PostgreSQL major(s) installed
-on the runner (not previously logged). Any other skip, or a missing `aws`, `moto_server`, `psycopg`, `cryptography` or PostgreSQL binary, makes
+(1 skip if the runner's PostgreSQL is 17 or newer, 2 if it is 16; observed: 1, runner PostgreSQL 18). The "Show the tools" step prints the PostgreSQL major(s) installed
+on the runner. Any other skip, or a missing `aws`, `moto_server`, `psycopg`, `cryptography` or PostgreSQL binary, makes
 the job fail with the reason in the log.
 
-## Activation
+## Activation remaining (repository owner)
 
-The workflow file has been moved to `.github/workflows/chrome-ai-integration.yml` on this branch. It will run on subsequent pushes to the PR.
-
-Confirm the first GitHub run is green with the expected skips (at most the two allow-listed ones), then (separately, not in this PR) add
-`integration (3.11)` and `integration (3.12)` to the branch protection's required checks on the target base. The CI gap is fully closed only after that protection change.
-The two offsite workflows still need the review in `docs/ACTIVATION_CHECKLIST.md` before they are moved.
+The workflow file is already at `.github/workflows/chrome-ai-integration.yml` on this branch, stacked on PR #22. Do not merge this PR into `main`. Run `python infra/github/verify_pins.py --skip-images`, confirm the GitHub jobs for this commit are green with only the allow-listed skips, then, as a separate change, add `integration (3.11)` and `integration (3.12)` to branch protection for the intended base. Confirm they block a deliberately failing PR before calling the CI gap closed. The two offsite workflows still need the review in `docs/ACTIVATION_CHECKLIST.md`; do not activate them as part of this change.
