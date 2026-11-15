@@ -1,0 +1,2252 @@
+{
+  "approved_for_modeling": false,
+  "approved_for_training": false,
+  "by_feature": [
+    {
+      "audited_wdfw_chinook_research_dates": {
+        "dates": 328,
+        "eligible_as_approved_observations": 0,
+        "eligible_for_retrospective_research": 303,
+        "reason_counts": {
+          "internal_gap": 25,
+          "observed": 303
+        }
+      },
+      "by_year": [
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2014
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 0,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "internal_gap": 31
+          },
+          "targets": 31,
+          "year": 2015
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2016
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2017
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2018
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2019
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 24,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "incomplete_day": 7,
+            "observed": 24
+          },
+          "targets": 31,
+          "year": 2020
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2021
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2022
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2023
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2024
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2025
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2026
+        }
+      ],
+      "eligible_as_approved_observations": 0,
+      "eligible_for_retrospective_research": 365,
+      "feature_id": "ndbc:46029:WSPD:pacific_day_mean:complete_7d_mean",
+      "parameter_code": "WSPD",
+      "reason_counts": {
+        "incomplete_day": 7,
+        "internal_gap": 31,
+        "observed": 365
+      },
+      "sensor_generation": "stdmet",
+      "station": "46029",
+      "statistic_id": "pacific_day_mean",
+      "statistic_name": "mean_of_complete_pacific_local_day",
+      "targets": 403,
+      "units": "m_per_s"
+    },
+    {
+      "audited_wdfw_chinook_research_dates": {
+        "dates": 328,
+        "eligible_as_approved_observations": 0,
+        "eligible_for_retrospective_research": 319,
+        "reason_counts": {
+          "incomplete_day": 7,
+          "internal_gap": 2,
+          "observed": 319
+        }
+      },
+      "by_year": [
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2014
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 17,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "incomplete_day": 8,
+            "internal_gap": 6,
+            "observed": 17
+          },
+          "targets": 31,
+          "year": 2015
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2016
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2017
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2018
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2019
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 20,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "incomplete_day": 11,
+            "observed": 20
+          },
+          "targets": 31,
+          "year": 2020
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2021
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2022
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2023
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2024
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2025
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2026
+        }
+      ],
+      "eligible_as_approved_observations": 0,
+      "eligible_for_retrospective_research": 378,
+      "feature_id": "ndbc:46029:WTMP:pacific_day_mean:complete_7d_mean",
+      "parameter_code": "WTMP",
+      "reason_counts": {
+        "incomplete_day": 19,
+        "internal_gap": 6,
+        "observed": 378
+      },
+      "sensor_generation": "stdmet",
+      "station": "46029",
+      "statistic_id": "pacific_day_mean",
+      "statistic_name": "mean_of_complete_pacific_local_day",
+      "targets": 403,
+      "units": "degrees_C"
+    },
+    {
+      "audited_wdfw_chinook_research_dates": {
+        "dates": 328,
+        "eligible_as_approved_observations": 0,
+        "eligible_for_retrospective_research": 305,
+        "reason_counts": {
+          "incomplete_day": 21,
+          "internal_gap": 2,
+          "observed": 305
+        }
+      },
+      "by_year": [
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2014
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 17,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "incomplete_day": 8,
+            "internal_gap": 6,
+            "observed": 17
+          },
+          "targets": 31,
+          "year": 2015
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2016
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2017
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2018
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2019
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 20,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "incomplete_day": 11,
+            "observed": 20
+          },
+          "targets": 31,
+          "year": 2020
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2021
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 16,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "incomplete_day": 15,
+            "observed": 16
+          },
+          "targets": 31,
+          "year": 2022
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2023
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2024
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2025
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2026
+        }
+      ],
+      "eligible_as_approved_observations": 0,
+      "eligible_for_retrospective_research": 363,
+      "feature_id": "ndbc:46029:WVHT:pacific_day_mean:complete_7d_mean",
+      "parameter_code": "WVHT",
+      "reason_counts": {
+        "incomplete_day": 34,
+        "internal_gap": 6,
+        "observed": 363
+      },
+      "sensor_generation": "stdmet",
+      "station": "46029",
+      "statistic_id": "pacific_day_mean",
+      "statistic_name": "mean_of_complete_pacific_local_day",
+      "targets": 403,
+      "units": "meters"
+    },
+    {
+      "audited_wdfw_chinook_research_dates": {
+        "dates": 328,
+        "eligible_as_approved_observations": 0,
+        "eligible_for_retrospective_research": 0,
+        "reason_counts": {
+          "absent_series": 328
+        }
+      },
+      "by_year": [
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 0,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "absent_series": 31
+          },
+          "targets": 31,
+          "year": 2014
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 0,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "absent_series": 31
+          },
+          "targets": 31,
+          "year": 2015
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 0,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "absent_series": 31
+          },
+          "targets": 31,
+          "year": 2016
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 0,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "absent_series": 31
+          },
+          "targets": 31,
+          "year": 2017
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 0,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "absent_series": 31
+          },
+          "targets": 31,
+          "year": 2018
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 0,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "absent_series": 31
+          },
+          "targets": 31,
+          "year": 2019
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 0,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "absent_series": 31
+          },
+          "targets": 31,
+          "year": 2020
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 0,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "absent_series": 31
+          },
+          "targets": 31,
+          "year": 2021
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 0,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "absent_series": 31
+          },
+          "targets": 31,
+          "year": 2022
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 0,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "absent_series": 31
+          },
+          "targets": 31,
+          "year": 2023
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 0,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "absent_series": 31
+          },
+          "targets": 31,
+          "year": 2024
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 0,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "absent_series": 31
+          },
+          "targets": 31,
+          "year": 2025
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 0,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "absent_series": 31
+          },
+          "targets": 31,
+          "year": 2026
+        }
+      ],
+      "eligible_as_approved_observations": 0,
+      "eligible_for_retrospective_research": 0,
+      "feature_id": "ndbc:46243:WSPD:pacific_day_mean:complete_7d_mean",
+      "parameter_code": "WSPD",
+      "reason_counts": {
+        "absent_series": 403
+      },
+      "sensor_generation": "",
+      "station": "46243",
+      "statistic_id": "pacific_day_mean",
+      "statistic_name": "mean_of_complete_pacific_local_day",
+      "targets": 403,
+      "units": "m_per_s"
+    },
+    {
+      "audited_wdfw_chinook_research_dates": {
+        "dates": 328,
+        "eligible_as_approved_observations": 0,
+        "eligible_for_retrospective_research": 320,
+        "reason_counts": {
+          "incomplete_day": 8,
+          "observed": 320
+        }
+      },
+      "by_year": [
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2014
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 30,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "incomplete_day": 1,
+            "observed": 30
+          },
+          "targets": 31,
+          "year": 2015
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2016
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 22,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "incomplete_day": 9,
+            "observed": 22
+          },
+          "targets": 31,
+          "year": 2017
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2018
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2019
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2020
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2021
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2022
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2023
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2024
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2025
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2026
+        }
+      ],
+      "eligible_as_approved_observations": 0,
+      "eligible_for_retrospective_research": 393,
+      "feature_id": "ndbc:46243:WTMP:pacific_day_mean:complete_7d_mean",
+      "parameter_code": "WTMP",
+      "reason_counts": {
+        "incomplete_day": 10,
+        "observed": 393
+      },
+      "sensor_generation": "stdmet",
+      "station": "46243",
+      "statistic_id": "pacific_day_mean",
+      "statistic_name": "mean_of_complete_pacific_local_day",
+      "targets": 403,
+      "units": "degrees_C"
+    },
+    {
+      "audited_wdfw_chinook_research_dates": {
+        "dates": 328,
+        "eligible_as_approved_observations": 0,
+        "eligible_for_retrospective_research": 320,
+        "reason_counts": {
+          "incomplete_day": 8,
+          "observed": 320
+        }
+      },
+      "by_year": [
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2014
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 30,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "incomplete_day": 1,
+            "observed": 30
+          },
+          "targets": 31,
+          "year": 2015
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2016
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 22,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "incomplete_day": 9,
+            "observed": 22
+          },
+          "targets": 31,
+          "year": 2017
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2018
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2019
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2020
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2021
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2022
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2023
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2024
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2025
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2026
+        }
+      ],
+      "eligible_as_approved_observations": 0,
+      "eligible_for_retrospective_research": 393,
+      "feature_id": "ndbc:46243:WVHT:pacific_day_mean:complete_7d_mean",
+      "parameter_code": "WVHT",
+      "reason_counts": {
+        "incomplete_day": 10,
+        "observed": 393
+      },
+      "sensor_generation": "stdmet",
+      "station": "46243",
+      "statistic_id": "pacific_day_mean",
+      "statistic_name": "mean_of_complete_pacific_local_day",
+      "targets": 403,
+      "units": "meters"
+    },
+    {
+      "audited_wdfw_chinook_research_dates": {
+        "dates": 328,
+        "eligible_as_approved_observations": 0,
+        "eligible_for_retrospective_research": 0,
+        "reason_counts": {
+          "absent_series": 328
+        }
+      },
+      "by_year": [
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 0,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "absent_series": 31
+          },
+          "targets": 31,
+          "year": 2014
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 0,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "absent_series": 31
+          },
+          "targets": 31,
+          "year": 2015
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 0,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "absent_series": 31
+          },
+          "targets": 31,
+          "year": 2016
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 0,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "absent_series": 31
+          },
+          "targets": 31,
+          "year": 2017
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 0,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "absent_series": 31
+          },
+          "targets": 31,
+          "year": 2018
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 0,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "absent_series": 31
+          },
+          "targets": 31,
+          "year": 2019
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 0,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "absent_series": 31
+          },
+          "targets": 31,
+          "year": 2020
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 0,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "absent_series": 31
+          },
+          "targets": 31,
+          "year": 2021
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 0,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "absent_series": 31
+          },
+          "targets": 31,
+          "year": 2022
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 0,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "absent_series": 31
+          },
+          "targets": 31,
+          "year": 2023
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 0,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "absent_series": 31
+          },
+          "targets": 31,
+          "year": 2024
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 0,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "absent_series": 31
+          },
+          "targets": 31,
+          "year": 2025
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 0,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "absent_series": 31
+          },
+          "targets": 31,
+          "year": 2026
+        }
+      ],
+      "eligible_as_approved_observations": 0,
+      "eligible_for_retrospective_research": 0,
+      "feature_id": "usgs:USGS-14246900:00010:00003:complete_7d_mean",
+      "parameter_code": "00010",
+      "reason_counts": {
+        "absent_series": 403
+      },
+      "sensor_generation": "",
+      "station": "USGS-14246900",
+      "statistic_id": "00003",
+      "statistic_name": "daily_mean",
+      "targets": 403,
+      "units": "degrees_celsius"
+    },
+    {
+      "audited_wdfw_chinook_research_dates": {
+        "dates": 328,
+        "eligible_as_approved_observations": 297,
+        "eligible_for_retrospective_research": 321,
+        "reason_counts": {
+          "internal_gap": 7,
+          "observed": 297,
+          "provisional_value": 24
+        }
+      },
+      "by_year": [
+        {
+          "eligible_as_approved_observations": 31,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2014
+        },
+        {
+          "eligible_as_approved_observations": 31,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2015
+        },
+        {
+          "eligible_as_approved_observations": 31,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2016
+        },
+        {
+          "eligible_as_approved_observations": 31,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2017
+        },
+        {
+          "eligible_as_approved_observations": 31,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2018
+        },
+        {
+          "eligible_as_approved_observations": 31,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2019
+        },
+        {
+          "eligible_as_approved_observations": 31,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2020
+        },
+        {
+          "eligible_as_approved_observations": 31,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2021
+        },
+        {
+          "eligible_as_approved_observations": 31,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2022
+        },
+        {
+          "eligible_as_approved_observations": 31,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2023
+        },
+        {
+          "eligible_as_approved_observations": 31,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2024
+        },
+        {
+          "eligible_as_approved_observations": 31,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2025
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 24,
+          "provisional_eligible_rows": 24,
+          "reason_counts": {
+            "internal_gap": 7,
+            "provisional_value": 24
+          },
+          "targets": 31,
+          "year": 2026
+        }
+      ],
+      "eligible_as_approved_observations": 372,
+      "eligible_for_retrospective_research": 396,
+      "feature_id": "usgs:USGS-14246900:00060:00003:complete_7d_mean",
+      "parameter_code": "00060",
+      "reason_counts": {
+        "internal_gap": 7,
+        "observed": 372,
+        "provisional_value": 24
+      },
+      "sensor_generation": "8224e9a9fa514fa88b7099fd0633ec28",
+      "station": "USGS-14246900",
+      "statistic_id": "00003",
+      "statistic_name": "daily_mean",
+      "targets": 403,
+      "units": "cubic_feet_per_second"
+    },
+    {
+      "audited_wdfw_chinook_research_dates": {
+        "dates": 328,
+        "eligible_as_approved_observations": 159,
+        "eligible_for_retrospective_research": 242,
+        "reason_counts": {
+          "absent_series": 53,
+          "internal_gap": 33,
+          "observed": 159,
+          "provisional_value": 83
+        }
+      },
+      "by_year": [
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 0,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "absent_series": 31
+          },
+          "targets": 31,
+          "year": 2014
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 0,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "absent_series": 31
+          },
+          "targets": 31,
+          "year": 2015
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 0,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "internal_gap": 31
+          },
+          "targets": 31,
+          "year": 2016
+        },
+        {
+          "eligible_as_approved_observations": 31,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2017
+        },
+        {
+          "eligible_as_approved_observations": 31,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2018
+        },
+        {
+          "eligible_as_approved_observations": 27,
+          "eligible_for_retrospective_research": 27,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "internal_gap": 4,
+            "observed": 27
+          },
+          "targets": 31,
+          "year": 2019
+        },
+        {
+          "eligible_as_approved_observations": 31,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2020
+        },
+        {
+          "eligible_as_approved_observations": 31,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2021
+        },
+        {
+          "eligible_as_approved_observations": 31,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2022
+        },
+        {
+          "eligible_as_approved_observations": 31,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2023
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 31,
+          "reason_counts": {
+            "provisional_value": 31
+          },
+          "targets": 31,
+          "year": 2024
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 31,
+          "reason_counts": {
+            "provisional_value": 31
+          },
+          "targets": 31,
+          "year": 2025
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 31,
+          "reason_counts": {
+            "provisional_value": 31
+          },
+          "targets": 31,
+          "year": 2026
+        }
+      ],
+      "eligible_as_approved_observations": 213,
+      "eligible_for_retrospective_research": 306,
+      "feature_id": "usgs:USGS-14246900:63680:00001:complete_7d_mean",
+      "parameter_code": "63680",
+      "reason_counts": {
+        "absent_series": 62,
+        "internal_gap": 35,
+        "observed": 213,
+        "provisional_value": 93
+      },
+      "sensor_generation": "45163ab89ab54515926313d5c69f1cf2",
+      "station": "USGS-14246900",
+      "statistic_id": "00001",
+      "statistic_name": "daily_maximum",
+      "targets": 403,
+      "units": "FNU"
+    },
+    {
+      "audited_wdfw_chinook_research_dates": {
+        "dates": 328,
+        "eligible_as_approved_observations": 159,
+        "eligible_for_retrospective_research": 242,
+        "reason_counts": {
+          "absent_series": 53,
+          "internal_gap": 33,
+          "observed": 159,
+          "provisional_value": 83
+        }
+      },
+      "by_year": [
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 0,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "absent_series": 31
+          },
+          "targets": 31,
+          "year": 2014
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 0,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "absent_series": 31
+          },
+          "targets": 31,
+          "year": 2015
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 0,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "internal_gap": 31
+          },
+          "targets": 31,
+          "year": 2016
+        },
+        {
+          "eligible_as_approved_observations": 31,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2017
+        },
+        {
+          "eligible_as_approved_observations": 31,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2018
+        },
+        {
+          "eligible_as_approved_observations": 27,
+          "eligible_for_retrospective_research": 27,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "internal_gap": 4,
+            "observed": 27
+          },
+          "targets": 31,
+          "year": 2019
+        },
+        {
+          "eligible_as_approved_observations": 31,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2020
+        },
+        {
+          "eligible_as_approved_observations": 31,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2021
+        },
+        {
+          "eligible_as_approved_observations": 31,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2022
+        },
+        {
+          "eligible_as_approved_observations": 31,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2023
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 31,
+          "reason_counts": {
+            "provisional_value": 31
+          },
+          "targets": 31,
+          "year": 2024
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 31,
+          "reason_counts": {
+            "provisional_value": 31
+          },
+          "targets": 31,
+          "year": 2025
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 31,
+          "reason_counts": {
+            "provisional_value": 31
+          },
+          "targets": 31,
+          "year": 2026
+        }
+      ],
+      "eligible_as_approved_observations": 213,
+      "eligible_for_retrospective_research": 306,
+      "feature_id": "usgs:USGS-14246900:63680:00002:complete_7d_mean",
+      "parameter_code": "63680",
+      "reason_counts": {
+        "absent_series": 62,
+        "internal_gap": 35,
+        "observed": 213,
+        "provisional_value": 93
+      },
+      "sensor_generation": "100b20744dc7460ebc25c6dc21a44918",
+      "station": "USGS-14246900",
+      "statistic_id": "00002",
+      "statistic_name": "daily_minimum",
+      "targets": 403,
+      "units": "FNU"
+    },
+    {
+      "audited_wdfw_chinook_research_dates": {
+        "dates": 328,
+        "eligible_as_approved_observations": 0,
+        "eligible_for_retrospective_research": 0,
+        "reason_counts": {
+          "absent_series": 328
+        }
+      },
+      "by_year": [
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 0,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "absent_series": 31
+          },
+          "targets": 31,
+          "year": 2014
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 0,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "absent_series": 31
+          },
+          "targets": 31,
+          "year": 2015
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 0,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "absent_series": 31
+          },
+          "targets": 31,
+          "year": 2016
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 0,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "absent_series": 31
+          },
+          "targets": 31,
+          "year": 2017
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 0,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "absent_series": 31
+          },
+          "targets": 31,
+          "year": 2018
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 0,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "absent_series": 31
+          },
+          "targets": 31,
+          "year": 2019
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 0,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "absent_series": 31
+          },
+          "targets": 31,
+          "year": 2020
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 0,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "absent_series": 31
+          },
+          "targets": 31,
+          "year": 2021
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 0,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "absent_series": 31
+          },
+          "targets": 31,
+          "year": 2022
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 0,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "absent_series": 31
+          },
+          "targets": 31,
+          "year": 2023
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 0,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "absent_series": 31
+          },
+          "targets": 31,
+          "year": 2024
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 0,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "absent_series": 31
+          },
+          "targets": 31,
+          "year": 2025
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 0,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "absent_series": 31
+          },
+          "targets": 31,
+          "year": 2026
+        }
+      ],
+      "eligible_as_approved_observations": 0,
+      "eligible_for_retrospective_research": 0,
+      "feature_id": "usgs:USGS-14246900:63680:00003:complete_7d_mean",
+      "parameter_code": "63680",
+      "reason_counts": {
+        "absent_series": 403
+      },
+      "sensor_generation": "",
+      "station": "USGS-14246900",
+      "statistic_id": "00003",
+      "statistic_name": "daily_mean",
+      "targets": 403,
+      "units": "FNU"
+    },
+    {
+      "audited_wdfw_chinook_research_dates": {
+        "dates": 328,
+        "eligible_as_approved_observations": 152,
+        "eligible_for_retrospective_research": 235,
+        "reason_counts": {
+          "absent_series": 53,
+          "internal_gap": 40,
+          "observed": 152,
+          "provisional_value": 83
+        }
+      },
+      "by_year": [
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 0,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "absent_series": 31
+          },
+          "targets": 31,
+          "year": 2014
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 0,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "absent_series": 31
+          },
+          "targets": 31,
+          "year": 2015
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 0,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "internal_gap": 31
+          },
+          "targets": 31,
+          "year": 2016
+        },
+        {
+          "eligible_as_approved_observations": 31,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2017
+        },
+        {
+          "eligible_as_approved_observations": 31,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2018
+        },
+        {
+          "eligible_as_approved_observations": 27,
+          "eligible_for_retrospective_research": 27,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "internal_gap": 4,
+            "observed": 27
+          },
+          "targets": 31,
+          "year": 2019
+        },
+        {
+          "eligible_as_approved_observations": 31,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2020
+        },
+        {
+          "eligible_as_approved_observations": 24,
+          "eligible_for_retrospective_research": 24,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "internal_gap": 7,
+            "observed": 24
+          },
+          "targets": 31,
+          "year": 2021
+        },
+        {
+          "eligible_as_approved_observations": 31,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2022
+        },
+        {
+          "eligible_as_approved_observations": 31,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2023
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 31,
+          "reason_counts": {
+            "provisional_value": 31
+          },
+          "targets": 31,
+          "year": 2024
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 31,
+          "reason_counts": {
+            "provisional_value": 31
+          },
+          "targets": 31,
+          "year": 2025
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 31,
+          "reason_counts": {
+            "provisional_value": 31
+          },
+          "targets": 31,
+          "year": 2026
+        }
+      ],
+      "eligible_as_approved_observations": 206,
+      "eligible_for_retrospective_research": 299,
+      "feature_id": "usgs:USGS-14246900:63680:00008:complete_7d_mean",
+      "parameter_code": "63680",
+      "reason_counts": {
+        "absent_series": 62,
+        "internal_gap": 42,
+        "observed": 206,
+        "provisional_value": 93
+      },
+      "sensor_generation": "69b0b5916ec1448e917ec636b2e73d2f",
+      "station": "USGS-14246900",
+      "statistic_id": "00008",
+      "statistic_name": "daily_median",
+      "targets": 403,
+      "units": "FNU"
+    }
+  ],
+  "by_station": [
+    {
+      "eligible_as_approved_observations": 0,
+      "eligible_for_retrospective_research": 1106,
+      "feature_rows": 1209,
+      "reason_counts": {
+        "incomplete_day": 60,
+        "internal_gap": 43,
+        "observed": 1106
+      },
+      "station": "46029"
+    },
+    {
+      "eligible_as_approved_observations": 0,
+      "eligible_for_retrospective_research": 786,
+      "feature_rows": 1209,
+      "reason_counts": {
+        "absent_series": 403,
+        "incomplete_day": 20,
+        "observed": 786
+      },
+      "station": "46243"
+    },
+    {
+      "eligible_as_approved_observations": 1004,
+      "eligible_for_retrospective_research": 1307,
+      "feature_rows": 2418,
+      "reason_counts": {
+        "absent_series": 992,
+        "internal_gap": 119,
+        "observed": 1004,
+        "provisional_value": 303
+      },
+      "station": "USGS-14246900"
+    }
+  ],
+  "capture_notes": {
+    "daily_rows": 37629,
+    "ndbc_unavailable_files": [
+      {
+        "http_status": 404,
+        "interpretation": "http_404_is_not_proof_observations_never_existed",
+        "key": "ndbc_46029_2026_Dec",
+        "retrieved_utc": "2026-11-15T17:46:47.493651+00:00",
+        "status": "absent",
+        "url": [
+          "https://www.ndbc.noaa.gov/data/stdmet/Dec/46029c2026.txt.gz",
+          "https://www.ndbc.noaa.gov/data/stdmet/Dec/46029.txt"
+        ]
+      },
+      {
+        "http_status": 404,
+        "interpretation": "http_404_is_not_proof_observations_never_existed",
+        "key": "ndbc_46029_2026_Nov",
+        "retrieved_utc": "2026-11-15T17:46:45.842871+00:00",
+        "status": "absent",
+        "url": [
+          "https://www.ndbc.noaa.gov/data/stdmet/Nov/46029b2026.txt.gz",
+          "https://www.ndbc.noaa.gov/data/stdmet/Nov/46029.txt"
+        ]
+      },
+      {
+        "http_status": 404,
+        "interpretation": "http_404_is_not_proof_observations_never_existed",
+        "key": "ndbc_46029_2026_Oct",
+        "retrieved_utc": "2026-11-15T17:46:43.516247+00:00",
+        "status": "absent",
+        "url": [
+          "https://www.ndbc.noaa.gov/data/stdmet/Oct/46029a2026.txt.gz",
+          "https://www.ndbc.noaa.gov/data/stdmet/Oct/46029.txt"
+        ]
+      },
+      {
+        "http_status": 404,
+        "interpretation": "http_404_is_not_proof_observations_never_existed",
+        "key": "ndbc_46029_historical_2026",
+        "retrieved_utc": "2026-11-15T17:46:31.598143+00:00",
+        "status": "absent",
+        "url": "https://www.ndbc.noaa.gov/data/historical/stdmet/46029h2026.txt.gz"
+      },
+      {
+        "http_status": 404,
+        "interpretation": "http_404_is_not_proof_observations_never_existed",
+        "key": "ndbc_46243_2026_Dec",
+        "retrieved_utc": "2026-11-15T17:47:05.674113+00:00",
+        "status": "absent",
+        "url": [
+          "https://www.ndbc.noaa.gov/data/stdmet/Dec/46243c2026.txt.gz",
+          "https://www.ndbc.noaa.gov/data/stdmet/Dec/46243.txt"
+        ]
+      },
+      {
+        "http_status": 404,
+        "interpretation": "http_404_is_not_proof_observations_never_existed",
+        "key": "ndbc_46243_2026_Nov",
+        "retrieved_utc": "2026-11-15T17:47:03.578713+00:00",
+        "status": "absent",
+        "url": [
+          "https://www.ndbc.noaa.gov/data/stdmet/Nov/46243b2026.txt.gz",
+          "https://www.ndbc.noaa.gov/data/stdmet/Nov/46243.txt"
+        ]
+      },
+      {
+        "http_status": 404,
+        "interpretation": "http_404_is_not_proof_observations_never_existed",
+        "key": "ndbc_46243_2026_Oct",
+        "retrieved_utc": "2026-11-15T17:47:01.691790+00:00",
+        "status": "absent",
+        "url": [
+          "https://www.ndbc.noaa.gov/data/stdmet/Oct/46243a2026.txt.gz",
+          "https://www.ndbc.noaa.gov/data/stdmet/Oct/46243.txt"
+        ]
+      },
+      {
+        "http_status": 404,
+        "interpretation": "http_404_is_not_proof_observations_never_existed",
+        "key": "ndbc_46243_historical_2026",
+        "retrieved_utc": "2026-11-15T17:46:49.616074+00:00",
+        "status": "absent",
+        "url": "https://www.ndbc.noaa.gov/data/historical/stdmet/46243h2026.txt.gz"
+      }
+    ]
+  },
+  "downloads": "none",
+  "feature_rows": 4836,
+  "forecast_time_availability_verified": false,
+  "frozen": {
+    "frozen_ridge_expected_sha256": "7450d0115e4e2209c30e288045fc78ff766644e89b33cde048b211a97f077cdd",
+    "frozen_ridge_sha256": "7450d0115e4e2209c30e288045fc78ff766644e89b33cde048b211a97f077cdd",
+    "frozen_ridge_sha256_before": "7450d0115e4e2209c30e288045fc78ff766644e89b33cde048b211a97f077cdd",
+    "frozen_ridge_unchanged": true,
+    "mismatches": [],
+    "missing_after": [],
+    "pinned_archive_unchanged": true,
+    "pinned_file_count": 111,
+    "protected_file_mismatches": [],
+    "protected_files_unchanged": true,
+    "recovery_capture_unchanged": true
+  },
+  "future_requests": "none",
+  "generated_from": "captured_files_only",
+  "horizon_pacific_calendar_days": 7,
+  "http_404_is_not_proof_observations_never_existed": true,
+  "min_complete_pacific_hours": 18,
+  "model_fit": "none",
+  "odfw_encounter_cpue_excluded": true,
+  "operational_asof_backtest": false,
+  "outputs": {
+    "schema": {
+      "action": "unchanged",
+      "bytes": 3847,
+      "path": "/Users/sambezzant/chrome-ai-worktrees/source-coverage-matrix/research_results/environment_feature_schema.json",
+      "sha256": "3c30f9fe1b46e64c274584e4f1ed7703a51827f2be1ec436afdd2d4ad0c23fd7"
+    },
+    "table": {
+      "action": "unchanged",
+      "bytes": 4588577,
+      "path": "/Users/sambezzant/chrome-ai-worktrees/source-coverage-matrix/research_results/environment_feature_table.csv",
+      "sha256": "0e235610a1450257d889a2d1d36ae786a38f9ddea52d1f4524cdb9d685bc4821"
+    }
+  },
+  "publication_vintage": "unproven_historical_vintage",
+  "reproduction_command": "/Users/sambezzant/chrome-ai/.venv/bin/python -m chrome_ai.environment_feature_table --archive-dir /Users/sambezzant/chrome-ai/artifacts/environment --recovery-dir /Users/sambezzant/chrome-ai-worktrees/source-coverage-matrix/artifacts/environment_recovery --model-views-dir /Users/sambezzant/chrome-ai/artifacts/model_views --quality-dir /Users/sambezzant/chrome-ai/artifacts/quality_audit --historical-dir /Users/sambezzant/chrome-ai/artifacts/historical --ridge /Users/sambezzant/chrome-ai/artifacts/shadow_models/chinook_ridge_2027_v1.json --protect /Users/sambezzant/chrome-ai/outputs/prospective_shadow/2027/20261111T083414941082Z-7450d011-fecdac1d/issuance_manifest.json --protect /Users/sambezzant/chrome-ai/outputs/prospective_shadow/2027/20261111T083414941082Z-7450d011-fecdac1d/issued_shadow_predictions.jsonl --protect /Users/sambezzant/chrome-ai/outputs/prospective_shadow/2027/20261111T083414941082Z-7450d011-fecdac1d/noaa_issued_predicted_tides.csv --table /Users/sambezzant/chrome-ai-worktrees/source-coverage-matrix/research_results/environment_feature_table.csv --schema /Users/sambezzant/chrome-ai-worktrees/source-coverage-matrix/research_results/environment_feature_schema.json --report /Users/sambezzant/chrome-ai-worktrees/source-coverage-matrix/research_results/environment_feature_eligibility.json",
+  "role": "retrospective_research_feature_eligibility",
+  "schema": {
+    "approved_for_modeling": false,
+    "approved_for_training": false,
+    "columns": [
+      "target_date",
+      "target_year",
+      "issue_cutoff_date",
+      "window_start",
+      "window_end",
+      "window_day_count",
+      "complete_day_count",
+      "feature_id",
+      "station",
+      "sensor_generation",
+      "parameter_code",
+      "parameter_name",
+      "statistic_id",
+      "statistic_name",
+      "units",
+      "timezone",
+      "time_basis",
+      "measurement_method",
+      "window_aggregation",
+      "value",
+      "reason_code",
+      "reason_detail",
+      "quality_flag",
+      "day_reason_counts",
+      "absence_interpretation",
+      "eligible_for_retrospective_research",
+      "eligible_as_approved_observations",
+      "publication_vintage",
+      "forecast_time_availability_verified",
+      "approved_for_training",
+      "approved_for_modeling",
+      "operational_asof_backtest",
+      "observation_dates",
+      "source_sha256",
+      "source_url",
+      "retrieved_utc_min",
+      "retrieved_utc_max",
+      "last_modified_min",
+      "last_modified_max",
+      "source_class",
+      "wdfw_chinook_retained_cpue",
+      "wdfw_august_reason",
+      "wdfw_label_in_research_rows",
+      "table_version"
+    ],
+    "daily_mean_turbidity_is_not_built_from_min_max_or_median": true,
+    "features_in_contract": [
+      "usgs:USGS-14246900:00060:00003:complete_7d_mean",
+      "usgs:USGS-14246900:00010:00003:complete_7d_mean",
+      "usgs:USGS-14246900:63680:00001:complete_7d_mean",
+      "usgs:USGS-14246900:63680:00002:complete_7d_mean",
+      "usgs:USGS-14246900:63680:00008:complete_7d_mean",
+      "usgs:USGS-14246900:63680:00003:complete_7d_mean",
+      "ndbc:46029:WSPD:pacific_day_mean:complete_7d_mean",
+      "ndbc:46029:WVHT:pacific_day_mean:complete_7d_mean",
+      "ndbc:46029:WTMP:pacific_day_mean:complete_7d_mean",
+      "ndbc:46243:WSPD:pacific_day_mean:complete_7d_mean",
+      "ndbc:46243:WVHT:pacific_day_mean:complete_7d_mean",
+      "ndbc:46243:WTMP:pacific_day_mean:complete_7d_mean"
+    ],
+    "forecast_time_availability_verified": false,
+    "horizon_pacific_calendar_days": 7,
+    "http_404_policy": "http_404_is_not_proof_observations_never_existed",
+    "imputation": "none",
+    "instantaneous_series_not_merged": true,
+    "min_complete_pacific_hours": 18,
+    "min_complete_span_hours": 17,
+    "missing_values": "null",
+    "ndbc_complete_day": "A Pacific-local day is complete when valid samples cover at least 18 distinct local clock hours and at least 17 hours from the first valid sample to the last. Fewer hours leave the daily value null.",
+    "odfw_encounter_cpue": "excluded_from_this_table",
+    "operational_asof_backtest": false,
+    "publication_vintage": "unproven_historical_vintage",
+    "reason_codes": [
+      "unavailable_file",
+      "beyond_capture",
+      "sentinel_not_a_measurement",
+      "incomplete_day",
+      "internal_gap",
+      "mixed_sensor_generation",
+      "absent_series",
+      "observed",
+      "provisional_value"
+    ],
+    "role": "retrospective_research_daily_feature_table",
+    "staged_sensors_not_aggregated": [
+      "NDBC GST",
+      "NDBC PRES",
+      "NDBC ATMP",
+      "NDBC DPD",
+      "NDBC APD",
+      "NDBC MWD",
+      "NDBC WDIR",
+      "NDBC DEWP",
+      "USGS uv instantaneous",
+      "USGS qw discrete samples"
+    ],
+    "table_version": "environment-feature-table/1",
+    "turbidity_statistics_are_separate": [
+      "00001",
+      "00002",
+      "00008",
+      "00003"
+    ],
+    "usgs_complete_day": "A USGS daily statistic is one calendar date with timezone none_daily_calendar_date. Instantaneous timestamps are not converted into that date.",
+    "wdfw_label_column": "wdfw_chinook_retained_cpue",
+    "window_days": 7,
+    "window_rule": "For target date T the issue cutoff C is T minus 7 America/Los_Angeles calendar days. The window is C-7 through C-1 inclusive, which is T-14 through T-8. A day on C or T is outside the window. A window with any incomplete or missing day has a null feature value.",
+    "zero_fill": "none"
+  },
+  "schema_sha256": "3c30f9fe1b46e64c274584e4f1ed7703a51827f2be1ec436afdd2d4ad0c23fd7",
+  "table_bytes": 4588577,
+  "table_sha256": "0e235610a1450257d889a2d1d36ae786a38f9ddea52d1f4524cdb9d685bc4821",
+  "table_version": "environment-feature-table/1",
+  "target_rows": 403,
+  "wdfw_lineage_sha256": {
+    "historical_audit_sha256": "1c82f628412056b978cf3eb3763364167eb0890ac27ae8fef5e914c0a59a9611",
+    "historical_sha256": "b518703c9c26ac53b2a75eccc1db17ba463386ad21362bff5e198d640fdc874f",
+    "qa_dates_sha256": "48a950466762ef4837007328d9770e6cef2db4b7ec914f3ba8f25385a2b41f82",
+    "qa_manifest_sha256": "930de05ed8b03d75646307f9fccc497bc631b09a1bd3bcaeec5f1a8376acc031",
+    "source_warnings": [
+      "2018: 4 retention-note/catch conflicts on 2018-08-25, 2018-08-26, 2018-08-29, 2018-09-03",
+      "2019: 5 retention-note/catch conflicts on 2019-08-21, 2019-08-24, 2019-08-25, 2019-08-30, 2019-08-31",
+      "2025: 1 suspect fish-per-angler observations",
+      "2025: 4 retention-note/catch conflicts on 2025-09-18, 2025-09-19, 2025-09-20, 2025-09-21"
+    ],
+    "view_manifest_sha256": "c03b82986d8252fe13ff38f4d777e19053cda1f3a92cdb94be1f47d549dad02d",
+    "view_sha256": "64f8d90a9fbb95030d428ebd61b3bff908ef32d8e47181b5e7d50df0428618e7"
+  },
+  "wdfw_research_label_rows": 328,
+  "wdfw_retained_cpue_column": "wdfw_chinook_retained_cpue",
+  "wdfw_selection": {
+    "eligible_august_labels": 329,
+    "excluded_implausible": 0,
+    "excluded_implausible_dates": [],
+    "excluded_missing_or_closed": 59,
+    "excluded_source_anomaly": 1,
+    "excluded_source_anomaly_dates": [
+      "2025-08-27"
+    ],
+    "illegal_kept_signal_excluded_from_legal_target": true,
+    "legal_retained_cpue_only": true,
+    "raw_august_source_rows": 388,
+    "research_rows": 328,
+    "source_anomaly_reasons": {
+      "2025-08-27": "inconsistent_cross_species_sample_effort"
+    },
+    "species": "chinook",
+    "years": [
+      2014,
+      2015,
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025,
+      2026
+    ]
+  },
+  "window_days": 7
+}

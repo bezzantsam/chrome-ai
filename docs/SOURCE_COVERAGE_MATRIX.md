@@ -184,6 +184,53 @@ Days after 2026-11-15, including all of December, are not in the captured files.
 
 Row-level comparison, request URLs, response hashes, retrieval timestamps, and catalog notes are in `research_results/environment_recovery_coverage.json`.
 
+### Retrospective feature table, built from the 2026-11-15 capture
+
+Table version `environment-feature-table/1`. This is a research table for August target dates. It is not an operational as-of backtest. `publication_vintage` is `unproven_historical_vintage`. `forecast_time_availability_verified`, `approved_for_training`, `approved_for_modeling`, and `operational_asof_backtest` are false. A retrieval timestamp or USGS `last_modified` value from the capture does not establish that the observation was published at a past issuance. No model was fit. The frozen Ridge file and the 2026-11-11 issuance files were hashed before and after this build and were unchanged.
+
+For target date T the issue cutoff is seven America/Los_Angeles calendar days earlier. The window is T−14 through T−8. The cutoff day and the target day stay out of the window. A window with any missing or incomplete day has a null value. NDBC samples are assigned to their Pacific-local date. A Pacific day is complete when valid samples cover at least 18 distinct local clock hours and at least 17 hours from the first valid sample to the last. USGS daily statistics stay on their labeled calendar date. Instantaneous series are not merged into those dates. Turbidity daily maximum `00001`, minimum `00002`, median `00008`, and daily mean `00003` stay in separate columns. The minimum, maximum, and median are not substituted for a daily mean.
+
+The target list is the WDFW August quality audit: 13 × 31 = 403 dates, 2014–2026. `wdfw_chinook_retained_cpue` is attached only for the 328 research rows kept by `select_audited_august` for Chinook. That column is retained catch per sampled angler. ODFW encounter CPUE is not in the table. Null CPUE stays null. The 2025-08-27 research label is null because that date is quarantined for inconsistent sample effort; the August quality reason on the row is still `observed_retained_cpue`. Fifteen audit dates are absent from the WDFW model view and also have a null label: 2020-08-01 through 2020-08-09 (`official_2020_preopening_no_salmon_fishery`) and 2024-08-26 through 2024-08-31 (`not_listed_in_agency_report`).
+
+Eligible means every day in the seven-day window has a numeric value. Approved-observation rows are the USGS windows whose days are all `Approved`. Provisional windows keep the numeric mean and are counted separately. NDBC windows can be eligible for retrospective research and are not approved observations, because publication time is unproven.
+
+| Feature | Eligible / 403 | Approved observations | Research-label eligible / 328 | Null reason |
+| --- | ---: | ---: | ---: | --- |
+| USGS `00060` daily mean discharge | 396 | 372 | 321 | 7 internal gaps; 24 provisional eligible |
+| USGS `00010` daily mean temperature | 0 | 0 | 0 | 403 absent series |
+| USGS `63680` daily maximum turbidity | 306 | 213 | 242 | 62 absent before the series starts; 35 internal gaps; 93 provisional eligible |
+| USGS `63680` daily minimum turbidity | 306 | 213 | 242 | same pattern as the maximum |
+| USGS `63680` daily median turbidity | 299 | 206 | 235 | 62 absent; 42 internal gaps; 93 provisional eligible |
+| USGS `63680` daily mean turbidity | 0 | 0 | 0 | 403 absent series |
+| NDBC `46029` wind speed | 365 | 0 | 303 | 31 internal gaps, all in 2015; 7 incomplete days |
+| NDBC `46029` wave height | 363 | 0 | 305 | 6 internal gaps; 34 incomplete days |
+| NDBC `46029` sea temperature | 378 | 0 | 319 | 6 internal gaps; 19 incomplete days |
+| NDBC `46243` wind speed | 0 | 0 | 0 | 403 absent series; the station does not observe wind |
+| NDBC `46243` wave height | 393 | 0 | 320 | 10 incomplete days |
+| NDBC `46243` sea temperature | 393 | 0 | 320 | 10 incomplete days |
+
+2026 discharge windows are provisional. August 8 through August 14 are null because 2026-07-31 is an internal gap inside the captured span. Those seven dates were not filled with the neighboring days. Turbidity windows in 2014 and 2015 are absent because the current generation starts 2015-11-21. Every 2016 August turbidity window is an internal gap. Turbidity windows in 2024, 2025, and 2026 are provisional. On 2019-08-15 the maximum, minimum, and median window means are about 3.81, 1.86, and 2.89 FNU. The daily-mean turbidity feature on that date is null.
+
+Eight NDBC 2026 requests returned HTTP 404: the historical year gzip and the October, November, and December month files for `46029` and `46243`. A 404 records an unavailable file. It is not proof that the observations never existed. August 2026 features use the captured QC and realtime files, which cover those dates. Days after the capture are not in this August table.
+
+Files: `research_results/environment_feature_table.csv` (4,836 rows, SHA-256 `0e235610a1450257d889a2d1d36ae786a38f9ddea52d1f4524cdb9d685bc4821`), `research_results/environment_feature_schema.json`, and `research_results/environment_feature_eligibility.json`. Synthetic fixture tests do not read these files. `test_committed_feature_audit_is_retrospective_and_has_no_cutoff_leakage` checks this committed audit.
+
+```text
+/Users/sambezzant/chrome-ai/.venv/bin/python -m chrome_ai.environment_feature_table \
+  --archive-dir /Users/sambezzant/chrome-ai/artifacts/environment \
+  --recovery-dir /Users/sambezzant/chrome-ai-worktrees/source-coverage-matrix/artifacts/environment_recovery \
+  --model-views-dir /Users/sambezzant/chrome-ai/artifacts/model_views \
+  --quality-dir /Users/sambezzant/chrome-ai/artifacts/quality_audit \
+  --historical-dir /Users/sambezzant/chrome-ai/artifacts/historical \
+  --ridge /Users/sambezzant/chrome-ai/artifacts/shadow_models/chinook_ridge_2027_v1.json \
+  --protect /Users/sambezzant/chrome-ai/outputs/prospective_shadow/2027/20261111T083414941082Z-7450d011-fecdac1d/issuance_manifest.json \
+  --protect /Users/sambezzant/chrome-ai/outputs/prospective_shadow/2027/20261111T083414941082Z-7450d011-fecdac1d/issued_shadow_predictions.jsonl \
+  --protect /Users/sambezzant/chrome-ai/outputs/prospective_shadow/2027/20261111T083414941082Z-7450d011-fecdac1d/noaa_issued_predicted_tides.csv \
+  --table /Users/sambezzant/chrome-ai-worktrees/source-coverage-matrix/research_results/environment_feature_table.csv \
+  --schema /Users/sambezzant/chrome-ai-worktrees/source-coverage-matrix/research_results/environment_feature_schema.json \
+  --report /Users/sambezzant/chrome-ai-worktrees/source-coverage-matrix/research_results/environment_feature_eligibility.json
+```
+
 ## Tides
 
 Astoria high/low files `tides_historical/astoria_predicted_hilo_YEAR_*`, 2014–2026: every calendar day is present (365 or 366), August 31/31, 0 missing dates, 0 duplicate dates. Manifests say `data_kind=astronomical_hilo_predictions`, `historical_publication_verified=false`, `approved_for_training=false`. These are regenerated astronomical predictions, not historical issuance vintages and not observed water levels or catch outcomes. Dates after the audit clock in 2026 are still predictions.
@@ -205,7 +252,7 @@ Manifest SHA-256 checks: **385 files checked, 385 matched, 0 missing claimed fil
 - ODFW staged rows `approved_for_modeling: false`.
 - Passage manifests are review-only; negatives remain unresolved source values.
 - Environment and tide manifests are not forecast-eligible. NDBC dates are UTC observation times, not publication times.
-- The 2026-11-15 environment recovery is unapproved for training and modeling. Its rows are not forecast features.
+- The 2026-11-15 environment recovery is unapproved for training and modeling. The retrospective feature table built from it is also unapproved. It is not an operational forecast feature set.
 - August 2027 catch is **not on disk**. `artifacts/shadow_models/chinook_ridge_2027_v1.json` is on disk and was **not** read as an outcome and not used for fitting.
 
 ## Deliberately not imputed
@@ -219,6 +266,7 @@ Manifest SHA-256 checks: **385 files checked, 385 matched, 0 missing claimed fil
 - Passage negatives, internal gaps, and 2026 days after the last staged observation.
 - USGS daily-mean temperature and daily-mean turbidity, which the 2026-11-15 requests also returned with zero features. Daily turbidity minimum, maximum, and median were staged later as separate series; their internal gaps were not filled.
 - NDBC sensors with no valid samples, including 46243 wind, gust, and pressure in the 2026 capture. 2026 days after the last captured observation were not filled.
+- Incomplete seven-day environmental windows, including the 2026 discharge windows for August 8 through August 14. The missing 2026-07-31 observation was left null.
 - 2027 tides and 2027 catch.
 - Pre-2014 NDBC years that are not on disk.
 
