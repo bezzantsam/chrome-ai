@@ -1,0 +1,95 @@
+{
+  "clock_injection": "synthetic_only",
+  "model_inference_called": false,
+  "scenarios": {
+    "agency_revision": {
+      "immediate_replay": "unchanged",
+      "later_approval": "Approved",
+      "later_value": "9",
+      "older_approval": "Provisional",
+      "older_manifest_hash_unchanged": true,
+      "older_manifest_keeps_provisional_value": true,
+      "older_value": "10",
+      "revision_replay": "conflict",
+      "scenario": "agency_revision",
+      "synthetic": true,
+      "versions": 2
+    },
+    "concurrent_writers": {
+      "actions": [
+        "conflict",
+        "created"
+      ],
+      "partials_left": 0,
+      "scenario": "concurrent_writers",
+      "surviving_matches_one_writer": true,
+      "synthetic": true,
+      "torn": false
+    },
+    "conflicted_duplicate": {
+      "reason": "conflicted_duplicate",
+      "scenario": "conflicted_duplicate",
+      "selected": null,
+      "status": "conflicted",
+      "synthetic": true
+    },
+    "event_before_cutoff_retrieval_after": {
+      "observation_end": "2026-01-15",
+      "reason": "response_completed_after_cutoff",
+      "scenario": "event_before_cutoff_retrieval_after",
+      "selected": null,
+      "status": "unavailable",
+      "synthetic": true
+    },
+    "hash_mismatch_and_incomplete": {
+      "hash_reason": "hash_mismatch",
+      "hash_selected": null,
+      "incomplete_reason": "incomplete_capture",
+      "scenario": "hash_mismatch_and_incomplete",
+      "synthetic": true
+    },
+    "identity_mismatches": {
+      "scenario": "identity_mismatches",
+      "sensor_reason": "sensor_mismatch",
+      "station_reason": "missing_capture",
+      "station_selected": null,
+      "synthetic": true,
+      "unit_reason": "unit_mismatch"
+    },
+    "late_arrival": {
+      "reason": "local_archive_available_after_cutoff",
+      "reasons": [
+        "local_archive_available_after_cutoff"
+      ],
+      "scenario": "late_arrival",
+      "status": "unavailable",
+      "synthetic": true
+    },
+    "missing_and_ambiguous_timestamps": {
+      "ambiguous_reason": "ambiguous_timestamp",
+      "missing_reason": "missing_response_timestamp",
+      "scenario": "missing_and_ambiguous_timestamps",
+      "synthetic": true
+    },
+    "replay_and_conflict": {
+      "conflict_action": "conflict",
+      "first_action": "created",
+      "replay_action": "unchanged",
+      "scenario": "replay_and_conflict",
+      "sealed_bytes_unchanged": true,
+      "synthetic": true
+    },
+    "stale_and_legitimate_zero": {
+      "scenario": "stale_and_legitimate_zero",
+      "stale_status": "stale",
+      "stale_value": "0",
+      "stale_zero": true,
+      "synthetic": true,
+      "zero_flag": true,
+      "zero_status": "selected",
+      "zero_value": "0"
+    }
+  },
+  "schema": "environment-vintage-snapshot-synthetic-report/1",
+  "synthetic": true
+}
