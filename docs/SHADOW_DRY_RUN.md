@@ -16,7 +16,7 @@ The issuance manifest written by `issue()` is not rewritten after it is sealed. 
 
 ## Command
 
-From this worktree, with the project virtualenv. The frozen paths below are the local read-only candidate and the 2026-11-11 NOAA capture. If either file is missing, the command exits with a specific missing-dependency error and does not write a success summary. `--output-root` must be a new directory; an existing issuance is left unchanged and the command fails closed. An identical summary already at `--summary-json` is left byte for byte. A different summary at that path fails closed.
+From this worktree, with the project virtualenv. The frozen paths below are the local read-only candidate and the 2026-11-11 NOAA capture. If either file is missing, or the model hash does not match the pin, the command exits with a specific error and does not create the output directory or a success summary. `--output-root` must be a new directory; an existing issuance is left unchanged and the command fails closed. An identical summary already at `--summary-json` is left byte for byte. A different summary at that path fails closed.
 
 ```bash
 PYTHONPATH=. python -m chrome_ai.shadow_dry_run --mode rehearsal \

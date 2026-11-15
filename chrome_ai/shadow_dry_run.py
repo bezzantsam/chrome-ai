@@ -928,6 +928,15 @@ def main(argv: list[str] | None = None) -> None:
                 raise DryRunError("Missing frozen Ridge candidate: None")
             if args.tide_snapshot is None or args.tide_manifest is None:
                 raise DryRunError("Missing source-attributed tide snapshot")
+            # Check the pinned model and capture before either half writes.
+            # A rehearsal must not leave a synthetic issuance behind when the
+            # frozen candidate cannot be replayed.
+            if not args.model.is_file():
+                raise DryRunError(f"Missing frozen Ridge candidate: {args.model}")
+            if sha(args.model.read_bytes()) != PINNED_RESEARCH_CANDIDATE_SHA256:
+                raise DryRunError("Frozen Ridge candidate SHA-256 mismatch")
+            if not args.tide_snapshot.is_file() or not args.tide_manifest.is_file():
+                raise DryRunError("Missing source-attributed tide snapshot")
             if args.mode == "frozen-candidate":
                 result = _run_frozen_replay(
                     model=args.model,

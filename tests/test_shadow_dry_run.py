@@ -557,6 +557,38 @@ def test_frozen_candidate_fails_closed_when_absent_and_replays_when_present(tmp_
     assert not summary.exists()
     assert "FAILED: Missing frozen Ridge candidate" in capsys.readouterr().err
 
+    rehearsal_root = tmp_path / "rehearsal-missing"
+    rehearsal_summary = tmp_path / "rehearsal-summary.json"
+    with pytest.raises(SystemExit) as rehearsal_exc:
+        main([
+            "--mode", "rehearsal",
+            "--model", str(model),
+            "--tide-snapshot", str(tide),
+            "--tide-manifest", str(manifest),
+            "--output-root", str(rehearsal_root),
+            "--summary-json", str(rehearsal_summary),
+        ])
+    assert rehearsal_exc.value.code == 1
+    assert not rehearsal_root.exists()
+    assert not rehearsal_summary.exists()
+    assert "FAILED: Missing frozen Ridge candidate" in capsys.readouterr().err
+
+    bogus = tmp_path / "bogus-ridge.json"
+    bogus.write_text('{"not":"the pinned candidate"}\n')
+    bogus_root = tmp_path / "rehearsal-bogus"
+    with pytest.raises(SystemExit) as bogus_exc:
+        main([
+            "--mode", "rehearsal",
+            "--model", str(bogus),
+            "--tide-snapshot", str(tide),
+            "--tide-manifest", str(manifest),
+            "--output-root", str(bogus_root),
+            "--summary-json", str(tmp_path / "bogus-summary.json"),
+        ])
+    assert bogus_exc.value.code == 1
+    assert not bogus_root.exists()
+    assert "FAILED: Frozen Ridge candidate SHA-256 mismatch" in capsys.readouterr().err
+
     if _canonical_frozen_artifacts_present():
         _assert_local_pinned_candidate_replay(tmp_path)
         return
