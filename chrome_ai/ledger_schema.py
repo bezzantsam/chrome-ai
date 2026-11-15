@@ -233,6 +233,8 @@ def security_violations(conn) -> list[dict]:
                 for priv in ("UPDATE", "REFERENCES"):
                     if one("select has_column_privilege(%s, %s, %s, %s)", WRITER, rel, col, priv):
                         bad("writer_has_forbidden_privilege", f"{WRITER} has column-level {priv} on {table}.{col}")
+                # Effective privilege: a table-wide INSERT grant makes has_column_privilege true for every column,
+                # including the server-assigned ones. An explicit column grant does the same. Both are findings.
                 if col in SERVER_ASSIGNED.get(table, ()) and one("select has_column_privilege(%s, %s, %s, 'INSERT')", WRITER, rel, col):
                     bad("writer_can_set_server_assigned_column", f"{WRITER} can INSERT {table}.{col}")
             can_insert = one("select has_table_privilege(%s, %s, 'INSERT')", WRITER, rel) or any(

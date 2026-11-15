@@ -65,7 +65,7 @@ Rebuilt from empty, twice, to the **same** fingerprint; then attacked as `chrome
 ## 4. Remaining reproducibility gaps
 
 1. **Live-schema equivalence unproven** (section 2 caveat): needs a read-only `fingerprint` of the live project compared with `expected_schema.json`.
-2. The deployed writer's real grants/policies are unknown; the migrations define the *intended* least-privilege set. The live role should be compared (`verify-security` is read-only and can be run with a read-only login).
+2. The deployed writer's grants differ from the reconstructed least-privilege set (see section 6). A separate read-only Supabase catalog review found table-wide INSERT for `chrome_ai_forecast_writer` on the seven writable tables. The CHROME_AI_SCHEMA_DSN session-pooler CLI has not been run and has not passed.
 3. Supabase-specific platform behaviour (pooler startup parameters, `postgres` role attributes, extension placement) is emulated, not exercised; no Supabase instance was touched.
 4. Row-level seeding uses explicit timestamps (as a restore does). `archive_new_vintage` checks the DB clock against the claimed time, so 2027-dated synthetic vintages cannot go through the writer before 2027; the writer path was tested with real-time synthetic issuances.
 5. Extension versions (pgcrypto) are not pinned by the migrations (the catalog records the extension name, not its version). The rebuild, the pinned fingerprint and all P1/P2 tests were verified identical on PostgreSQL **16, 17 and 18** (CI's runner image uses a newer major than my first local run, which exposed two version-dependent catalog details, both normalised: PostgreSQL 18 lists NOT NULL in `pg_constraint`, PostgreSQL 17 adds the owner's implicit `MAINTAIN`; `MAINTAIN` granted to the writer is detected on 17+). Supabase's actual major version was not checked.
@@ -128,12 +128,24 @@ Production connects through Supabase's **Session** pooler on port 5432: `cloud_a
 | `read only` / isolation settings | Exporter: `set transaction isolation level repeatable read read only` as the first statement of the transaction; schema tool: `conn.read_only = True`. Both are per-transaction. | Expected to pass through; untested. |
 | Statement/idle timeouts and pooler limits for a ~MB-scale export | `MAX_UNCOMPRESSED_BYTES` bounds the export; no timeout is configured by the code except `connect_timeout=15`. | Unknown. |
 
-## 6. Live-schema comparison (prepared, NOT run)
+## 6. Live-schema comparison
 
-Observed on the box: no database credential exists here (checked environment variable **names** only: no `CHROME_AI_SCHEMA_DSN`,
-`CHROME_AI_FORECAST_DATABASE_URL`, `PG*`, `DATABASE_URL`, `SUPABASE_*`; no `~/.pgpass`, no `pg_service.conf`, no Supabase CLI config;
-the `AWS_*` variables present point at the local moto test server). The writer secret lives only in the GitHub Actions secret store
-and is deliberately not readable. Therefore the read-only fingerprint was **not run** and the live schema is **still unverified**.
+Two different things must not be conflated.
+
+**A. Read-only Supabase catalog review (done; not the CLI).** Project `pjwwdqlchncvhssbndwz`. Observed: PostgreSQL **17.11**,
+pgcrypto **1.3**, nine `chrome_ai` tables with RLS enabled and forced. Table-wide INSERT for `chrome_ai_forecast_writer` on all
+seven writable tables. Effective privilege checks show that this permits INSERT into fields intended to be database-assigned:
+`byte_count`, `stored_at_utc`, `accepted_at_utc`, `source_kind`, `data_status`, `shadow_only`, `no_actual_outcomes_used`, and
+`scoring_approved` where present. The live catalog also differs from `infra/sql/expected_schema.json`. No live grants or schema
+were changed. `verify-security` already evaluates effective privileges (`has_column_privilege`), so a table-wide INSERT is flagged
+as `writer_can_set_server_assigned_column` for each server-assigned column; a regression now locks that path.
+
+**B. CHROME_AI_SCHEMA_DSN / session-pooler CLI (NOT run; has not passed).** Observed on the box: no database credential exists here
+(checked environment variable **names** only: no `CHROME_AI_SCHEMA_DSN`, `CHROME_AI_FORECAST_DATABASE_URL`, `PG*`, `DATABASE_URL`,
+`SUPABASE_*`; no `~/.pgpass`, no `pg_service.conf`, no Supabase CLI config; the `AWS_*` variables present point at the local moto
+test server). The writer secret lives only in the GitHub Actions secret store and is deliberately not readable. Therefore the
+read-only `fingerprint`, `diff-expected` and `verify-security` CLI commands have **not** been run against the session pooler and
+have **not** passed. The catalog review in A is not a substitute for those commands.
 
 The owner can run it with a **read-only login** on the **Session pooler**. The three read commands never write: `conn.read_only = True`,
 catalog queries only, no data rows:

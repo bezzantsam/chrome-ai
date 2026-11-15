@@ -190,6 +190,29 @@ def test_every_weakening_of_the_posture_is_detected_and_rolled_back(pg_cluster, 
         assert ls.security_violations(conn) == []
 
 
+def test_table_wide_insert_is_flagged_for_every_server_assigned_column(pg_cluster, db):
+    """Live catalog review found table-wide INSERT on the seven writable tables. Effective privileges
+    then permit INSERT into database-assigned columns. verify-security must flag each of those columns
+    (not only an explicit column grant)."""
+    with owner(pg_cluster, db) as conn:
+        assert ls.security_violations(conn) == []
+        for table in ls.WRITER_INSERT_TABLES:
+            conn.execute(f"grant insert on chrome_ai.{table} to chrome_ai_forecast_writer")
+        findings = ls.security_violations(conn)
+        flagged = {(v["code"], v["detail"]) for v in findings if v["code"] == "writer_can_set_server_assigned_column"}
+        expected = {
+            ("writer_can_set_server_assigned_column", f"{ls.WRITER} can INSERT {table}.{col}")
+            for table, cols in ls.SERVER_ASSIGNED.items()
+            for col in cols
+        }
+        assert flagged == expected, flagged
+        # table-wide INSERT must not be invisible just because INSERT was already allowed on the table
+        assert all(any(v["code"] == "writer_can_set_server_assigned_column" and table in v["detail"]
+                       for v in findings) for table in ls.SERVER_ASSIGNED)
+        conn.rollback()
+        assert ls.security_violations(conn) == []
+
+
 def test_the_rebuilt_schema_has_no_security_findings(pg_cluster, db, monkeypatch, capsys):
     with owner(pg_cluster, db) as conn:
         assert ls.security_violations(conn) == []
