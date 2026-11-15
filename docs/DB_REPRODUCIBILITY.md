@@ -65,11 +65,11 @@ Rebuilt from empty, twice, to the **same** fingerprint; then attacked as `chrome
 ## 4. Remaining reproducibility gaps
 
 1. **Live-schema equivalence unproven** (section 2 caveat): needs a read-only `fingerprint` of the live project compared with `expected_schema.json`.
-2. The deployed writer's real grants/policies are unknown; the migrations define the *intended* least-privilege set. The live role should be compared (`verify-security` is read-only and can be run with a read-only login).
+2. The deployed writer's grants differ from the reconstructed least-privilege set (see section 6). A separate read-only Supabase catalog review found table-wide INSERT for `chrome_ai_forecast_writer` on the seven writable tables. The CHROME_AI_SCHEMA_DSN session-pooler CLI has not been run and has not passed.
 3. Supabase-specific platform behaviour (pooler startup parameters, `postgres` role attributes, extension placement) is emulated, not exercised; no Supabase instance was touched.
 4. Row-level seeding uses explicit timestamps (as a restore does). `archive_new_vintage` checks the DB clock against the claimed time, so 2027-dated synthetic vintages cannot go through the writer before 2027; the writer path was tested with real-time synthetic issuances.
 5. Extension versions (pgcrypto) are not pinned by the migrations (the catalog records the extension name, not its version). The rebuild, the pinned fingerprint and all P1/P2 tests were verified identical on PostgreSQL **16, 17 and 18** (CI's runner image uses a newer major than my first local run, which exposed two version-dependent catalog details, both normalised: PostgreSQL 18 lists NOT NULL in `pg_constraint`, PostgreSQL 17 adds the owner's implicit `MAINTAIN`; `MAINTAIN` granted to the writer is detected on 17+). Supabase's actual major version was not checked.
-6. CI's `tests` job installs neither `moto[server]` nor the `aws` CLI, so the moto-backed variants **skip there** (32 skips on the PR #23 head). `CHROME_AI_REQUIRE_INTEGRATION=1` turns every skip except two allow-listed ones into a failure. The job that sets it with a hash-locked install is `.github/workflows/chrome-ai-integration.yml` (stacked CI PR #23): it **passed on GitHub** (942 passed, 1 skipped on 3.11 and 3.12). It is not yet a required check; until it is, the gap is **open**. See `docs/CI_REQUIRED_INTEGRATION.md`.
+6. CI's unit `tests` job installs neither `moto[server]` nor the `aws` CLI, so the moto-backed variants skip there (32 skips on PR #23 head `fa3f7bb`). `CHROME_AI_REQUIRE_INTEGRATION=1` turns every skip except two allow-listed ones into a failure. `.github/workflows/chrome-ai-integration.yml` is the job that sets that switch with a hash-locked install. On head `fa3f7bb` it passed on GitHub (942 passed, 1 skipped, Python 3.11 and 3.12). That pass is not a branch-protection requirement, and it does not transfer to later commits. See `docs/CI_REQUIRED_INTEGRATION.md`.
 
 ## 5. Production differences (Supabase project `pjwwdqlchncvhssbndwz`) - VERIFIED versus UNTESTED ASSUMPTION
 
@@ -129,12 +129,24 @@ Production connects through Supabase's **Session** pooler on port 5432: `cloud_a
 | `read only` / isolation settings | Exporter: `set transaction isolation level repeatable read read only` as the first statement of the transaction; schema tool: `conn.read_only = True`. Both are per-transaction. | Expected to pass through; untested. |
 | Statement/idle timeouts and pooler limits for a ~MB-scale export | `MAX_UNCOMPRESSED_BYTES` bounds the export; no timeout is configured by the code except `connect_timeout=15`. | Unknown. |
 
-## 6. Live-schema comparison (prepared, NOT run)
+## 6. Live-schema comparison
 
-Observed on the box: no database credential exists here (checked environment variable **names** only: no `CHROME_AI_SCHEMA_DSN`,
-`CHROME_AI_FORECAST_DATABASE_URL`, `PG*`, `DATABASE_URL`, `SUPABASE_*`; no `~/.pgpass`, no `pg_service.conf`, no Supabase CLI config;
-the `AWS_*` variables present point at the local moto test server). The writer secret lives only in the GitHub Actions secret store
-and is deliberately not readable. Therefore the read-only fingerprint was **not run** and the live schema is **still unverified**.
+Two different things must not be conflated.
+
+**A. Read-only Supabase catalog review (done; not the CLI).** Project `pjwwdqlchncvhssbndwz`. Observed: PostgreSQL **17.11**,
+pgcrypto **1.3**, nine `chrome_ai` tables with RLS enabled and forced. Table-wide INSERT for `chrome_ai_forecast_writer` on all
+seven writable tables. Effective privilege checks show that this permits INSERT into fields intended to be database-assigned:
+`byte_count`, `stored_at_utc`, `accepted_at_utc`, `source_kind`, `data_status`, `shadow_only`, `no_actual_outcomes_used`, and
+`scoring_approved` where present. The live catalog also differs from `infra/sql/expected_schema.json`. No live grants or schema
+were changed. `verify-security` already evaluates effective privileges (`has_column_privilege`), so a table-wide INSERT is flagged
+as `writer_can_set_server_assigned_column` for each server-assigned column; a regression now locks that path.
+
+**B. CHROME_AI_SCHEMA_DSN / session-pooler CLI (NOT run; has not passed).** Observed on the box: no database credential exists here
+(checked environment variable **names** only: no `CHROME_AI_SCHEMA_DSN`, `CHROME_AI_FORECAST_DATABASE_URL`, `PG*`, `DATABASE_URL`,
+`SUPABASE_*`; no `~/.pgpass`, no `pg_service.conf`, no Supabase CLI config; the `AWS_*` variables present point at the local moto
+test server). The writer secret lives only in the GitHub Actions secret store and is deliberately not readable. Therefore the
+read-only `fingerprint`, `diff-expected` and `verify-security` CLI commands have **not** been run against the session pooler and
+have **not** passed. The catalog review in A is not a substitute for those commands.
 
 The owner can run it with a **read-only login** on the **Session pooler**. The three read commands never write: `conn.read_only = True`,
 catalog queries only, no data rows:
@@ -166,3 +178,70 @@ merge). Facts relevant to **OD-10** (how a day could ever become approved), with
   change if the flag ever became true, which must not rewrite historical identifiers), `wdfw_prospective_eval` (two hard-coded `False`),
   and tests for every layer. Nothing was changed here.
 * Options B and C need no schema change; the CHECK then remains the right posture.
+
+
+## 8. Least-privilege remediation analysis (proposal only; not applied)
+
+Traced the writer INSERT paths. The seven writable tables and the columns each path actually supplies:
+
+| Table | Writer-supplied columns | Evidence |
+|---|---|---|
+| `private_artifacts` | `sha256`, `artifact_type`, `content` | `cloud_import._insert_artifacts`, called by `cloud_automation.archive_new_vintage` |
+| `source_blobs` | `sha256`, `content` | `cloud_source_archive.archive_capture` |
+| `source_captures` | `capture_id`, `source_key`, `source_url`, `sha256`, `retrieved_at_utc`, `metadata` | `cloud_source_archive.archive_capture` |
+| `forecast_issuances` | `run_id`, `forecast_year`, `claimed_issued_at_utc`, `model_sha256`, `noaa_sha256`, `prediction_ledger_sha256`, `local_manifest_sha256`, `source_object_key`, `predictions_object_key`, `forecast_count`, `first_forecast_date`, `last_forecast_date` | `cloud_automation.archive_new_vintage` |
+| `forecast_predictions` | `prediction_id`, `run_id`, `forecast_date_local`, `predicted_retained_chinook_cpue`, `fixed_seasonal_baseline_cpue`, `tide_high_ft`, `tide_low_ft`, `tide_range_ft`, `regulation_status` | `cloud_automation.archive_new_vintage` |
+| `wdfw_2027_daily_candidates` | `candidate_id`, `capture_id`, `forecast_date_local`, `parser_version`, `source_strata`, `sampled_strata`, `sample_status`, `chinook_kept`, `sampled_anglers`, `observed_retained_cpue` | `wdfw_prospective_eval.stage_candidates` |
+| `provisional_2027_evaluation_snapshots` | `snapshot_id`, `evaluation_version`, `model_sha256`, `scoring_status`, `scoring_approved`, `coverage_days`, `eligible_forecast_days`, `observed_candidate_days`, `paired_diagnostic_days`, `revision_conflict_days`, `provisional_model_mae`, `provisional_baseline_mae`, `evidence` | `wdfw_prospective_eval.archive_evaluation` |
+
+None of those paths supplies `byte_count`, `stored_at_utc`, `accepted_at_utc`, `source_kind`, `data_status`, `shadow_only`, or `no_actual_outcomes_used`. `scoring_approved` is supplied only on the snapshot table (hardcoded `False`); it is server-assigned on candidates and is not supplied there. The reconstructed `0005_writer_privileges.sql` grants already match this matrix. The reported live catalog has table-wide INSERT on the seven tables, which is wider than the code needs.
+
+Column-scoped INSERT grants can therefore preserve the legitimate writes while blocking the server-assigned columns: the application never lists those columns, and the tables have defaults (`clock_timestamp()`, generated `byte_count`, fixed status/kind/shadow flags). Narrowing the live grants to the columns above would not change the writer paths.
+
+`infra/sql/proposals/0006_column_scoped_insert_proposal.sql` is an **unapplied** proposal. It has preflight assertions that fail closed if the live catalog differs from the expected column sets or if RLS is not forced, post-change effective-privilege checks, and a commented rollback that restores table-wide INSERT. It is not in `manifest.json` and has not been run against Supabase.
+
+
+## 9. Proposal 0006 adversarial review (not applied; production issue not fixed)
+
+Reviewed against PostgreSQL privilege semantics on a disposable local cluster. Findings that changed the proposal:
+
+* The original script was not atomic. With `ON_ERROR_STOP` off, a failed preflight DO block did not stop the following `REVOKE`/`GRANT`. The change is now one DO block: any raise aborts that transaction before a privilege change is committed.
+* `REVOKE INSERT ON table` removes both table-level and column-level INSERT. `PUBLIC` INSERT survives a revoke from the writer. Table ownership bypasses grants. Role membership allows `SET ROLE` even when the writer is `NOINHERIT`. A `SECURITY DEFINER` function the writer can execute is another path. The preflight now fails closed on each of these.
+* `has_table_privilege(..., 'INSERT')` is false for column-only grants on PostgreSQL 15, so it does distinguish table-wide INSERT here. The preflight also requires a table-level ACL entry.
+* Generated columns (`byte_count`) reject a non-DEFAULT insert even with privilege. The other server-assigned columns are not generated and rely on the missing privilege plus a default. The preflight fails if a server-assigned column is `NOT NULL`, not generated, and has no default.
+* The application write paths do not use `INSERT ... RETURNING`. They rely on a later `SELECT`, which the existing `SELECT` grant covers.
+* Rollback now restores the exact prior INSERT ACLs captured in `chrome_ai._proposal_0006_prior_insert_grants`, not a uniform table-wide assumption. A non-uniform prior state fails the preflight and is not rewritten.
+
+### Live-schema discrepancy classification
+
+| Item | Status | Basis |
+|---|---|---|
+| PostgreSQL 17.11, pgcrypto 1.3 | Verified | Read-only Supabase catalog review |
+| Nine `chrome_ai` tables, RLS enabled and forced | Verified | Same review |
+| Table-wide INSERT for the writer on the seven writable tables | Verified | Same review; effective privileges permit server-assigned columns |
+| Live catalog differs from `expected_schema.json` | Verified | Same review |
+| Exact live column lists, defaults, constraints, extra columns | Unknown | Session-pooler CLI not run |
+| No PUBLIC INSERT, no writer ownership, no role membership, no writer-executable SECURITY DEFINER | Assumed from reconstructed migrations; not verified live | CLI not run |
+| Reconstructed `0005` column grants match the application INSERT paths | Verified in code and offline tests | Not a claim about production |
+| Production is compatible with this proposal | Not claimed | Preflight fails closed on drift; CLI not run |
+
+The proposal is technically ready for a separately authorized staging rehearsal against a disposable copy of the catalog. It is not an applied fix and has not been run against Supabase.
+
+
+## 10. Staging rehearsal (disposable PostgreSQL 17.11; not the production fingerprint)
+
+Ran on a throwaway PostgreSQL **17.11** cluster (matching the catalog-review major/minor). No Supabase connection, no credential, no live grant change.
+
+**Proven offline:**
+- The six pinned migrations rebuild to the committed `expected_schema.json` fingerprint (`bd851f7a5c60dfb2...`). `diff-expected` returns identical. `verify-security` returns pass.
+- `fingerprint`, `diff-expected` and `verify-security` refuse to run when `CHROME_AI_SCHEMA_DSN` is unset (exit 2). Against a disposable DSN they run read-only.
+- Applying the *documented catalog-review difference* (table-wide INSERT on the seven writable tables) makes the fingerprint differ, makes `diff-expected` report `table_acl` drift, and makes `verify-security` flag `writer_can_set_server_assigned_column` for every server-assigned column. This simulated fingerprint is **not** the production fingerprint.
+- On every writable table, naming a server-assigned column is rejected (`InsufficientPrivilege`, or `GeneratedAlways` for `byte_count`).
+
+**Still requires a separately authorized read-only session-pooler login:**
+- The live `fingerprint`, `diff-expected` and `verify-security` against project `pjwwdqlchncvhssbndwz`.
+- Confirmation of the exact live column lists, defaults, constraints, PUBLIC grants, ownership, role membership and SECURITY DEFINER functions.
+
+Review of disaster recovery, source lineage, audit anchors, scoring isolation and the frozen-model boundary found no demonstrated defect that this assignment should repair. Existing DR, anchor and frozen-model tests cover those paths. No scoring policy or frozen model was changed.
+
+The copy-paste runbook for the separately authorized read-only inspection is `docs/LIVE_CATALOG_INSPECTION_RUNBOOK.md`. It has not been executed against the live project.

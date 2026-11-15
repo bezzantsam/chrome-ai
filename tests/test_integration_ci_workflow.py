@@ -1,4 +1,4 @@
-"""The proposed REQUIRED-integration CI job, its hash-locked tool set, and a guard against invalid workflow YAML."""
+"""The REQUIRED-integration CI job, its hash-locked tool set, and a guard against invalid workflow YAML."""
 from __future__ import annotations
 
 import json

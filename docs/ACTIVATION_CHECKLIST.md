@@ -149,7 +149,7 @@ git mv infra/github/workflows-proposed/chrome-ai-offsite-restore-drill.yml .gith
 git mv -f infra/github/chrome-ai-failure-only-alerts.proposed.yml          .github/workflows/chrome-ai-failure-only-alerts.yml
 ```
 
-- A fourth, independent file, `.github/workflows/chrome-ai-integration.yml` (moved by the stacked CI PR #23; it passed on GitHub with the switch on), is the CI job that turns every integration skip into a failure; see `docs/CI_REQUIRED_INTEGRATION.md`. It closes the CI gap only once it is a **required** check. The two offsite workflows above previously failed to parse as YAML (`--only-binary=:all: -r`); that is fixed and guarded by a test, but neither of them has run on GitHub yet.
+- A fourth, independent file, `.github/workflows/chrome-ai-integration.yml`, is the CI job that turns every integration skip into a failure. It is on this branch and an earlier PR #23 head passed on GitHub with `CHROME_AI_REQUIRE_INTEGRATION=1`. See `docs/CI_REQUIRED_INTEGRATION.md`. Making `integration (3.11)` and `integration (3.12)` required checks is a separate branch-protection step and is not done here. The two offsite workflows above previously failed to parse as YAML (`--only-binary=:all: -r`); that is fixed and guarded by a test, but neither of them has run on GitHub yet.
 - The third command **replaces** the existing alerts workflow with the version that knows about activation states and
   deduplication. Before committing it, replace every `<REVIEWED_COMMIT_SHA>` with the full SHA of the merge commit that
   contains `chrome_ai/pipeline_alerts.py` from PR #17 (`git rev-parse HEAD` on `main` after the merge).
