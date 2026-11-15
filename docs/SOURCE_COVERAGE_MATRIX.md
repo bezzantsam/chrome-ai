@@ -231,6 +231,64 @@ Files: `research_results/environment_feature_table.csv` (4,836 rows, SHA-256 `0e
   --report /Users/sambezzant/chrome-ai-worktrees/source-coverage-matrix/research_results/environment_feature_eligibility.json
 ```
 
+### Lower Columbia estuary temperature, Astoria 9439040
+
+Table version `estuary-temperature-feature-table/1`. This is estuary water temperature at the Columbia mouth. It is a separate measurement from USGS daily-mean river temperature at `USGS-14246900` and from NDBC offshore sea temperature. The USGS `00010` / `00003` feature remains an absent series, 0 eligible dates out of 403. The environment feature table at SHA-256 `0e235610a1450257d889a2d1d36ae786a38f9ddea52d1f4524cdb9d685bc4821` was not rewritten. The sentence above, that the USGS/NDBC recovery did not substitute Bonneville, Astoria, or Longview for that gauge, still describes that recovery.
+
+Astoria `9439040` is the CO-OPS NWLON and Lower Columbia River PORTS tide station at 46.207306 N, 123.7683 W. Water-temperature sensor E1 on DCP 1 is 13.712947 ft below MLLW. Retrieved metadata reports status disabled. The sensor message is `2026-10-08 23:00:00 Suspect Data - Data failed to meet QC standards - under review.` The message carries no timezone. Samples at or after 2026-10-08 23:00 UTC are excluded. Longview `9440422` is the other official CO-OPS water-temperature station inside the lower Columbia box used here. Its E1 sensor is 7.844488 ft below MLLW and was enabled at retrieval. It is upstream. None of its observations were downloaded, and none were spliced into Astoria.
+
+NOAA Technical Report NOS CO-OPS 114 says the Astoria E1 sensor deployed in 1993 drifted upward from November 2007 through May 2014, and that the replacement sensor then dropped and stayed level. The official file `9439040_final_daily_flagged.csv` marks every calendar day from 2007-11-01 through 2014-05-14 with `manual_flag=1`. 2014-05-15 is unflagged. That file is the rejection calendar. Its daily means are not the feature values. The same file also flags 2017-01-10 through 2017-02-08 and 2017-12-01 through 2017-12-02. Those days are null. The file ends 2023-10-10. A later complete day can still be retrospective research. The end of that review does not prove the value was published at a past forecast cutoff.
+
+The feature series is hourly `water_temperature`, GMT, metric, from 2014-01-01 through the capture clock 2026-11-15. The derived daily statistic is `pacific_complete_hourly_mean`: the unweighted mean of QC-accepted hourly samples on a Pacific day with at least 18 distinct America/Los_Angeles clock hours and a span of at least 17 hours. The August feature is the unweighted mean of T−14 through T−8. One missing, rejected, or incomplete day makes the window null. Feature id `coops:9439040:E1:water_temperature:pacific_complete_hourly_mean:complete_7d_mean`. The sensor generation changes on 2014-05-15 to `E1-DCP1-replacement-2014-05-15`. Every eligible August window uses that generation. A present value has `quality_flag=publication_unproven`. Approved observations: 0. `forecast_time_availability_verified` is false.
+
+| Year | Eligible / 31 August dates | Research-label eligible | Null reason |
+| --- | ---: | ---: | --- |
+| 2014 | 31 | 28/28 | |
+| 2015 | 31 | 25/25 | |
+| 2016 | 31 | 29/29 | |
+| 2017 | 31 | 24/24 | |
+| 2018 | 31 | 27/27 | |
+| 2019 | 31 | 24/24 | |
+| 2020 | 31 | 13/13 | |
+| 2021 | 31 | 23/23 | |
+| 2022 | 31 | 28/28 | |
+| 2023 | 31 | 24/24 | |
+| 2024 | 0 | 0/24 | `api_reported_no_data` |
+| 2025 | 0 | 0/28 | `api_reported_no_data` |
+| 2026 | 0 | 0/31 | `qc_excluded` |
+
+Eligible August windows: 310/403. Research-label eligible: 245/328. The 2014–2023 windows fall inside the manual-review calendar. 2014-05-14 is the last drift day and is null. 2014-05-15 is the replacement sensor; its Pacific hourly mean is 14.775 °C. The 2014-08-01 window is 20.624 °C. The 2019-08-15 window is 21.629 °C. Eligible August windows span 19.844 °C to 22.894 °C.
+
+Half-year requests for 2024, 2025, and 2026-01-01 through 2026-06-30 returned `No data was found. This product may not be offered at this station at the requested time.` August 2024, August 2025, June 2026, and a six-minute week of 2024-08-01 through 2024-08-07 returned the same message. Six-minute samples are not the feature. The message is not proof that observations never existed. Those days stay null. They were not filled from Longview, from the USGS gauge, or from an offshore buoy.
+
+The stored 2026-07-01 through 2026-11-15 response contains rows. July and August hours are flag `1,1,1` with empty values, so every August 2026 window is `qc_excluded`. Accepted hours resume on 2026-09-04 through 2026-10-07, with holes. Those days are after every August 2026 window. Their daily `quality_flag` is `publication_unproven`, and the manual-review file does not cover them. Later short requests for 2026-06-30 through 2026-07-02 and for 2026-07-01 through 2026-07-03 returned the no-data message while the stored half-year body contains rows on those dates. The stored rows were kept. They stay QC-rejected rows, not measurements. 2026-10-08 has 16 accepted hours before the 23:00 UTC notice and is `dissemination_disabled`. Later days in the capture have no samples and use the same reason.
+
+Raw responses, the QC zip, the report PDF, station metadata, and the confirmatory probes are under gitignored `artifacts/estuary_temperature/`. The frozen Ridge file and the 2026-11-11 issuance were hashed before and after this build and were unchanged.
+
+Files: `research_results/estuary_temperature_daily.csv` (SHA-256 `010e2b88791c10cc1e754fa48087ebd5f954f20d381c10385d5cb5b810d5058e`), `research_results/estuary_temperature_feature_table.csv` (SHA-256 `2b4d2e676a9d23d622557e75535de6536e43ad98efc8440f69080e58af77e285`), `research_results/estuary_temperature_schema.json` (SHA-256 `bf6169914fb253e294637479e4403d5d61f9830b2e2cdf85cd1ba8ed632adf8f`), `research_results/estuary_temperature_source_selection.json` (SHA-256 `79c5bc3c7652fe8763c695285935ffd41f1f9c0acaf5dcec890a8efde2a8816e`), and `research_results/estuary_temperature_eligibility.json` (SHA-256 `42528ef003b8052c50d822eeafcbcb069b8e046ba253d29c03645d682e7cbb51`). Synthetic fixture tests do not read these files. `test_committed_estuary_audit_is_retrospective_and_has_no_cutoff_leakage` checks this committed audit.
+
+```text
+/Users/sambezzant/chrome-ai/.venv/bin/python -m chrome_ai.estuary_temperature \
+  --output-dir /Users/sambezzant/chrome-ai-worktrees/source-coverage-matrix/artifacts/estuary_temperature \
+  --model-views-dir /Users/sambezzant/chrome-ai/artifacts/model_views \
+  --quality-dir /Users/sambezzant/chrome-ai/artifacts/quality_audit \
+  --historical-dir /Users/sambezzant/chrome-ai/artifacts/historical \
+  --ridge /Users/sambezzant/chrome-ai/artifacts/shadow_models/chinook_ridge_2027_v1.json \
+  --protect /Users/sambezzant/chrome-ai/outputs/prospective_shadow/2027/20261111T083414941082Z-7450d011-fecdac1d/issuance_manifest.json \
+  --protect /Users/sambezzant/chrome-ai/outputs/prospective_shadow/2027/20261111T083414941082Z-7450d011-fecdac1d/issued_shadow_predictions.jsonl \
+  --protect /Users/sambezzant/chrome-ai/outputs/prospective_shadow/2027/20261111T083414941082Z-7450d011-fecdac1d/noaa_issued_predicted_tides.csv \
+  --preserved-table /Users/sambezzant/chrome-ai-worktrees/source-coverage-matrix/research_results/environment_feature_table.csv \
+  --preserved-report /Users/sambezzant/chrome-ai-worktrees/source-coverage-matrix/research_results/environment_feature_eligibility.json \
+  --archive-dir /Users/sambezzant/chrome-ai/artifacts/environment \
+  --recovery-dir /Users/sambezzant/chrome-ai-worktrees/source-coverage-matrix/artifacts/environment_recovery \
+  --daily /Users/sambezzant/chrome-ai-worktrees/source-coverage-matrix/research_results/estuary_temperature_daily.csv \
+  --table /Users/sambezzant/chrome-ai-worktrees/source-coverage-matrix/research_results/estuary_temperature_feature_table.csv \
+  --schema /Users/sambezzant/chrome-ai-worktrees/source-coverage-matrix/research_results/estuary_temperature_schema.json \
+  --report /Users/sambezzant/chrome-ai-worktrees/source-coverage-matrix/research_results/estuary_temperature_eligibility.json \
+  --selection /Users/sambezzant/chrome-ai-worktrees/source-coverage-matrix/research_results/estuary_temperature_source_selection.json \
+  --min-interval 1.0
+```
+
 ## Tides
 
 Astoria high/low files `tides_historical/astoria_predicted_hilo_YEAR_*`, 2014–2026: every calendar day is present (365 or 366), August 31/31, 0 missing dates, 0 duplicate dates. Manifests say `data_kind=astronomical_hilo_predictions`, `historical_publication_verified=false`, `approved_for_training=false`. These are regenerated astronomical predictions, not historical issuance vintages and not observed water levels or catch outcomes. Dates after the audit clock in 2026 are still predictions.
@@ -253,6 +311,7 @@ Manifest SHA-256 checks: **385 files checked, 385 matched, 0 missing claimed fil
 - Passage manifests are review-only; negatives remain unresolved source values.
 - Environment and tide manifests are not forecast-eligible. NDBC dates are UTC observation times, not publication times.
 - The 2026-11-15 environment recovery is unapproved for training and modeling. The retrospective feature table built from it is also unapproved. It is not an operational forecast feature set.
+- The Astoria `9439040` estuary temperature series is unapproved for training and modeling. A present value is `publication_unproven`. It is a separate measurement from the absent USGS daily-mean river temperature.
 - August 2027 catch is **not on disk**. `artifacts/shadow_models/chinook_ridge_2027_v1.json` is on disk and was **not** read as an outcome and not used for fitting.
 
 ## Deliberately not imputed
@@ -265,6 +324,7 @@ Manifest SHA-256 checks: **385 files checked, 385 matched, 0 missing claimed fil
 - ODFW zero-effort days.
 - Passage negatives, internal gaps, and 2026 days after the last staged observation.
 - USGS daily-mean temperature and daily-mean turbidity, which the 2026-11-15 requests also returned with zero features. Daily turbidity minimum, maximum, and median were staged later as separate series; their internal gaps were not filled.
+- Astoria days inside the documented drift run through 2014-05-14, the 2017 manual-flag runs, QC-rejected hours, incomplete Pacific days, CO-OPS no-data responses for 2024–2025 and January–June 2026, and hours at or after the 2026-10-08 23:00 UTC dissemination notice. Longview was not spliced into those days. The QC daily means were not copied in as hourly means.
 - NDBC sensors with no valid samples, including 46243 wind, gust, and pressure in the 2026 capture. 2026 days after the last captured observation were not filled.
 - Incomplete seven-day environmental windows, including the 2026 discharge windows for August 8 through August 14. The missing 2026-07-31 observation was left null.
 - 2027 tides and 2027 catch.
