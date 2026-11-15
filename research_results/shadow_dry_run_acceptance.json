@@ -1,0 +1,61 @@
+{
+  "schema": "chrome-ai-local-shadow-dry-run-v1",
+  "command": "python -m chrome_ai.shadow_dry_run --output-root <local-dir> --summary-json research_results/shadow_dry_run_acceptance.json",
+  "as_of_utc": "2027-07-25T20:00:00+00:00",
+  "primary_scoring_target_date": "2027-08-01",
+  "primary_horizon_calendar_days": 7,
+  "prediction_rows": 31,
+  "feature_columns": [
+    "august_day",
+    "tide_high_ft",
+    "tide_low_ft",
+    "tide_range_ft"
+  ],
+  "observation_rows_supplied": 0,
+  "observation_rows_used_as_features": 0,
+  "primary_row": {
+    "forecast_date_local": "2027-08-01",
+    "predicted_retained_chinook_cpue": 0.13085268469305514,
+    "fixed_seasonal_baseline_cpue": 0.12300000000000001,
+    "august_day": 1,
+    "tide_high_ft": 8.01,
+    "tide_low_ft": -0.99,
+    "tide_range_ft": 9.0
+  },
+  "model_artifact_sha256": "6fd003efc2717719b74e6745ad0756722a2255ad52e4447a9842d8d706f6b229",
+  "pinned_research_candidate_sha256": "7450d0115e4e2209c30e288045fc78ff766644e89b33cde048b211a97f077cdd",
+  "synthetic_model_matches_pinned_research_candidate": false,
+  "source_sha256": "7cefc42f77e95931caa5438f74b01593c8c0eae4bb10e77899fa46f3a6ae4cff",
+  "prediction_ledger_sha256": "1808b2eda680c395dc01c943c034438fd97e44f1f397886f9e9b596163953a8f",
+  "issuance_manifest_sha256": "3487acd2a0c3e120514c816ff55b8560888dfe6d6f45f3ca236415470bf2995b",
+  "seal_sha256": "f4ac1a55106c6cb1c087746a1c4cb6d5285a05acb271139abd8e6d6b1f833ea5",
+  "run_id": "20270725T200000000000Z-6fd003ef-7cefc42f",
+  "synthetic_acceptance": true,
+  "real_fisheries_performance": false,
+  "prospective_skill_claim": false,
+  "cpue_is_catch_probability": false,
+  "target": "sampled_legal_retained_chinook_per_sampled_angler",
+  "odfw_encounter_cpue_used": false,
+  "remote_immutable_storage_verified": false,
+  "python": "3.14.7",
+  "failure_modes_covered_by_tests": [
+    "missing_source",
+    "duplicate_natural_key",
+    "stale_observation",
+    "checksum_mismatch",
+    "timestamp_manipulation",
+    "future_observation",
+    "same_day_outcome",
+    "odfw_encounter_target",
+    "closed_day_as_zero",
+    "frozen_record_rewrite"
+  ],
+  "deployment_blockers": [
+    "Remote immutable storage is not verified.",
+    "This fixture is not the pinned Ridge research candidate.",
+    "No 2027 WDFW outcome is included, so this run has no prospective score.",
+    "The production scheduler and live database were not contacted.",
+    "PR #22 migrations are not fingerprinted against the live project.",
+    "PR #23 is still a merge conflict on the readiness stack."
+  ]
+}
