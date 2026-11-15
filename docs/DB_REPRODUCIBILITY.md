@@ -177,3 +177,24 @@ merge). Facts relevant to **OD-10** (how a day could ever become approved), with
   change if the flag ever became true, which must not rewrite historical identifiers), `wdfw_prospective_eval` (two hard-coded `False`),
   and tests for every layer. Nothing was changed here.
 * Options B and C need no schema change; the CHECK then remains the right posture.
+
+
+## 8. Least-privilege remediation analysis (proposal only; not applied)
+
+Traced the writer INSERT paths. The seven writable tables and the columns each path actually supplies:
+
+| Table | Writer-supplied columns | Evidence |
+|---|---|---|
+| `private_artifacts` | `sha256`, `artifact_type`, `content` | `cloud_import._insert_artifacts`, called by `cloud_automation.archive_new_vintage` |
+| `source_blobs` | `sha256`, `content` | `cloud_source_archive.archive_capture` |
+| `source_captures` | `capture_id`, `source_key`, `source_url`, `sha256`, `retrieved_at_utc`, `metadata` | `cloud_source_archive.archive_capture` |
+| `forecast_issuances` | `run_id`, `forecast_year`, `claimed_issued_at_utc`, `model_sha256`, `noaa_sha256`, `prediction_ledger_sha256`, `local_manifest_sha256`, `source_object_key`, `predictions_object_key`, `forecast_count`, `first_forecast_date`, `last_forecast_date` | `cloud_automation.archive_new_vintage` |
+| `forecast_predictions` | `prediction_id`, `run_id`, `forecast_date_local`, `predicted_retained_chinook_cpue`, `fixed_seasonal_baseline_cpue`, `tide_high_ft`, `tide_low_ft`, `tide_range_ft`, `regulation_status` | `cloud_automation.archive_new_vintage` |
+| `wdfw_2027_daily_candidates` | `candidate_id`, `capture_id`, `forecast_date_local`, `parser_version`, `source_strata`, `sampled_strata`, `sample_status`, `chinook_kept`, `sampled_anglers`, `observed_retained_cpue` | `wdfw_prospective_eval.stage_candidates` |
+| `provisional_2027_evaluation_snapshots` | `snapshot_id`, `evaluation_version`, `model_sha256`, `scoring_status`, `scoring_approved`, `coverage_days`, `eligible_forecast_days`, `observed_candidate_days`, `paired_diagnostic_days`, `revision_conflict_days`, `provisional_model_mae`, `provisional_baseline_mae`, `evidence` | `wdfw_prospective_eval.archive_evaluation` |
+
+None of those paths supplies `byte_count`, `stored_at_utc`, `accepted_at_utc`, `source_kind`, `data_status`, `shadow_only`, or `no_actual_outcomes_used`. `scoring_approved` is supplied only on the snapshot table (hardcoded `False`); it is server-assigned on candidates and is not supplied there. The reconstructed `0005_writer_privileges.sql` grants already match this matrix. The reported live catalog has table-wide INSERT on the seven tables, which is wider than the code needs.
+
+Column-scoped INSERT grants can therefore preserve the legitimate writes while blocking the server-assigned columns: the application never lists those columns, and the tables have defaults (`clock_timestamp()`, generated `byte_count`, fixed status/kind/shadow flags). Narrowing the live grants to the columns above would not change the writer paths.
+
+`infra/sql/proposals/0006_column_scoped_insert_proposal.sql` is an **unapplied** proposal. It has preflight assertions that fail closed if the live catalog differs from the expected column sets or if RLS is not forced, post-change effective-privilege checks, and a commented rollback that restores table-wide INSERT. It is not in `manifest.json` and has not been run against Supabase.
