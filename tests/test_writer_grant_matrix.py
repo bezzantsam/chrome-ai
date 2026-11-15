@@ -107,7 +107,8 @@ def test_proposal_is_labeled_unapplied_and_fails_closed_on_drift():
     assert "preflight failed" in proposal
     assert "live catalog drift" in proposal
     assert "post-check failed" in proposal
-    assert "grant insert on chrome_ai.private_artifacts" in proposal  # rollback restores table-wide
+    assert "PUBLIC has INSERT" in proposal
+    assert "_proposal_0006_prior_insert_grants" in proposal
     # The proposal must not be wired into the applied migration manifest.
     manifest = (ROOT / "infra/sql/migrations/manifest.json").read_text()
     assert "0006_column_scoped_insert_proposal" not in manifest

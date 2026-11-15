@@ -198,3 +198,30 @@ None of those paths supplies `byte_count`, `stored_at_utc`, `accepted_at_utc`, `
 Column-scoped INSERT grants can therefore preserve the legitimate writes while blocking the server-assigned columns: the application never lists those columns, and the tables have defaults (`clock_timestamp()`, generated `byte_count`, fixed status/kind/shadow flags). Narrowing the live grants to the columns above would not change the writer paths.
 
 `infra/sql/proposals/0006_column_scoped_insert_proposal.sql` is an **unapplied** proposal. It has preflight assertions that fail closed if the live catalog differs from the expected column sets or if RLS is not forced, post-change effective-privilege checks, and a commented rollback that restores table-wide INSERT. It is not in `manifest.json` and has not been run against Supabase.
+
+
+## 9. Proposal 0006 adversarial review (not applied; production issue not fixed)
+
+Reviewed against PostgreSQL privilege semantics on a disposable local cluster. Findings that changed the proposal:
+
+* The original script was not atomic. With `ON_ERROR_STOP` off, a failed preflight DO block did not stop the following `REVOKE`/`GRANT`. The change is now one DO block: any raise aborts that transaction before a privilege change is committed.
+* `REVOKE INSERT ON table` removes both table-level and column-level INSERT. `PUBLIC` INSERT survives a revoke from the writer. Table ownership bypasses grants. Role membership allows `SET ROLE` even when the writer is `NOINHERIT`. A `SECURITY DEFINER` function the writer can execute is another path. The preflight now fails closed on each of these.
+* `has_table_privilege(..., 'INSERT')` is false for column-only grants on PostgreSQL 15, so it does distinguish table-wide INSERT here. The preflight also requires a table-level ACL entry.
+* Generated columns (`byte_count`) reject a non-DEFAULT insert even with privilege. The other server-assigned columns are not generated and rely on the missing privilege plus a default. The preflight fails if a server-assigned column is `NOT NULL`, not generated, and has no default.
+* The application write paths do not use `INSERT ... RETURNING`. They rely on a later `SELECT`, which the existing `SELECT` grant covers.
+* Rollback now restores the exact prior INSERT ACLs captured in `chrome_ai._proposal_0006_prior_insert_grants`, not a uniform table-wide assumption. A non-uniform prior state fails the preflight and is not rewritten.
+
+### Live-schema discrepancy classification
+
+| Item | Status | Basis |
+|---|---|---|
+| PostgreSQL 17.11, pgcrypto 1.3 | Verified | Read-only Supabase catalog review |
+| Nine `chrome_ai` tables, RLS enabled and forced | Verified | Same review |
+| Table-wide INSERT for the writer on the seven writable tables | Verified | Same review; effective privileges permit server-assigned columns |
+| Live catalog differs from `expected_schema.json` | Verified | Same review |
+| Exact live column lists, defaults, constraints, extra columns | Unknown | Session-pooler CLI not run |
+| No PUBLIC INSERT, no writer ownership, no role membership, no writer-executable SECURITY DEFINER | Assumed from reconstructed migrations; not verified live | CLI not run |
+| Reconstructed `0005` column grants match the application INSERT paths | Verified in code and offline tests | Not a claim about production |
+| Production is compatible with this proposal | Not claimed | Preflight fails closed on drift; CLI not run |
+
+The proposal is technically ready for a separately authorized staging rehearsal against a disposable copy of the catalog. It is not an applied fix and has not been run against Supabase.
