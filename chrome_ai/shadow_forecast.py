@@ -26,6 +26,14 @@ STATION = "9439040"
 LOCAL_TZ = ZoneInfo("America/Los_Angeles")
 SCHEMA = "chrome-ai-shadow-forecast-issuance-v1"
 PRIMARY_HORIZON_DAYS = 7
+LIVE_SOURCE_CAPTURE = "live_verified_https_at_issue"
+SYNTHETIC_SOURCE_CAPTURE = "synthetic_fixture_not_a_live_capture"
+REPLAY_SOURCE_CAPTURE = "previously_captured_bytes_replayed_under_simulated_clock"
+SOURCE_CAPTURE_MODES = {
+    LIVE_SOURCE_CAPTURE,
+    SYNTHETIC_SOURCE_CAPTURE,
+    REPLAY_SOURCE_CAPTURE,
+}
 
 
 def canonical_bytes(obj: dict) -> bytes:
@@ -159,7 +167,10 @@ def issue(
     year: int = 2027, fetch=download_bytes,
     clock=lambda: datetime.now(timezone.utc),
     primary_horizon_days: int | None = None,
+    source_capture_mode: str = LIVE_SOURCE_CAPTURE,
 ) -> dict:
+    if source_capture_mode not in SOURCE_CAPTURE_MODES:
+        raise ValueError("Unknown source capture mode")
     model, model_hash = load_spec(model_path)
     url = tide_url(year)
     raw = fetch(url)
@@ -208,7 +219,7 @@ def issue(
         "first_forecast_date": records[0]["forecast_date_local"],
         "last_forecast_date": records[-1]["forecast_date_local"],
         "prediction_ledger_sha256": sha(prediction_file.read_bytes()),
-        "source_capture_mode": "live_verified_https_at_issue",
+        "source_capture_mode": source_capture_mode,
         "target_outcomes_ingested": False,
         "frozen_2027_sunrise_hypothesis_modified": False,
         "allow_automatic_retraining": False,
