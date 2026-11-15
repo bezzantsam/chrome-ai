@@ -169,12 +169,19 @@ def select_audited_august(
     complete = frame[f"{fish}_complete"]
     if not complete.isin([True, False]).all():
         raise ResearchEvaluationError("WDFW completeness field must be boolean")
-    if (recorded.notna() & ~frame[reason_key].eq("observed_retained_cpue")).any():
+    # A quarantined effort anomaly may still carry the staged CPUE. That
+    # number is evidence, not a cleared label. Any other reason with a CPUE
+    # remains an audit failure.
+    labeled_anomaly = frame[reason_key].eq(
+        frame["date"].map(QUARANTINED_SOURCE_DATES)
+    ).fillna(False)
+    cleared = frame[reason_key].eq("observed_retained_cpue")
+    if (recorded.notna() & ~cleared & ~labeled_anomaly).any():
         raise ResearchEvaluationError("Model CPUE appears on a day not cleared by the source QA")
-    if (frame[reason_key].eq("observed_retained_cpue") & recorded.isna()).any():
+    if (cleared & recorded.isna()).any():
         raise ResearchEvaluationError("Source QA reports an observation but CPUE is missing")
     expected = kept / effort.where(effort > 0)
-    observed = frame[reason_key].eq("observed_retained_cpue")
+    observed = cleared
     if (observed & (~complete | expected.isna())).any():
         raise ResearchEvaluationError("Incomplete/zero-effort WDFW observation")
     if (recorded[observed] - expected[observed]).abs().gt(1e-6).any():
@@ -183,8 +190,12 @@ def select_audited_august(
         raise ResearchEvaluationError("Negative source catch rates")
     # A single suspect angler denominator affects BOTH species, even when the
     # Chinook CPUE itself falls below its species-specific plausibility limit.
-    # Keep the raw source and QA unchanged; record this source-wide exclusion.
-    excluded_source = observed & frame["date"].isin(QUARANTINED_SOURCE_DATES)
+    # This selector does not rewrite the source or the QA file. The legacy
+    # observed label and the explicit anomaly label are both excluded.
+    excluded_source = (
+        (observed & frame["date"].isin(QUARANTINED_SOURCE_DATES))
+        | labeled_anomaly
+    )
     excluded_implausible = (
         observed & recorded.gt(MAX_VALID_CPUE[fish]) & ~excluded_source
     )
@@ -202,11 +213,14 @@ def select_audited_august(
         "species": fish,
         "raw_august_source_rows": len(frame),
         "eligible_august_labels": int(observed.sum()),
-        "excluded_missing_or_closed": int((~observed).sum()),
+        "excluded_missing_or_closed": int((~observed & ~labeled_anomaly).sum()),
         "excluded_implausible": int(excluded_implausible.sum()),
         "excluded_implausible_dates": frame.loc[excluded_implausible, "date"].tolist(),
         "excluded_source_anomaly": int(excluded_source.sum()),
         "excluded_source_anomaly_dates": frame.loc[excluded_source, "date"].tolist(),
+        "legacy_observed_label_on_quarantine_dates": frame.loc[
+            observed & frame["date"].isin(QUARANTINED_SOURCE_DATES), "date"
+        ].tolist(),
         "source_anomaly_reasons": {
             day: QUARANTINED_SOURCE_DATES[day]
             for day in frame.loc[excluded_source, "date"]

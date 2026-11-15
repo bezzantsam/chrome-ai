@@ -1,0 +1,72 @@
+{
+  "comparison": "in_memory_audit_august_versus_pinned_quality_csv",
+  "pinned_artifacts_rewritten": false,
+  "sha256_before": {
+    "quality_dates": "48a950466762ef4837007328d9770e6cef2db4b7ec914f3ba8f25385a2b41f82",
+    "quality_manifest": "930de05ed8b03d75646307f9fccc497bc631b09a1bd3bcaeec5f1a8376acc031",
+    "source_rows": "41fe76756c6aec43e822a87b117d2fdae8a4ee0ffe5de2f79d655312aae5abc8",
+    "daily": "b518703c9c26ac53b2a75eccc1db17ba463386ad21362bff5e198d640fdc874f",
+    "shadow_model": "7450d0115e4e2209c30e288045fc78ff766644e89b33cde048b211a97f077cdd"
+  },
+  "sha256_after": {
+    "quality_dates": "48a950466762ef4837007328d9770e6cef2db4b7ec914f3ba8f25385a2b41f82",
+    "quality_manifest": "930de05ed8b03d75646307f9fccc497bc631b09a1bd3bcaeec5f1a8376acc031",
+    "source_rows": "41fe76756c6aec43e822a87b117d2fdae8a4ee0ffe5de2f79d655312aae5abc8",
+    "daily": "b518703c9c26ac53b2a75eccc1db17ba463386ad21362bff5e198d640fdc874f",
+    "shadow_model": "7450d0115e4e2209c30e288045fc78ff766644e89b33cde048b211a97f077cdd"
+  },
+  "august_rows": 403,
+  "reason_cells_compared": 806,
+  "reason_cells_changed": [
+    {
+      "date": "2025-08-27",
+      "species": "chinook",
+      "pinned_reason": "observed_retained_cpue",
+      "relabeled_reason": "inconsistent_cross_species_sample_effort",
+      "pinned_observed_cpue": 0.6,
+      "relabeled_observed_cpue": 0.6
+    },
+    {
+      "date": "2025-08-27",
+      "species": "coho",
+      "pinned_reason": "observed_retained_cpue",
+      "relabeled_reason": "inconsistent_cross_species_sample_effort",
+      "pinned_observed_cpue": 28.2,
+      "relabeled_observed_cpue": 28.2
+    }
+  ],
+  "observed_cpue_cells_changed": [],
+  "source_row_2025_08_27": {
+    "boats": 124.0,
+    "anglers": 5.0,
+    "chinook_kept": 3.0,
+    "coho_kept": 141.0,
+    "sample_valid": true,
+    "chinook_closed": false,
+    "coho_closed": false
+  },
+  "staged_daily_2025_08_27": {
+    "chinook_anglers": 5.0,
+    "coho_anglers": 5.0,
+    "chinook_kept": 3.0,
+    "coho_kept": 141.0,
+    "chinook_cpue": 0.6,
+    "coho_cpue": 28.2
+  },
+  "relabel_2025_summary": {
+    "chinook_observed_august_days": 28,
+    "coho_observed_august_days": 28,
+    "chinook_source_effort_anomaly_august_days": 1,
+    "coho_source_effort_anomaly_august_days": 1
+  },
+  "pinned_quality_file_still_says_observed": true,
+  "approved_for_modeling": false,
+  "frozen_model_refit": false,
+  "note": "Pinned quality CSV was not rewritten. The legacy observed label remains on disk until a deliberate re-audit.",
+  "inputs": {
+    "quality_dates": "artifacts/quality_audit/wdfw_august_date_reasons.csv",
+    "source_rows": "artifacts/historical/wdfw_all_years_source_rows.csv",
+    "daily": "artifacts/historical/wdfw_daily_retained_cpue_2014_2026.csv",
+    "shadow_model": "artifacts/shadow_models/chinook_ridge_2027_v1.json"
+  }
+}
