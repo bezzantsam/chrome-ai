@@ -1,0 +1,22 @@
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+E   AssertionError: assert 'dissemination_disabled' == 'incomplete_day'
+      
+      - incomplete_day
+      + dissemination_disabled
+/Users/sambezzant/chrome-ai-environment-review/tests/independent_environment_review/test_independent_environment_review.py:435: AssertionError: assert 'dissemination_disabled' == 'incomplete_day'
+E   AssertionError: assert 'environment-feature-table/1' == 'estuary-temp...ature-table/1'
+      
+      - estuary-temperature-feature-table/1
+      + environment-feature-table/1
+/Users/sambezzant/chrome-ai-environment-review/tests/independent_environment_review/test_independent_environment_review.py:459: AssertionError: assert 'environment-feature-table/1' == 'estuary-temp...ature-table/1'
+E   AssertionError: assert 'qc_excluded' == 'qc_excluded_...data_response'
+      
+      - qc_excluded_partial_day_inside_api_no_data_response
+      + qc_excluded
+/Users/sambezzant/chrome-ai-environment-review/tests/independent_environment_review/test_independent_environment_review.py:493: AssertionError: assert 'qc_excluded' == 'qc_excluded_...data_response'
+=========================== short test summary info ============================
+FAILED tests/independent_environment_review/test_independent_environment_review.py::test_unzoned_sensor_message_stays_unresolved_when_samples_precede_both_candidates
+FAILED tests/independent_environment_review/test_independent_environment_review.py::test_estuary_eligibility_report_names_the_estuary_table_version
+FAILED tests/independent_environment_review/test_independent_environment_review.py::test_boundary_day_keeps_api_no_data_distinct_from_qc_exclusion
+3 failed, 10 deselected in 1.64s

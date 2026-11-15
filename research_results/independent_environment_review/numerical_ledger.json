@@ -1,0 +1,792 @@
+{
+  "reviewed_sha": "036c7b43e1facbc719c7b9ffb75a7c4923621979",
+  "environment": {
+    "rows": 4836,
+    "unique_keys": 4836,
+    "window_problems": [],
+    "label_disagreements": 0,
+    "nonresearch_dates": 75,
+    "nonnull_cpue_outside_research": 0,
+    "by_feature": {
+      "usgs:USGS-14246900:00060:00003:complete_7d_mean": {
+        "rows": 403,
+        "eligible_for_retrospective_research": 396,
+        "research_label_eligible": 321,
+        "eligible_as_approved_observations": 372,
+        "reason_counts": {
+          "observed": 372,
+          "provisional_value": 24,
+          "internal_gap": 7
+        },
+        "units": [
+          "cubic_feet_per_second"
+        ],
+        "stations": [
+          "USGS-14246900"
+        ]
+      },
+      "usgs:USGS-14246900:00010:00003:complete_7d_mean": {
+        "rows": 403,
+        "eligible_for_retrospective_research": 0,
+        "research_label_eligible": 0,
+        "eligible_as_approved_observations": 0,
+        "reason_counts": {
+          "absent_series": 403
+        },
+        "units": [
+          "degrees_celsius"
+        ],
+        "stations": [
+          "USGS-14246900"
+        ]
+      },
+      "usgs:USGS-14246900:63680:00001:complete_7d_mean": {
+        "rows": 403,
+        "eligible_for_retrospective_research": 306,
+        "research_label_eligible": 242,
+        "eligible_as_approved_observations": 213,
+        "reason_counts": {
+          "absent_series": 62,
+          "internal_gap": 35,
+          "observed": 213,
+          "provisional_value": 93
+        },
+        "units": [
+          "FNU"
+        ],
+        "stations": [
+          "USGS-14246900"
+        ]
+      },
+      "usgs:USGS-14246900:63680:00002:complete_7d_mean": {
+        "rows": 403,
+        "eligible_for_retrospective_research": 306,
+        "research_label_eligible": 242,
+        "eligible_as_approved_observations": 213,
+        "reason_counts": {
+          "absent_series": 62,
+          "internal_gap": 35,
+          "observed": 213,
+          "provisional_value": 93
+        },
+        "units": [
+          "FNU"
+        ],
+        "stations": [
+          "USGS-14246900"
+        ]
+      },
+      "usgs:USGS-14246900:63680:00008:complete_7d_mean": {
+        "rows": 403,
+        "eligible_for_retrospective_research": 299,
+        "research_label_eligible": 235,
+        "eligible_as_approved_observations": 206,
+        "reason_counts": {
+          "absent_series": 62,
+          "internal_gap": 42,
+          "observed": 206,
+          "provisional_value": 93
+        },
+        "units": [
+          "FNU"
+        ],
+        "stations": [
+          "USGS-14246900"
+        ]
+      },
+      "usgs:USGS-14246900:63680:00003:complete_7d_mean": {
+        "rows": 403,
+        "eligible_for_retrospective_research": 0,
+        "research_label_eligible": 0,
+        "eligible_as_approved_observations": 0,
+        "reason_counts": {
+          "absent_series": 403
+        },
+        "units": [
+          "FNU"
+        ],
+        "stations": [
+          "USGS-14246900"
+        ]
+      },
+      "ndbc:46029:WSPD:pacific_day_mean:complete_7d_mean": {
+        "rows": 403,
+        "eligible_for_retrospective_research": 365,
+        "research_label_eligible": 303,
+        "eligible_as_approved_observations": 0,
+        "reason_counts": {
+          "observed": 365,
+          "internal_gap": 31,
+          "incomplete_day": 7
+        },
+        "units": [
+          "m_per_s"
+        ],
+        "stations": [
+          "46029"
+        ]
+      },
+      "ndbc:46029:WVHT:pacific_day_mean:complete_7d_mean": {
+        "rows": 403,
+        "eligible_for_retrospective_research": 363,
+        "research_label_eligible": 305,
+        "eligible_as_approved_observations": 0,
+        "reason_counts": {
+          "observed": 363,
+          "incomplete_day": 34,
+          "internal_gap": 6
+        },
+        "units": [
+          "meters"
+        ],
+        "stations": [
+          "46029"
+        ]
+      },
+      "ndbc:46029:WTMP:pacific_day_mean:complete_7d_mean": {
+        "rows": 403,
+        "eligible_for_retrospective_research": 378,
+        "research_label_eligible": 319,
+        "eligible_as_approved_observations": 0,
+        "reason_counts": {
+          "observed": 378,
+          "incomplete_day": 19,
+          "internal_gap": 6
+        },
+        "units": [
+          "degrees_C"
+        ],
+        "stations": [
+          "46029"
+        ]
+      },
+      "ndbc:46243:WSPD:pacific_day_mean:complete_7d_mean": {
+        "rows": 403,
+        "eligible_for_retrospective_research": 0,
+        "research_label_eligible": 0,
+        "eligible_as_approved_observations": 0,
+        "reason_counts": {
+          "absent_series": 403
+        },
+        "units": [
+          "m_per_s"
+        ],
+        "stations": [
+          "46243"
+        ]
+      },
+      "ndbc:46243:WVHT:pacific_day_mean:complete_7d_mean": {
+        "rows": 403,
+        "eligible_for_retrospective_research": 393,
+        "research_label_eligible": 320,
+        "eligible_as_approved_observations": 0,
+        "reason_counts": {
+          "observed": 393,
+          "incomplete_day": 10
+        },
+        "units": [
+          "meters"
+        ],
+        "stations": [
+          "46243"
+        ]
+      },
+      "ndbc:46243:WTMP:pacific_day_mean:complete_7d_mean": {
+        "rows": 403,
+        "eligible_for_retrospective_research": 393,
+        "research_label_eligible": 320,
+        "eligible_as_approved_observations": 0,
+        "reason_counts": {
+          "observed": 393,
+          "incomplete_day": 10
+        },
+        "units": [
+          "degrees_C"
+        ],
+        "stations": [
+          "46243"
+        ]
+      }
+    }
+  },
+  "joint_eligible_dates": {
+    "46029_wind_wave_temp": 346,
+    "46029_individuals": [
+      365,
+      363,
+      378
+    ],
+    "46243_wave_temp": 393,
+    "46243_wind": 0,
+    "turbidity_min_max_median": 299,
+    "turbidity_individuals": [
+      306,
+      306,
+      299
+    ],
+    "turbidity_daily_mean": 0,
+    "flow_and_turbidity_median": 292,
+    "three_temperatures": 0,
+    "estuary": 310,
+    "estuary_and_46029_wtmp": 285,
+    "estuary_and_46243_wtmp": 300,
+    "estuary_and_usgs_temp": 0
+  },
+  "estuary_daily": {
+    "rows": 4702,
+    "unique_dates": 4702,
+    "expected_calendar_days": 4702,
+    "reason_counts": {
+      "documented_sensor_drift": 134,
+      "observed": 3377,
+      "incomplete_day": 15,
+      "qc_excluded": 86,
+      "documented_manual_qc_rejection": 32,
+      "internal_gap": 108,
+      "api_reported_no_data": 911,
+      "dissemination_disabled": 39
+    },
+    "null_value_when_not_observed": 0,
+    "observed_with_blank_value": 0
+  },
+  "estuary_features": {
+    "rows": 403,
+    "unique_dates": 403,
+    "eligible": 310,
+    "research_label_rows": 328,
+    "research_label_eligible": 245,
+    "approved_observations": 0,
+    "window_mean_problems": [],
+    "reason_counts": {
+      "observed": 310,
+      "api_reported_no_data": 62,
+      "qc_excluded": 31
+    },
+    "stations": [
+      "9439040"
+    ],
+    "table_version": [
+      "estuary-temperature-feature-table/1"
+    ],
+    "eligible_min": 19.84404761904762,
+    "eligible_max": 22.89404761904762
+  },
+  "representative_recomputation": {
+    "flow_2019_08_01_to_07": [
+      160000.0,
+      164000.0,
+      147000.0,
+      143000.0,
+      140000.0,
+      140000.0,
+      146000.0
+    ],
+    "flow_mean": 148571.42857142858,
+    "committed_flow": "148571.42857142858",
+    "turbidity_max": [
+      4.2,
+      4.0,
+      3.8,
+      3.9,
+      3.7,
+      3.6,
+      3.5
+    ],
+    "turbidity_max_mean": 3.814285714285714,
+    "committed_turbidity_max": "3.814285714285714",
+    "turbidity_median": [
+      3.0,
+      2.9,
+      2.9,
+      3.0,
+      2.9,
+      2.7,
+      2.8
+    ],
+    "turbidity_median_mean": 2.8857142857142857,
+    "committed_turbidity_median": "2.8857142857142857",
+    "turbidity_min": [
+      2.0,
+      2.0,
+      1.9,
+      2.0,
+      1.8,
+      1.7,
+      1.6
+    ],
+    "turbidity_min_mean": 1.8571428571428572,
+    "committed_turbidity_min": "1.8571428571428572",
+    "committed_turbidity_mean_reason": "absent_series",
+    "committed_river_temperature_reason": "absent_series",
+    "ndbc_46029_wtmp": {
+      "daily": [
+        {
+          "date": "2019-08-01",
+          "samples": 24,
+          "distinct_hours": 24,
+          "span_hours": 23.0,
+          "complete": true,
+          "mean": 17.808333333333334
+        },
+        {
+          "date": "2019-08-02",
+          "samples": 24,
+          "distinct_hours": 24,
+          "span_hours": 23.0,
+          "complete": true,
+          "mean": 17.566666666666666
+        },
+        {
+          "date": "2019-08-03",
+          "samples": 24,
+          "distinct_hours": 24,
+          "span_hours": 23.0,
+          "complete": true,
+          "mean": 16.808333333333334
+        },
+        {
+          "date": "2019-08-04",
+          "samples": 23,
+          "distinct_hours": 23,
+          "span_hours": 22.0,
+          "complete": true,
+          "mean": 16.273913043478263
+        },
+        {
+          "date": "2019-08-05",
+          "samples": 22,
+          "distinct_hours": 22,
+          "span_hours": 23.0,
+          "complete": true,
+          "mean": 17.027272727272727
+        },
+        {
+          "date": "2019-08-06",
+          "samples": 24,
+          "distinct_hours": 24,
+          "span_hours": 23.0,
+          "complete": true,
+          "mean": 16.2
+        },
+        {
+          "date": "2019-08-07",
+          "samples": 24,
+          "distinct_hours": 24,
+          "span_hours": 23.0,
+          "complete": true,
+          "mean": 16.579166666666666
+        }
+      ],
+      "seven_day_mean": 16.894812252964424
+    },
+    "committed_ndbc_wtmp": "16.894812252964424"
+  },
+  "focus_rows": {
+    "2014-05-14": {
+      "daily_reason": "documented_sensor_drift",
+      "daily_value": "",
+      "daily_detail": "noaa_coops_114_manual_flag",
+      "daily_hours": "0",
+      "daily_samples": "24",
+      "feature_reason": null,
+      "feature_value": null
+    },
+    "2014-05-15": {
+      "daily_reason": "observed",
+      "daily_value": "14.775",
+      "daily_detail": "qc_accepted_hourly_mean",
+      "daily_hours": "24",
+      "daily_samples": "24",
+      "feature_reason": null,
+      "feature_value": null
+    },
+    "2014-08-01": {
+      "daily_reason": "observed",
+      "daily_value": "21.220833333333335",
+      "daily_detail": "qc_accepted_hourly_mean",
+      "daily_hours": "24",
+      "daily_samples": "24",
+      "feature_reason": "observed",
+      "feature_value": "20.624404761904763"
+    },
+    "2019-08-15": {
+      "daily_reason": "observed",
+      "daily_value": "21.837500000000002",
+      "daily_detail": "qc_accepted_hourly_mean",
+      "daily_hours": "24",
+      "daily_samples": "24",
+      "feature_reason": "observed",
+      "feature_value": "21.628778467908905"
+    },
+    "2023-10-10": {
+      "daily_reason": "incomplete_day",
+      "daily_value": "",
+      "daily_detail": "fewer_than_18_local_hours_or_shorter_than_17_hours",
+      "daily_hours": "14",
+      "daily_samples": "14",
+      "feature_reason": null,
+      "feature_value": null
+    },
+    "2023-10-11": {
+      "daily_reason": "internal_gap",
+      "daily_value": "",
+      "daily_detail": "no_hourly_sample_inside_requested_span",
+      "daily_hours": "0",
+      "daily_samples": "0",
+      "feature_reason": null,
+      "feature_value": null
+    },
+    "2023-12-31": {
+      "daily_reason": "internal_gap",
+      "daily_value": "",
+      "daily_detail": "no_hourly_sample_inside_requested_span",
+      "daily_hours": "0",
+      "daily_samples": "0",
+      "feature_reason": null,
+      "feature_value": null
+    },
+    "2024-01-01": {
+      "daily_reason": "api_reported_no_data",
+      "daily_value": "",
+      "daily_detail": "coops_datagetter_no_data_message_is_not_proof_observations_never_existed",
+      "daily_hours": "0",
+      "daily_samples": "0",
+      "feature_reason": null,
+      "feature_value": null
+    },
+    "2024-08-01": {
+      "daily_reason": "api_reported_no_data",
+      "daily_value": "",
+      "daily_detail": "coops_datagetter_no_data_message_is_not_proof_observations_never_existed",
+      "daily_hours": "0",
+      "daily_samples": "0",
+      "feature_reason": "api_reported_no_data",
+      "feature_value": ""
+    },
+    "2025-08-27": {
+      "daily_reason": "api_reported_no_data",
+      "daily_value": "",
+      "daily_detail": "coops_datagetter_no_data_message_is_not_proof_observations_never_existed",
+      "daily_hours": "0",
+      "daily_samples": "0",
+      "feature_reason": "api_reported_no_data",
+      "feature_value": ""
+    },
+    "2026-06-29": {
+      "daily_reason": "api_reported_no_data",
+      "daily_value": "",
+      "daily_detail": "coops_datagetter_no_data_message_is_not_proof_observations_never_existed",
+      "daily_hours": "0",
+      "daily_samples": "0",
+      "feature_reason": null,
+      "feature_value": null
+    },
+    "2026-06-30": {
+      "daily_reason": "qc_excluded",
+      "daily_value": "",
+      "daily_detail": "qc_excluded",
+      "daily_hours": "0",
+      "daily_samples": "6",
+      "feature_reason": null,
+      "feature_value": null
+    },
+    "2026-07-01": {
+      "daily_reason": "qc_excluded",
+      "daily_value": "",
+      "daily_detail": "qc_excluded",
+      "daily_hours": "0",
+      "daily_samples": "24",
+      "feature_reason": null,
+      "feature_value": null
+    },
+    "2026-08-01": {
+      "daily_reason": "qc_excluded",
+      "daily_value": "",
+      "daily_detail": "qc_excluded",
+      "daily_hours": "0",
+      "daily_samples": "24",
+      "feature_reason": "qc_excluded",
+      "feature_value": ""
+    },
+    "2026-10-07": {
+      "daily_reason": "observed",
+      "daily_value": "17.816666666666666",
+      "daily_detail": "qc_accepted_hourly_mean",
+      "daily_hours": "24",
+      "daily_samples": "24",
+      "feature_reason": null,
+      "feature_value": null
+    },
+    "2026-10-08": {
+      "daily_reason": "dissemination_disabled",
+      "daily_value": "",
+      "daily_detail": "notice_timestamp_falls_inside_the_pacific_day_and_accepted_hours_are_short",
+      "daily_hours": "16",
+      "daily_samples": "16",
+      "feature_reason": null,
+      "feature_value": null
+    },
+    "2026-10-09": {
+      "daily_reason": "dissemination_disabled",
+      "daily_value": "",
+      "daily_detail": "no_samples_after_the_sensor_notice",
+      "daily_hours": "0",
+      "daily_samples": "0",
+      "feature_reason": null,
+      "feature_value": null
+    },
+    "2026-11-15": {
+      "daily_reason": "dissemination_disabled",
+      "daily_value": "",
+      "daily_detail": "no_samples_after_the_sensor_notice",
+      "daily_hours": "0",
+      "daily_samples": "0",
+      "feature_reason": null,
+      "feature_value": null
+    }
+  },
+  "raw_2026_hourly": {
+    "rows": 2398,
+    "pacific_day_counts": {
+      "2026-06-30": 6,
+      "2026-07-01": 24,
+      "2026-08-01": 24,
+      "2026-10-07": 24,
+      "2026-10-08": 16,
+      "2026-10-09": 0,
+      "2026-11-15": 0
+    },
+    "2026-06-30": [
+      {
+        "local_date": "2026-06-30",
+        "local_hour": 18,
+        "local_iso": "2026-06-30T18:00:00-07:00",
+        "value": "",
+        "flag": "1,1,1"
+      },
+      {
+        "local_date": "2026-06-30",
+        "local_hour": 19,
+        "local_iso": "2026-06-30T19:00:00-07:00",
+        "value": "",
+        "flag": "1,1,1"
+      },
+      {
+        "local_date": "2026-06-30",
+        "local_hour": 20,
+        "local_iso": "2026-06-30T20:00:00-07:00",
+        "value": "",
+        "flag": "1,1,1"
+      },
+      {
+        "local_date": "2026-06-30",
+        "local_hour": 21,
+        "local_iso": "2026-06-30T21:00:00-07:00",
+        "value": "",
+        "flag": "1,1,1"
+      },
+      {
+        "local_date": "2026-06-30",
+        "local_hour": 22,
+        "local_iso": "2026-06-30T22:00:00-07:00",
+        "value": "",
+        "flag": "1,1,1"
+      },
+      {
+        "local_date": "2026-06-30",
+        "local_hour": 23,
+        "local_iso": "2026-06-30T23:00:00-07:00",
+        "value": "",
+        "flag": "1,1,1"
+      }
+    ],
+    "2026-10-08": [
+      {
+        "local_date": "2026-10-08",
+        "local_hour": 0,
+        "local_iso": "2026-10-08T00:00:00-07:00",
+        "value": "17.7",
+        "flag": "0,0,0"
+      },
+      {
+        "local_date": "2026-10-08",
+        "local_hour": 1,
+        "local_iso": "2026-10-08T01:00:00-07:00",
+        "value": "17.5",
+        "flag": "0,0,0"
+      },
+      {
+        "local_date": "2026-10-08",
+        "local_hour": 2,
+        "local_iso": "2026-10-08T02:00:00-07:00",
+        "value": "16.4",
+        "flag": "0,0,0"
+      },
+      {
+        "local_date": "2026-10-08",
+        "local_hour": 3,
+        "local_iso": "2026-10-08T03:00:00-07:00",
+        "value": "16.7",
+        "flag": "0,0,0"
+      },
+      {
+        "local_date": "2026-10-08",
+        "local_hour": 4,
+        "local_iso": "2026-10-08T04:00:00-07:00",
+        "value": "17.5",
+        "flag": "0,0,0"
+      },
+      {
+        "local_date": "2026-10-08",
+        "local_hour": 5,
+        "local_iso": "2026-10-08T05:00:00-07:00",
+        "value": "17.6",
+        "flag": "0,0,0"
+      },
+      {
+        "local_date": "2026-10-08",
+        "local_hour": 6,
+        "local_iso": "2026-10-08T06:00:00-07:00",
+        "value": "18.2",
+        "flag": "0,0,0"
+      },
+      {
+        "local_date": "2026-10-08",
+        "local_hour": 7,
+        "local_iso": "2026-10-08T07:00:00-07:00",
+        "value": "18.6",
+        "flag": "0,0,0"
+      },
+      {
+        "local_date": "2026-10-08",
+        "local_hour": 8,
+        "local_iso": "2026-10-08T08:00:00-07:00",
+        "value": "18.7",
+        "flag": "0,0,0"
+      },
+      {
+        "local_date": "2026-10-08",
+        "local_hour": 9,
+        "local_iso": "2026-10-08T09:00:00-07:00",
+        "value": "18.8",
+        "flag": "0,0,0"
+      },
+      {
+        "local_date": "2026-10-08",
+        "local_hour": 10,
+        "local_iso": "2026-10-08T10:00:00-07:00",
+        "value": "18.7",
+        "flag": "0,0,0"
+      },
+      {
+        "local_date": "2026-10-08",
+        "local_hour": 11,
+        "local_iso": "2026-10-08T11:00:00-07:00",
+        "value": "18.6",
+        "flag": "0,0,0"
+      },
+      {
+        "local_date": "2026-10-08",
+        "local_hour": 12,
+        "local_iso": "2026-10-08T12:00:00-07:00",
+        "value": "18.2",
+        "flag": "0,0,0"
+      },
+      {
+        "local_date": "2026-10-08",
+        "local_hour": 13,
+        "local_iso": "2026-10-08T13:00:00-07:00",
+        "value": "17.8",
+        "flag": "0,0,0"
+      },
+      {
+        "local_date": "2026-10-08",
+        "local_hour": 14,
+        "local_iso": "2026-10-08T14:00:00-07:00",
+        "value": "17.3",
+        "flag": "0,0,0"
+      },
+      {
+        "local_date": "2026-10-08",
+        "local_hour": 15,
+        "local_iso": "2026-10-08T15:00:00-07:00",
+        "value": "17.0",
+        "flag": "0,0,0"
+      }
+    ]
+  },
+  "sensor_message": "2026-10-08 23:00:00&Suspect Data - Data failed to meet QC standards - under review.",
+  "sensor_status": 0,
+  "notice_file_contains_2026_10_08_23": false,
+  "longview_in_feature_tables": false,
+  "odfw_columns": [],
+  "label_2025_08_27": [
+    "",
+    "False",
+    "observed_retained_cpue"
+  ],
+  "hashes": {
+    "/Users/sambezzant/chrome-ai-environment-review/research_results/environment_feature_table.csv": "0e235610a1450257d889a2d1d36ae786a38f9ddea52d1f4524cdb9d685bc4821",
+    "/Users/sambezzant/chrome-ai-environment-review/research_results/estuary_temperature_feature_table.csv": "2b4d2e676a9d23d622557e75535de6536e43ad98efc8440f69080e58af77e285",
+    "/Users/sambezzant/chrome-ai-environment-review/research_results/estuary_temperature_daily.csv": "010e2b88791c10cc1e754fa48087ebd5f954f20d381c10385d5cb5b810d5058e",
+    "/Users/sambezzant/chrome-ai/artifacts/environment/ndbc_46029_historical_2019_observations.csv": "fa40d88743535a86fcf93c33127662ef1f744105c9bf0941e19fc50ee5efe53e",
+    "/Users/sambezzant/chrome-ai-worktrees/source-coverage-matrix/artifacts/environment_recovery/pinned_usgs/usgs_14246900_2019_observations.csv": "e34f4ece2423bb07365d09aeded503520db46c63b93dde6eff7ac25ed70bbaa1",
+    "/Users/sambezzant/chrome-ai-worktrees/source-coverage-matrix/artifacts/environment_recovery/staged/usgs_14246900_63680_00001_2015_2026.csv": "88fbaccf2754f100904c24c8d93458dd80ff4017a6ac10186b4418bcf106033e",
+    "/Users/sambezzant/chrome-ai-worktrees/source-coverage-matrix/artifacts/environment_recovery/staged/usgs_14246900_63680_00008_2015_2026.csv": "6929e021f1415696853cb282248579331d698faedb2f7b740e408b5f5048c1f4",
+    "/Users/sambezzant/chrome-ai-worktrees/source-coverage-matrix/artifacts/environment_recovery/staged/usgs_14246900_63680_00002_2015_2026.csv": "f046d7c292004e6e597065578ea5a7a87fa0d2aa13387f8ed5c5acaff3787dca",
+    "/Users/sambezzant/chrome-ai-worktrees/source-coverage-matrix/artifacts/estuary_temperature/hourly/9439040_2026-07-01_2026-11-15_hourly.json": "c8be8ce8279546af02e40d0d8879fb43cccb353bc263c9711d8cbc47b8d0c3a1",
+    "/Users/sambezzant/chrome-ai-worktrees/source-coverage-matrix/artifacts/estuary_temperature/metadata/notices_9439040.json": "03543f54359db0c5a9d87752d042333a9879c1b87e95b063c298d2fd66a29c67",
+    "/Users/sambezzant/chrome-ai-worktrees/source-coverage-matrix/artifacts/estuary_temperature/metadata/sensors_9439040.json": "686f01d7f3d1b47acfbf5eeee72d7a22e3b93924cf5c3d68beefb9bccc395a48"
+  },
+  "discharge_2026_recomputed_from_staged_daily_values": {
+    "source": "/Users/sambezzant/chrome-ai-worktrees/source-coverage-matrix/artifacts/environment_recovery/staged/usgs_14246900_00060_00003_2026.csv",
+    "missing_day": "2026-07-31",
+    "windows": {
+      "2026-08-01": {
+        "mean": 128142.85714285714,
+        "committed_reason": "provisional_value",
+        "committed_value": "128142.85714285714"
+      },
+      "2026-08-07": {
+        "mean": 137285.7142857143,
+        "committed_reason": "provisional_value",
+        "committed_value": "137285.7142857143"
+      },
+      "2026-08-08": {
+        "mean": null,
+        "missing": "2026-07-31",
+        "committed_reason": "internal_gap"
+      },
+      "2026-08-14": {
+        "mean": null,
+        "missing": "2026-07-31",
+        "committed_reason": "internal_gap"
+      },
+      "2026-08-15": {
+        "mean": 123857.14285714286,
+        "committed_reason": "provisional_value",
+        "committed_value": "123857.14285714286"
+      },
+      "2026-08-31": {
+        "mean": 114714.28571428571,
+        "committed_reason": "provisional_value",
+        "committed_value": "114714.28571428571"
+      }
+    }
+  },
+  "pytest": {
+    "interpreter": "/tmp/chrome-ai-independent-review/venv/bin/python",
+    "default_command": "python -m pytest tests/independent_environment_review tests/test_estuary_temperature.py tests/test_environment_feature_table.py -q --tb=line -ra",
+    "default_result": "39 passed, 3 xfailed",
+    "default_exit_code": 0,
+    "runxfail_command": "python -m pytest tests/independent_environment_review -q --runxfail --tb=line -k 'unzoned or estuary_eligibility or boundary_day'",
+    "runxfail_result": "3 failed",
+    "runxfail_exit_code": 1,
+    "xfail_is_not_a_pass": true,
+    "actual_mismatches": {
+      "test_unzoned_sensor_message_stays_unresolved_when_samples_precede_both_candidates": "dissemination_disabled != incomplete_day",
+      "test_estuary_eligibility_report_names_the_estuary_table_version": "environment-feature-table/1 != estuary-temperature-feature-table/1",
+      "test_boundary_day_keeps_api_no_data_distinct_from_qc_exclusion": "qc_excluded != qc_excluded_partial_day_inside_api_no_data_response"
+    }
+  }
+}
