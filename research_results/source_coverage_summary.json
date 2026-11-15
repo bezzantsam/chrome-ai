@@ -1,0 +1,4268 @@
+{
+  "auditor": "chrome_ai.source_coverage_matrix",
+  "artifacts_root": "/Users/sambezzant/chrome-ai/artifacts",
+  "created_utc": "2026-11-15T13:24:30.090952+00:00",
+  "approved_for_training": false,
+  "approved_for_modeling": false,
+  "network_access": false,
+  "imputations": [],
+  "parser_modules_modified": false,
+  "exit_policy": {
+    "success": 0,
+    "hard_integrity": 2,
+    "hard_conditions": [
+      "checksum_mismatch",
+      "duplicate_natural_key",
+      "sentinel_or_negative_or_closed_day_stored_as_real_zero",
+      "zero_effort_positive_catch_stored_as_cpue"
+    ],
+    "listed_without_failing_the_process": [
+      "scientific_missingness",
+      "closed_retention",
+      "negative_source_value_preserved",
+      "unverified_quarantine",
+      "file_or_variable_not_on_disk",
+      "astronomical_tide_predictions"
+    ]
+  },
+  "integrity_ok": true,
+  "integrity_failure_count": 0,
+  "integrity_failures": [],
+  "status_counts": {
+    "present": 353,
+    "missing": 425,
+    "closed": 217,
+    "unverified": 20,
+    "rejected": 8,
+    "negative_source_value": 136
+  },
+  "finding_rows": 1159,
+  "coverage": {
+    "families_expected": [
+      "historical",
+      "model_views",
+      "passage",
+      "environment",
+      "tides_historical",
+      "odfw_reports",
+      "historic_raw",
+      "quality_audit"
+    ],
+    "wdfw_retained": {
+      "daily_rows": 742,
+      "source_rows": 764,
+      "rejected_rows": 1,
+      "years": [
+        2014,
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "date_min": "2014-08-01",
+      "date_max": "2026-09-30",
+      "year_2024_date_max": "2024-08-25",
+      "august_status_counts": {
+        "chinook": {
+          "present": 328,
+          "missing": 40,
+          "closed": 26,
+          "unverified": 9,
+          "rejected": 0
+        },
+        "coho": {
+          "present": 344,
+          "missing": 45,
+          "closed": 13,
+          "unverified": 1,
+          "rejected": 0
+        }
+      },
+      "august_missing_dates": {
+        "chinook": [
+          "2014-08-05",
+          "2014-08-13",
+          "2014-08-18",
+          "2015-08-13",
+          "2015-08-24",
+          "2015-08-28",
+          "2016-08-17",
+          "2016-08-22",
+          "2017-08-04",
+          "2017-08-10",
+          "2017-08-25",
+          "2017-08-28",
+          "2017-08-29",
+          "2017-08-30",
+          "2017-08-31",
+          "2018-08-17",
+          "2019-08-07",
+          "2019-08-22",
+          "2020-08-17",
+          "2021-08-03",
+          "2021-08-12",
+          "2021-08-20",
+          "2022-08-04",
+          "2022-08-12",
+          "2023-08-21",
+          "2023-08-22",
+          "2023-08-23",
+          "2023-08-25",
+          "2023-08-28",
+          "2023-08-29",
+          "2023-08-31",
+          "2024-08-15",
+          "2024-08-26",
+          "2024-08-27",
+          "2024-08-28",
+          "2024-08-29",
+          "2024-08-30",
+          "2024-08-31",
+          "2025-08-15",
+          "2025-08-28"
+        ],
+        "coho": [
+          "2014-08-05",
+          "2014-08-13",
+          "2014-08-18",
+          "2015-08-13",
+          "2015-08-24",
+          "2015-08-28",
+          "2015-08-29",
+          "2016-08-17",
+          "2016-08-22",
+          "2017-08-04",
+          "2017-08-10",
+          "2017-08-25",
+          "2017-08-28",
+          "2017-08-29",
+          "2017-08-30",
+          "2017-08-31",
+          "2018-08-17",
+          "2019-08-07",
+          "2019-08-22",
+          "2020-08-17",
+          "2020-08-28",
+          "2020-08-29",
+          "2020-08-30",
+          "2020-08-31",
+          "2021-08-03",
+          "2021-08-12",
+          "2021-08-20",
+          "2022-08-04",
+          "2022-08-12",
+          "2023-08-21",
+          "2023-08-22",
+          "2023-08-23",
+          "2023-08-25",
+          "2023-08-28",
+          "2023-08-29",
+          "2023-08-31",
+          "2024-08-15",
+          "2024-08-26",
+          "2024-08-27",
+          "2024-08-28",
+          "2024-08-29",
+          "2024-08-30",
+          "2024-08-31",
+          "2025-08-15",
+          "2025-08-28"
+        ]
+      },
+      "august_closed_dates": {
+        "chinook": [
+          "2015-08-29",
+          "2015-08-30",
+          "2015-08-31",
+          "2020-08-01",
+          "2020-08-02",
+          "2020-08-03",
+          "2020-08-04",
+          "2020-08-05",
+          "2020-08-06",
+          "2020-08-07",
+          "2020-08-08",
+          "2020-08-09",
+          "2020-08-10",
+          "2020-08-11",
+          "2020-08-12",
+          "2020-08-13",
+          "2020-08-28",
+          "2020-08-29",
+          "2020-08-30",
+          "2020-08-31",
+          "2021-08-27",
+          "2021-08-28",
+          "2021-08-29",
+          "2021-08-30",
+          "2021-08-31",
+          "2022-08-31"
+        ],
+        "coho": [
+          "2020-08-01",
+          "2020-08-02",
+          "2020-08-03",
+          "2020-08-04",
+          "2020-08-05",
+          "2020-08-06",
+          "2020-08-07",
+          "2020-08-08",
+          "2020-08-09",
+          "2020-08-10",
+          "2020-08-11",
+          "2020-08-12",
+          "2020-08-13"
+        ]
+      },
+      "quarantine": {
+        "2025-08-27": "inconsistent_cross_species_sample_effort"
+      },
+      "quality_reason_disagreements_excluding_expected_quarantine_note": [],
+      "quality_reason_disagreement_count": 0,
+      "true_zero_retained_with_positive_august_effort": {
+        "chinook": 11,
+        "coho": 27
+      },
+      "historical_audit_ready_for_modeling": false,
+      "historical_audit_errors": [
+        "2018: 4 retention-note/catch conflicts on 2018-08-25, 2018-08-26, 2018-08-29, 2018-09-03",
+        "2019: 5 retention-note/catch conflicts on 2019-08-21, 2019-08-24, 2019-08-25, 2019-08-30, 2019-08-31",
+        "2025: 1 suspect fish-per-angler observations",
+        "2025: 4 retention-note/catch conflicts on 2025-09-18, 2025-09-19, 2025-09-20, 2025-09-21"
+      ],
+      "by_year": [
+        {
+          "year": 2014,
+          "daily_rows": 61,
+          "date_min": "2014-08-01",
+          "date_max": "2014-09-30",
+          "chinook_cpue_observed": 29,
+          "coho_cpue_observed": 55,
+          "chinook_cpue_blank": 32,
+          "coho_cpue_blank": 6
+        },
+        {
+          "year": 2015,
+          "daily_rows": 61,
+          "date_min": "2015-08-01",
+          "date_max": "2015-09-30",
+          "chinook_cpue_observed": 25,
+          "coho_cpue_observed": 53,
+          "chinook_cpue_blank": 36,
+          "coho_cpue_blank": 8
+        },
+        {
+          "year": 2016,
+          "daily_rows": 61,
+          "date_min": "2016-08-01",
+          "date_max": "2016-09-30",
+          "chinook_cpue_observed": 50,
+          "coho_cpue_observed": 50,
+          "chinook_cpue_blank": 11,
+          "coho_cpue_blank": 11
+        },
+        {
+          "year": 2017,
+          "daily_rows": 61,
+          "date_min": "2017-08-01",
+          "date_max": "2017-09-30",
+          "chinook_cpue_observed": 24,
+          "coho_cpue_observed": 24,
+          "chinook_cpue_blank": 37,
+          "coho_cpue_blank": 37
+        },
+        {
+          "year": 2018,
+          "daily_rows": 61,
+          "date_min": "2018-08-01",
+          "date_max": "2018-09-30",
+          "chinook_cpue_observed": 37,
+          "coho_cpue_observed": 41,
+          "chinook_cpue_blank": 24,
+          "coho_cpue_blank": 20
+        },
+        {
+          "year": 2019,
+          "daily_rows": 60,
+          "date_min": "2019-08-01",
+          "date_max": "2019-09-29",
+          "chinook_cpue_observed": 49,
+          "coho_cpue_observed": 54,
+          "chinook_cpue_blank": 11,
+          "coho_cpue_blank": 6
+        },
+        {
+          "year": 2020,
+          "daily_rows": 49,
+          "date_min": "2020-08-10",
+          "date_max": "2020-09-27",
+          "chinook_cpue_observed": 13,
+          "coho_cpue_observed": 13,
+          "chinook_cpue_blank": 36,
+          "coho_cpue_blank": 36
+        },
+        {
+          "year": 2021,
+          "daily_rows": 61,
+          "date_min": "2021-08-01",
+          "date_max": "2021-09-30",
+          "chinook_cpue_observed": 23,
+          "coho_cpue_observed": 53,
+          "chinook_cpue_blank": 38,
+          "coho_cpue_blank": 8
+        },
+        {
+          "year": 2022,
+          "daily_rows": 70,
+          "date_min": "2022-08-01",
+          "date_max": "2022-10-09",
+          "chinook_cpue_observed": 33,
+          "coho_cpue_observed": 52,
+          "chinook_cpue_blank": 37,
+          "coho_cpue_blank": 18
+        },
+        {
+          "year": 2023,
+          "daily_rows": 52,
+          "date_min": "2023-07-31",
+          "date_max": "2023-09-20",
+          "chinook_cpue_observed": 41,
+          "coho_cpue_observed": 41,
+          "chinook_cpue_blank": 11,
+          "coho_cpue_blank": 11
+        },
+        {
+          "year": 2024,
+          "daily_rows": 25,
+          "date_min": "2024-08-01",
+          "date_max": "2024-08-25",
+          "chinook_cpue_observed": 24,
+          "coho_cpue_observed": 24,
+          "chinook_cpue_blank": 1,
+          "coho_cpue_blank": 1
+        },
+        {
+          "year": 2025,
+          "daily_rows": 59,
+          "date_min": "2025-08-01",
+          "date_max": "2025-09-28",
+          "chinook_cpue_observed": 33,
+          "coho_cpue_observed": 50,
+          "chinook_cpue_blank": 26,
+          "coho_cpue_blank": 9
+        },
+        {
+          "year": 2026,
+          "daily_rows": 61,
+          "date_min": "2026-08-01",
+          "date_max": "2026-09-30",
+          "chinook_cpue_observed": 35,
+          "coho_cpue_observed": 60,
+          "chinook_cpue_blank": 26,
+          "coho_cpue_blank": 1
+        }
+      ],
+      "aggregate_recomputation": {
+        "compared_days": 742,
+        "mismatch_count": 0,
+        "mismatch_examples": [],
+        "method": "sum catches and anglers on complete strata before division; no stratum-CPUE average"
+      },
+      "target": "retained_cpue_kept_per_sampled_angler",
+      "not_pooled_with": "odfw_encounter_cpue"
+    },
+    "odfw_encounter": {
+      "approved_for_training": false,
+      "review_required": true,
+      "manifest_warning": "The same dates must not be counted as independent fishing days; agency catch definitions and estimation methods differ. Neither WDFW retained nor ODFW encounter outcomes are known before a same-day forecast. Do not train without formal audit.",
+      "by_year": [
+        {
+          "year": 2023,
+          "staged_rows": 91,
+          "staged_basis": [
+            "estimated"
+          ],
+          "manifest_basis": "estimated",
+          "year_manifest_basis": "estimated",
+          "basis_agreement": true,
+          "row_agreement": true,
+          "exclusion_agreement": true,
+          "excluded_incomplete_date_labels": [],
+          "august_rows": 31,
+          "zero_effort_rows": 24,
+          "observed_effort_rows": 67,
+          "published_zero_rate_on_zero_effort_rows": 24,
+          "sampled_anglers_blank_rows": 91,
+          "angler_trips_blank_rows": 0,
+          "effort_definition": [
+            "estimated_angler_trips"
+          ],
+          "approved_for_modeling": [
+            "False"
+          ],
+          "date_min": "2023-07-31",
+          "date_max": "2023-10-29"
+        },
+        {
+          "year": 2024,
+          "staged_rows": 88,
+          "staged_basis": [
+            "sampled"
+          ],
+          "manifest_basis": "sampled",
+          "year_manifest_basis": "sampled",
+          "basis_agreement": true,
+          "row_agreement": true,
+          "exclusion_agreement": true,
+          "excluded_incomplete_date_labels": [],
+          "august_rows": 31,
+          "zero_effort_rows": 4,
+          "observed_effort_rows": 84,
+          "published_zero_rate_on_zero_effort_rows": 4,
+          "sampled_anglers_blank_rows": 0,
+          "angler_trips_blank_rows": 88,
+          "effort_definition": [
+            "sampled_anglers"
+          ],
+          "approved_for_modeling": [
+            "False"
+          ],
+          "date_min": "2024-08-01",
+          "date_max": "2024-10-27"
+        },
+        {
+          "year": 2025,
+          "staged_rows": 92,
+          "staged_basis": [
+            "estimated"
+          ],
+          "manifest_basis": "estimated",
+          "year_manifest_basis": "estimated",
+          "basis_agreement": true,
+          "row_agreement": true,
+          "exclusion_agreement": true,
+          "excluded_incomplete_date_labels": [
+            {
+              "source_table": 4,
+              "source_table_row": 10,
+              "date_label": "1-Nov",
+              "reason": "november_date_label_without_numeric_cells"
+            },
+            {
+              "source_table": 4,
+              "source_table_row": 11,
+              "date_label": "2-Nov",
+              "reason": "november_date_label_without_numeric_cells"
+            }
+          ],
+          "august_rows": 31,
+          "zero_effort_rows": 8,
+          "observed_effort_rows": 84,
+          "published_zero_rate_on_zero_effort_rows": 8,
+          "sampled_anglers_blank_rows": 92,
+          "angler_trips_blank_rows": 0,
+          "effort_definition": [
+            "estimated_angler_trips"
+          ],
+          "approved_for_modeling": [
+            "False"
+          ],
+          "date_min": "2025-08-01",
+          "date_max": "2025-10-31"
+        },
+        {
+          "year": 2026,
+          "staged_rows": 92,
+          "staged_basis": [
+            "estimated"
+          ],
+          "manifest_basis": "estimated",
+          "year_manifest_basis": "estimated",
+          "basis_agreement": true,
+          "row_agreement": true,
+          "exclusion_agreement": true,
+          "excluded_incomplete_date_labels": [
+            {
+              "source_table": 1,
+              "source_table_row": 108,
+              "date_label": "1-Nov",
+              "reason": "november_date_label_without_numeric_cells"
+            }
+          ],
+          "august_rows": 31,
+          "zero_effort_rows": 8,
+          "observed_effort_rows": 84,
+          "published_zero_rate_on_zero_effort_rows": 8,
+          "sampled_anglers_blank_rows": 92,
+          "angler_trips_blank_rows": 0,
+          "effort_definition": [
+            "estimated_angler_trips"
+          ],
+          "approved_for_modeling": [
+            "False"
+          ],
+          "date_min": "2026-08-01",
+          "date_max": "2026-10-31"
+        }
+      ],
+      "views": {
+        "odfw_estimated": {
+          "rows": 275,
+          "manifest_rows": 275,
+          "row_agreement": true,
+          "years": [
+            2023,
+            2025,
+            2026
+          ],
+          "basis": [
+            "estimated"
+          ],
+          "zero_effort_rows": 40,
+          "encounter_cpue_non_null_on_zero_effort": {
+            "chinook_encounter_cpue": 0,
+            "coho_encounter_cpue": 0
+          },
+          "approved_for_training": false
+        },
+        "odfw_sampled": {
+          "rows": 88,
+          "manifest_rows": 88,
+          "row_agreement": true,
+          "years": [
+            2024
+          ],
+          "basis": [
+            "sampled"
+          ],
+          "zero_effort_rows": 4,
+          "encounter_cpue_non_null_on_zero_effort": {
+            "chinook_sample_encounter_cpue": 0,
+            "coho_sample_encounter_cpue": 0
+          },
+          "approved_for_training": false
+        }
+      },
+      "same_calendar_day_overlap_with_wdfw": 197,
+      "manifest_matched_agency_days": 197,
+      "target": "encounter_cpue_kept_plus_released_per_angler_effort",
+      "not_pooled_with": "wdfw_retained_cpue",
+      "sampled_versus_estimated": "2024 staged report_basis is sampled and uses sampled anglers. 2023, 2025, and 2026 staged report_basis is estimated and uses angler trips. Blank sampled_anglers on estimated reports means that column is not the sampling design, not that the file is absent."
+    },
+    "passage": {
+      "staged_series_files": 52,
+      "negative_source_values": 136,
+      "series_with_negative_source_values": 34,
+      "inventory_negative_source_values": 136,
+      "inventory_series_with_negatives": 34,
+      "inventory_agreement": true,
+      "negatives_policy": "preserved as negative_source_value; adult_count left missing; not coerced to zero and the year is not dropped",
+      "by_series_year": [
+        {
+          "series_id": "fpc_bon_chinook",
+          "year": 2014,
+          "rows": 364,
+          "n_negative": 2,
+          "n_missing_inside_span_or_year": 1,
+          "trailing_days_not_imputed": 0,
+          "not_reported": 0,
+          "date_min": "2014-01-01",
+          "date_max": "2014-12-31"
+        },
+        {
+          "series_id": "fpc_bon_chinook",
+          "year": 2015,
+          "rows": 365,
+          "n_negative": 0,
+          "n_missing_inside_span_or_year": 0,
+          "trailing_days_not_imputed": 0,
+          "not_reported": 0,
+          "date_min": "2015-01-01",
+          "date_max": "2015-12-31"
+        },
+        {
+          "series_id": "fpc_bon_chinook",
+          "year": 2016,
+          "rows": 366,
+          "n_negative": 2,
+          "n_missing_inside_span_or_year": 0,
+          "trailing_days_not_imputed": 0,
+          "not_reported": 0,
+          "date_min": "2016-01-01",
+          "date_max": "2016-12-31"
+        },
+        {
+          "series_id": "fpc_bon_chinook",
+          "year": 2017,
+          "rows": 364,
+          "n_negative": 0,
+          "n_missing_inside_span_or_year": 1,
+          "trailing_days_not_imputed": 0,
+          "not_reported": 0,
+          "date_min": "2017-01-01",
+          "date_max": "2017-12-31"
+        },
+        {
+          "series_id": "fpc_bon_chinook",
+          "year": 2018,
+          "rows": 365,
+          "n_negative": 0,
+          "n_missing_inside_span_or_year": 0,
+          "trailing_days_not_imputed": 0,
+          "not_reported": 0,
+          "date_min": "2018-01-01",
+          "date_max": "2018-12-31"
+        },
+        {
+          "series_id": "fpc_bon_chinook",
+          "year": 2019,
+          "rows": 365,
+          "n_negative": 1,
+          "n_missing_inside_span_or_year": 0,
+          "trailing_days_not_imputed": 0,
+          "not_reported": 0,
+          "date_min": "2019-01-01",
+          "date_max": "2019-12-31"
+        },
+        {
+          "series_id": "fpc_bon_chinook",
+          "year": 2020,
+          "rows": 366,
+          "n_negative": 2,
+          "n_missing_inside_span_or_year": 0,
+          "trailing_days_not_imputed": 0,
+          "not_reported": 0,
+          "date_min": "2020-01-01",
+          "date_max": "2020-12-31"
+        },
+        {
+          "series_id": "fpc_bon_chinook",
+          "year": 2021,
+          "rows": 365,
+          "n_negative": 7,
+          "n_missing_inside_span_or_year": 0,
+          "trailing_days_not_imputed": 0,
+          "not_reported": 0,
+          "date_min": "2021-01-01",
+          "date_max": "2021-12-31"
+        },
+        {
+          "series_id": "fpc_bon_chinook",
+          "year": 2022,
+          "rows": 365,
+          "n_negative": 6,
+          "n_missing_inside_span_or_year": 0,
+          "trailing_days_not_imputed": 0,
+          "not_reported": 0,
+          "date_min": "2022-01-01",
+          "date_max": "2022-12-31"
+        },
+        {
+          "series_id": "fpc_bon_chinook",
+          "year": 2023,
+          "rows": 365,
+          "n_negative": 5,
+          "n_missing_inside_span_or_year": 0,
+          "trailing_days_not_imputed": 0,
+          "not_reported": 0,
+          "date_min": "2023-01-01",
+          "date_max": "2023-12-31"
+        },
+        {
+          "series_id": "fpc_bon_chinook",
+          "year": 2024,
+          "rows": 366,
+          "n_negative": 0,
+          "n_missing_inside_span_or_year": 0,
+          "trailing_days_not_imputed": 0,
+          "not_reported": 0,
+          "date_min": "2024-01-01",
+          "date_max": "2024-12-31"
+        },
+        {
+          "series_id": "fpc_bon_chinook",
+          "year": 2025,
+          "rows": 365,
+          "n_negative": 5,
+          "n_missing_inside_span_or_year": 0,
+          "trailing_days_not_imputed": 0,
+          "not_reported": 0,
+          "date_min": "2025-01-01",
+          "date_max": "2025-12-31"
+        },
+        {
+          "series_id": "fpc_bon_chinook",
+          "year": 2026,
+          "rows": 311,
+          "n_negative": 0,
+          "n_missing_inside_span_or_year": 0,
+          "trailing_days_not_imputed": 54,
+          "not_reported": 0,
+          "date_min": "2026-01-01",
+          "date_max": "2026-11-07"
+        },
+        {
+          "series_id": "fpc_bon_coho",
+          "year": 2014,
+          "rows": 364,
+          "n_negative": 2,
+          "n_missing_inside_span_or_year": 1,
+          "trailing_days_not_imputed": 0,
+          "not_reported": 0,
+          "date_min": "2014-01-01",
+          "date_max": "2014-12-31"
+        },
+        {
+          "series_id": "fpc_bon_coho",
+          "year": 2015,
+          "rows": 365,
+          "n_negative": 5,
+          "n_missing_inside_span_or_year": 0,
+          "trailing_days_not_imputed": 0,
+          "not_reported": 0,
+          "date_min": "2015-01-01",
+          "date_max": "2015-12-31"
+        },
+        {
+          "series_id": "fpc_bon_coho",
+          "year": 2016,
+          "rows": 366,
+          "n_negative": 3,
+          "n_missing_inside_span_or_year": 0,
+          "trailing_days_not_imputed": 0,
+          "not_reported": 0,
+          "date_min": "2016-01-01",
+          "date_max": "2016-12-31"
+        },
+        {
+          "series_id": "fpc_bon_coho",
+          "year": 2017,
+          "rows": 364,
+          "n_negative": 1,
+          "n_missing_inside_span_or_year": 1,
+          "trailing_days_not_imputed": 0,
+          "not_reported": 0,
+          "date_min": "2017-01-01",
+          "date_max": "2017-12-31"
+        },
+        {
+          "series_id": "fpc_bon_coho",
+          "year": 2018,
+          "rows": 365,
+          "n_negative": 2,
+          "n_missing_inside_span_or_year": 0,
+          "trailing_days_not_imputed": 0,
+          "not_reported": 0,
+          "date_min": "2018-01-01",
+          "date_max": "2018-12-31"
+        },
+        {
+          "series_id": "fpc_bon_coho",
+          "year": 2019,
+          "rows": 365,
+          "n_negative": 1,
+          "n_missing_inside_span_or_year": 0,
+          "trailing_days_not_imputed": 0,
+          "not_reported": 0,
+          "date_min": "2019-01-01",
+          "date_max": "2019-12-31"
+        },
+        {
+          "series_id": "fpc_bon_coho",
+          "year": 2020,
+          "rows": 366,
+          "n_negative": 4,
+          "n_missing_inside_span_or_year": 0,
+          "trailing_days_not_imputed": 0,
+          "not_reported": 0,
+          "date_min": "2020-01-01",
+          "date_max": "2020-12-31"
+        },
+        {
+          "series_id": "fpc_bon_coho",
+          "year": 2021,
+          "rows": 365,
+          "n_negative": 1,
+          "n_missing_inside_span_or_year": 0,
+          "trailing_days_not_imputed": 0,
+          "not_reported": 0,
+          "date_min": "2021-01-01",
+          "date_max": "2021-12-31"
+        },
+        {
+          "series_id": "fpc_bon_coho",
+          "year": 2022,
+          "rows": 365,
+          "n_negative": 5,
+          "n_missing_inside_span_or_year": 0,
+          "trailing_days_not_imputed": 0,
+          "not_reported": 0,
+          "date_min": "2022-01-01",
+          "date_max": "2022-12-31"
+        },
+        {
+          "series_id": "fpc_bon_coho",
+          "year": 2023,
+          "rows": 365,
+          "n_negative": 20,
+          "n_missing_inside_span_or_year": 0,
+          "trailing_days_not_imputed": 0,
+          "not_reported": 0,
+          "date_min": "2023-01-01",
+          "date_max": "2023-12-31"
+        },
+        {
+          "series_id": "fpc_bon_coho",
+          "year": 2024,
+          "rows": 366,
+          "n_negative": 15,
+          "n_missing_inside_span_or_year": 0,
+          "trailing_days_not_imputed": 0,
+          "not_reported": 0,
+          "date_min": "2024-01-01",
+          "date_max": "2024-12-31"
+        },
+        {
+          "series_id": "fpc_bon_coho",
+          "year": 2025,
+          "rows": 365,
+          "n_negative": 10,
+          "n_missing_inside_span_or_year": 0,
+          "trailing_days_not_imputed": 0,
+          "not_reported": 0,
+          "date_min": "2025-01-01",
+          "date_max": "2025-12-31"
+        },
+        {
+          "series_id": "fpc_bon_coho",
+          "year": 2026,
+          "rows": 311,
+          "n_negative": 1,
+          "n_missing_inside_span_or_year": 0,
+          "trailing_days_not_imputed": 54,
+          "not_reported": 0,
+          "date_min": "2026-01-01",
+          "date_max": "2026-11-07"
+        },
+        {
+          "series_id": "fpc_wfa_chinook",
+          "year": 2014,
+          "rows": 365,
+          "n_negative": 0,
+          "n_missing_inside_span_or_year": 0,
+          "trailing_days_not_imputed": 0,
+          "not_reported": 0,
+          "date_min": "2014-01-01",
+          "date_max": "2014-12-31"
+        },
+        {
+          "series_id": "fpc_wfa_chinook",
+          "year": 2015,
+          "rows": 363,
+          "n_negative": 0,
+          "n_missing_inside_span_or_year": 2,
+          "trailing_days_not_imputed": 0,
+          "not_reported": 0,
+          "date_min": "2015-01-01",
+          "date_max": "2015-12-31"
+        },
+        {
+          "series_id": "fpc_wfa_chinook",
+          "year": 2016,
+          "rows": 366,
+          "n_negative": 0,
+          "n_missing_inside_span_or_year": 0,
+          "trailing_days_not_imputed": 0,
+          "not_reported": 0,
+          "date_min": "2016-01-01",
+          "date_max": "2016-12-31"
+        },
+        {
+          "series_id": "fpc_wfa_chinook",
+          "year": 2017,
+          "rows": 365,
+          "n_negative": 0,
+          "n_missing_inside_span_or_year": 0,
+          "trailing_days_not_imputed": 0,
+          "not_reported": 0,
+          "date_min": "2017-01-01",
+          "date_max": "2017-12-31"
+        },
+        {
+          "series_id": "fpc_wfa_chinook",
+          "year": 2018,
+          "rows": 365,
+          "n_negative": 0,
+          "n_missing_inside_span_or_year": 0,
+          "trailing_days_not_imputed": 0,
+          "not_reported": 0,
+          "date_min": "2018-01-01",
+          "date_max": "2018-12-31"
+        },
+        {
+          "series_id": "fpc_wfa_chinook",
+          "year": 2019,
+          "rows": 365,
+          "n_negative": 0,
+          "n_missing_inside_span_or_year": 0,
+          "trailing_days_not_imputed": 0,
+          "not_reported": 0,
+          "date_min": "2019-01-01",
+          "date_max": "2019-12-31"
+        },
+        {
+          "series_id": "fpc_wfa_chinook",
+          "year": 2020,
+          "rows": 327,
+          "n_negative": 1,
+          "n_missing_inside_span_or_year": 39,
+          "trailing_days_not_imputed": 0,
+          "not_reported": 0,
+          "date_min": "2020-01-01",
+          "date_max": "2020-12-31"
+        },
+        {
+          "series_id": "fpc_wfa_chinook",
+          "year": 2021,
+          "rows": 365,
+          "n_negative": 0,
+          "n_missing_inside_span_or_year": 0,
+          "trailing_days_not_imputed": 0,
+          "not_reported": 0,
+          "date_min": "2021-01-01",
+          "date_max": "2021-12-31"
+        },
+        {
+          "series_id": "fpc_wfa_chinook",
+          "year": 2022,
+          "rows": 357,
+          "n_negative": 1,
+          "n_missing_inside_span_or_year": 8,
+          "trailing_days_not_imputed": 0,
+          "not_reported": 0,
+          "date_min": "2022-01-01",
+          "date_max": "2022-12-31"
+        },
+        {
+          "series_id": "fpc_wfa_chinook",
+          "year": 2023,
+          "rows": 360,
+          "n_negative": 0,
+          "n_missing_inside_span_or_year": 5,
+          "trailing_days_not_imputed": 0,
+          "not_reported": 0,
+          "date_min": "2023-01-01",
+          "date_max": "2023-12-31"
+        },
+        {
+          "series_id": "fpc_wfa_chinook",
+          "year": 2024,
+          "rows": 366,
+          "n_negative": 0,
+          "n_missing_inside_span_or_year": 0,
+          "trailing_days_not_imputed": 0,
+          "not_reported": 0,
+          "date_min": "2024-01-01",
+          "date_max": "2024-12-31"
+        },
+        {
+          "series_id": "fpc_wfa_chinook",
+          "year": 2025,
+          "rows": 365,
+          "n_negative": 0,
+          "n_missing_inside_span_or_year": 0,
+          "trailing_days_not_imputed": 0,
+          "not_reported": 0,
+          "date_min": "2025-01-01",
+          "date_max": "2025-12-31"
+        },
+        {
+          "series_id": "fpc_wfa_chinook",
+          "year": 2026,
+          "rows": 309,
+          "n_negative": 0,
+          "n_missing_inside_span_or_year": 0,
+          "trailing_days_not_imputed": 56,
+          "not_reported": 0,
+          "date_min": "2026-01-01",
+          "date_max": "2026-11-05"
+        },
+        {
+          "series_id": "fpc_wfa_coho",
+          "year": 2014,
+          "rows": 365,
+          "n_negative": 3,
+          "n_missing_inside_span_or_year": 0,
+          "trailing_days_not_imputed": 0,
+          "not_reported": 0,
+          "date_min": "2014-01-01",
+          "date_max": "2014-12-31"
+        },
+        {
+          "series_id": "fpc_wfa_coho",
+          "year": 2015,
+          "rows": 363,
+          "n_negative": 4,
+          "n_missing_inside_span_or_year": 2,
+          "trailing_days_not_imputed": 0,
+          "not_reported": 0,
+          "date_min": "2015-01-01",
+          "date_max": "2015-12-31"
+        },
+        {
+          "series_id": "fpc_wfa_coho",
+          "year": 2016,
+          "rows": 366,
+          "n_negative": 0,
+          "n_missing_inside_span_or_year": 0,
+          "trailing_days_not_imputed": 0,
+          "not_reported": 0,
+          "date_min": "2016-01-01",
+          "date_max": "2016-12-31"
+        },
+        {
+          "series_id": "fpc_wfa_coho",
+          "year": 2017,
+          "rows": 365,
+          "n_negative": 2,
+          "n_missing_inside_span_or_year": 0,
+          "trailing_days_not_imputed": 0,
+          "not_reported": 0,
+          "date_min": "2017-01-01",
+          "date_max": "2017-12-31"
+        },
+        {
+          "series_id": "fpc_wfa_coho",
+          "year": 2018,
+          "rows": 365,
+          "n_negative": 1,
+          "n_missing_inside_span_or_year": 0,
+          "trailing_days_not_imputed": 0,
+          "not_reported": 0,
+          "date_min": "2018-01-01",
+          "date_max": "2018-12-31"
+        },
+        {
+          "series_id": "fpc_wfa_coho",
+          "year": 2019,
+          "rows": 365,
+          "n_negative": 6,
+          "n_missing_inside_span_or_year": 0,
+          "trailing_days_not_imputed": 0,
+          "not_reported": 0,
+          "date_min": "2019-01-01",
+          "date_max": "2019-12-31"
+        },
+        {
+          "series_id": "fpc_wfa_coho",
+          "year": 2020,
+          "rows": 327,
+          "n_negative": 3,
+          "n_missing_inside_span_or_year": 39,
+          "trailing_days_not_imputed": 0,
+          "not_reported": 0,
+          "date_min": "2020-01-01",
+          "date_max": "2020-12-31"
+        },
+        {
+          "series_id": "fpc_wfa_coho",
+          "year": 2021,
+          "rows": 365,
+          "n_negative": 3,
+          "n_missing_inside_span_or_year": 0,
+          "trailing_days_not_imputed": 0,
+          "not_reported": 0,
+          "date_min": "2021-01-01",
+          "date_max": "2021-12-31"
+        },
+        {
+          "series_id": "fpc_wfa_coho",
+          "year": 2022,
+          "rows": 357,
+          "n_negative": 2,
+          "n_missing_inside_span_or_year": 8,
+          "trailing_days_not_imputed": 0,
+          "not_reported": 0,
+          "date_min": "2022-01-01",
+          "date_max": "2022-12-31"
+        },
+        {
+          "series_id": "fpc_wfa_coho",
+          "year": 2023,
+          "rows": 360,
+          "n_negative": 5,
+          "n_missing_inside_span_or_year": 5,
+          "trailing_days_not_imputed": 0,
+          "not_reported": 0,
+          "date_min": "2023-01-01",
+          "date_max": "2023-12-31"
+        },
+        {
+          "series_id": "fpc_wfa_coho",
+          "year": 2024,
+          "rows": 366,
+          "n_negative": 2,
+          "n_missing_inside_span_or_year": 0,
+          "trailing_days_not_imputed": 0,
+          "not_reported": 0,
+          "date_min": "2024-01-01",
+          "date_max": "2024-12-31"
+        },
+        {
+          "series_id": "fpc_wfa_coho",
+          "year": 2025,
+          "rows": 365,
+          "n_negative": 3,
+          "n_missing_inside_span_or_year": 0,
+          "trailing_days_not_imputed": 0,
+          "not_reported": 0,
+          "date_min": "2025-01-01",
+          "date_max": "2025-12-31"
+        },
+        {
+          "series_id": "fpc_wfa_coho",
+          "year": 2026,
+          "rows": 309,
+          "n_negative": 0,
+          "n_missing_inside_span_or_year": 0,
+          "trailing_days_not_imputed": 56,
+          "not_reported": 0,
+          "date_min": "2026-01-01",
+          "date_max": "2026-11-05"
+        }
+      ]
+    },
+    "environment": {
+      "usgs_by_year": [
+        {
+          "year": 2014,
+          "rows": 365,
+          "parameters": {
+            "river_flow": {
+              "code": "00060",
+              "valid_days": 365,
+              "august_valid_days": 31,
+              "calendar_days": 365,
+              "on_staged_table": true
+            },
+            "river_temp": {
+              "code": "00010",
+              "valid_days": 0,
+              "august_valid_days": 0,
+              "calendar_days": 365,
+              "on_staged_table": false
+            },
+            "river_turbidity": {
+              "code": "63680",
+              "valid_days": 0,
+              "august_valid_days": 0,
+              "calendar_days": 365,
+              "on_staged_table": false
+            }
+          }
+        },
+        {
+          "year": 2015,
+          "rows": 365,
+          "parameters": {
+            "river_flow": {
+              "code": "00060",
+              "valid_days": 365,
+              "august_valid_days": 31,
+              "calendar_days": 365,
+              "on_staged_table": true
+            },
+            "river_temp": {
+              "code": "00010",
+              "valid_days": 0,
+              "august_valid_days": 0,
+              "calendar_days": 365,
+              "on_staged_table": false
+            },
+            "river_turbidity": {
+              "code": "63680",
+              "valid_days": 0,
+              "august_valid_days": 0,
+              "calendar_days": 365,
+              "on_staged_table": false
+            }
+          }
+        },
+        {
+          "year": 2016,
+          "rows": 366,
+          "parameters": {
+            "river_flow": {
+              "code": "00060",
+              "valid_days": 366,
+              "august_valid_days": 31,
+              "calendar_days": 366,
+              "on_staged_table": true
+            },
+            "river_temp": {
+              "code": "00010",
+              "valid_days": 0,
+              "august_valid_days": 0,
+              "calendar_days": 366,
+              "on_staged_table": false
+            },
+            "river_turbidity": {
+              "code": "63680",
+              "valid_days": 0,
+              "august_valid_days": 0,
+              "calendar_days": 366,
+              "on_staged_table": false
+            }
+          }
+        },
+        {
+          "year": 2017,
+          "rows": 365,
+          "parameters": {
+            "river_flow": {
+              "code": "00060",
+              "valid_days": 365,
+              "august_valid_days": 31,
+              "calendar_days": 365,
+              "on_staged_table": true
+            },
+            "river_temp": {
+              "code": "00010",
+              "valid_days": 0,
+              "august_valid_days": 0,
+              "calendar_days": 365,
+              "on_staged_table": false
+            },
+            "river_turbidity": {
+              "code": "63680",
+              "valid_days": 0,
+              "august_valid_days": 0,
+              "calendar_days": 365,
+              "on_staged_table": false
+            }
+          }
+        },
+        {
+          "year": 2018,
+          "rows": 365,
+          "parameters": {
+            "river_flow": {
+              "code": "00060",
+              "valid_days": 365,
+              "august_valid_days": 31,
+              "calendar_days": 365,
+              "on_staged_table": true
+            },
+            "river_temp": {
+              "code": "00010",
+              "valid_days": 0,
+              "august_valid_days": 0,
+              "calendar_days": 365,
+              "on_staged_table": false
+            },
+            "river_turbidity": {
+              "code": "63680",
+              "valid_days": 0,
+              "august_valid_days": 0,
+              "calendar_days": 365,
+              "on_staged_table": false
+            }
+          }
+        },
+        {
+          "year": 2019,
+          "rows": 365,
+          "parameters": {
+            "river_flow": {
+              "code": "00060",
+              "valid_days": 365,
+              "august_valid_days": 31,
+              "calendar_days": 365,
+              "on_staged_table": true
+            },
+            "river_temp": {
+              "code": "00010",
+              "valid_days": 0,
+              "august_valid_days": 0,
+              "calendar_days": 365,
+              "on_staged_table": false
+            },
+            "river_turbidity": {
+              "code": "63680",
+              "valid_days": 0,
+              "august_valid_days": 0,
+              "calendar_days": 365,
+              "on_staged_table": false
+            }
+          }
+        },
+        {
+          "year": 2020,
+          "rows": 366,
+          "parameters": {
+            "river_flow": {
+              "code": "00060",
+              "valid_days": 366,
+              "august_valid_days": 31,
+              "calendar_days": 366,
+              "on_staged_table": true
+            },
+            "river_temp": {
+              "code": "00010",
+              "valid_days": 0,
+              "august_valid_days": 0,
+              "calendar_days": 366,
+              "on_staged_table": false
+            },
+            "river_turbidity": {
+              "code": "63680",
+              "valid_days": 0,
+              "august_valid_days": 0,
+              "calendar_days": 366,
+              "on_staged_table": false
+            }
+          }
+        },
+        {
+          "year": 2021,
+          "rows": 365,
+          "parameters": {
+            "river_flow": {
+              "code": "00060",
+              "valid_days": 365,
+              "august_valid_days": 31,
+              "calendar_days": 365,
+              "on_staged_table": true
+            },
+            "river_temp": {
+              "code": "00010",
+              "valid_days": 0,
+              "august_valid_days": 0,
+              "calendar_days": 365,
+              "on_staged_table": false
+            },
+            "river_turbidity": {
+              "code": "63680",
+              "valid_days": 0,
+              "august_valid_days": 0,
+              "calendar_days": 365,
+              "on_staged_table": false
+            }
+          }
+        },
+        {
+          "year": 2022,
+          "rows": 365,
+          "parameters": {
+            "river_flow": {
+              "code": "00060",
+              "valid_days": 365,
+              "august_valid_days": 31,
+              "calendar_days": 365,
+              "on_staged_table": true
+            },
+            "river_temp": {
+              "code": "00010",
+              "valid_days": 0,
+              "august_valid_days": 0,
+              "calendar_days": 365,
+              "on_staged_table": false
+            },
+            "river_turbidity": {
+              "code": "63680",
+              "valid_days": 0,
+              "august_valid_days": 0,
+              "calendar_days": 365,
+              "on_staged_table": false
+            }
+          }
+        },
+        {
+          "year": 2023,
+          "rows": 365,
+          "parameters": {
+            "river_flow": {
+              "code": "00060",
+              "valid_days": 365,
+              "august_valid_days": 31,
+              "calendar_days": 365,
+              "on_staged_table": true
+            },
+            "river_temp": {
+              "code": "00010",
+              "valid_days": 0,
+              "august_valid_days": 0,
+              "calendar_days": 365,
+              "on_staged_table": false
+            },
+            "river_turbidity": {
+              "code": "63680",
+              "valid_days": 0,
+              "august_valid_days": 0,
+              "calendar_days": 365,
+              "on_staged_table": false
+            }
+          }
+        },
+        {
+          "year": 2024,
+          "rows": 366,
+          "parameters": {
+            "river_flow": {
+              "code": "00060",
+              "valid_days": 366,
+              "august_valid_days": 31,
+              "calendar_days": 366,
+              "on_staged_table": true
+            },
+            "river_temp": {
+              "code": "00010",
+              "valid_days": 0,
+              "august_valid_days": 0,
+              "calendar_days": 366,
+              "on_staged_table": false
+            },
+            "river_turbidity": {
+              "code": "63680",
+              "valid_days": 0,
+              "august_valid_days": 0,
+              "calendar_days": 366,
+              "on_staged_table": false
+            }
+          }
+        },
+        {
+          "year": 2025,
+          "rows": 365,
+          "parameters": {
+            "river_flow": {
+              "code": "00060",
+              "valid_days": 365,
+              "august_valid_days": 31,
+              "calendar_days": 365,
+              "on_staged_table": true
+            },
+            "river_temp": {
+              "code": "00010",
+              "valid_days": 0,
+              "august_valid_days": 0,
+              "calendar_days": 365,
+              "on_staged_table": false
+            },
+            "river_turbidity": {
+              "code": "63680",
+              "valid_days": 0,
+              "august_valid_days": 0,
+              "calendar_days": 365,
+              "on_staged_table": false
+            }
+          }
+        },
+        {
+          "year": 2026,
+          "status": "not_on_disk"
+        }
+      ],
+      "ndbc_valid_days": [
+        {
+          "station": "46029",
+          "year": 2014,
+          "variable": "wspd",
+          "valid_days": 365,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2014,
+          "variable": "gst",
+          "valid_days": 365,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2014,
+          "variable": "wvht",
+          "valid_days": 365,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2014,
+          "variable": "dpd",
+          "valid_days": 365,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2014,
+          "variable": "apd",
+          "valid_days": 365,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2014,
+          "variable": "pres",
+          "valid_days": 365,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2014,
+          "variable": "atmp",
+          "valid_days": 365,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2014,
+          "variable": "wtmp",
+          "valid_days": 365,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2014,
+          "variable": "wspd",
+          "valid_days": 0,
+          "august_valid_days": 0,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2014,
+          "variable": "gst",
+          "valid_days": 0,
+          "august_valid_days": 0,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2014,
+          "variable": "wvht",
+          "valid_days": 365,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2014,
+          "variable": "dpd",
+          "valid_days": 365,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2014,
+          "variable": "apd",
+          "valid_days": 365,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2014,
+          "variable": "pres",
+          "valid_days": 0,
+          "august_valid_days": 0,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2014,
+          "variable": "atmp",
+          "valid_days": 0,
+          "august_valid_days": 0,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2014,
+          "variable": "wtmp",
+          "valid_days": 365,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2015,
+          "variable": "wspd",
+          "valid_days": 246,
+          "august_valid_days": 0,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2015,
+          "variable": "gst",
+          "valid_days": 246,
+          "august_valid_days": 0,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2015,
+          "variable": "wvht",
+          "valid_days": 325,
+          "august_valid_days": 11,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2015,
+          "variable": "dpd",
+          "valid_days": 325,
+          "august_valid_days": 11,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2015,
+          "variable": "apd",
+          "valid_days": 325,
+          "august_valid_days": 11,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2015,
+          "variable": "pres",
+          "valid_days": 325,
+          "august_valid_days": 11,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2015,
+          "variable": "atmp",
+          "valid_days": 315,
+          "august_valid_days": 1,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2015,
+          "variable": "wtmp",
+          "valid_days": 325,
+          "august_valid_days": 11,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2015,
+          "variable": "wspd",
+          "valid_days": 0,
+          "august_valid_days": 0,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2015,
+          "variable": "gst",
+          "valid_days": 0,
+          "august_valid_days": 0,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2015,
+          "variable": "wvht",
+          "valid_days": 355,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2015,
+          "variable": "dpd",
+          "valid_days": 355,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2015,
+          "variable": "apd",
+          "valid_days": 355,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2015,
+          "variable": "pres",
+          "valid_days": 0,
+          "august_valid_days": 0,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2015,
+          "variable": "atmp",
+          "valid_days": 0,
+          "august_valid_days": 0,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2015,
+          "variable": "wtmp",
+          "valid_days": 355,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2016,
+          "variable": "wspd",
+          "valid_days": 227,
+          "august_valid_days": 31,
+          "calendar_days": 366,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2016,
+          "variable": "gst",
+          "valid_days": 226,
+          "august_valid_days": 31,
+          "calendar_days": 366,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2016,
+          "variable": "wvht",
+          "valid_days": 366,
+          "august_valid_days": 31,
+          "calendar_days": 366,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2016,
+          "variable": "dpd",
+          "valid_days": 366,
+          "august_valid_days": 31,
+          "calendar_days": 366,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2016,
+          "variable": "apd",
+          "valid_days": 366,
+          "august_valid_days": 31,
+          "calendar_days": 366,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2016,
+          "variable": "pres",
+          "valid_days": 366,
+          "august_valid_days": 31,
+          "calendar_days": 366,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2016,
+          "variable": "atmp",
+          "valid_days": 366,
+          "august_valid_days": 31,
+          "calendar_days": 366,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2016,
+          "variable": "wtmp",
+          "valid_days": 366,
+          "august_valid_days": 31,
+          "calendar_days": 366,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2016,
+          "variable": "wspd",
+          "valid_days": 0,
+          "august_valid_days": 0,
+          "calendar_days": 366,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2016,
+          "variable": "gst",
+          "valid_days": 0,
+          "august_valid_days": 0,
+          "calendar_days": 366,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2016,
+          "variable": "wvht",
+          "valid_days": 366,
+          "august_valid_days": 31,
+          "calendar_days": 366,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2016,
+          "variable": "dpd",
+          "valid_days": 366,
+          "august_valid_days": 31,
+          "calendar_days": 366,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2016,
+          "variable": "apd",
+          "valid_days": 366,
+          "august_valid_days": 31,
+          "calendar_days": 366,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2016,
+          "variable": "pres",
+          "valid_days": 0,
+          "august_valid_days": 0,
+          "calendar_days": 366,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2016,
+          "variable": "atmp",
+          "valid_days": 0,
+          "august_valid_days": 0,
+          "calendar_days": 366,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2016,
+          "variable": "wtmp",
+          "valid_days": 366,
+          "august_valid_days": 31,
+          "calendar_days": 366,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2017,
+          "variable": "wspd",
+          "valid_days": 273,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2017,
+          "variable": "gst",
+          "valid_days": 273,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2017,
+          "variable": "wvht",
+          "valid_days": 273,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2017,
+          "variable": "dpd",
+          "valid_days": 267,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2017,
+          "variable": "apd",
+          "valid_days": 273,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2017,
+          "variable": "pres",
+          "valid_days": 273,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2017,
+          "variable": "atmp",
+          "valid_days": 273,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2017,
+          "variable": "wtmp",
+          "valid_days": 273,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2017,
+          "variable": "wspd",
+          "valid_days": 0,
+          "august_valid_days": 0,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2017,
+          "variable": "gst",
+          "valid_days": 0,
+          "august_valid_days": 0,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2017,
+          "variable": "wvht",
+          "valid_days": 364,
+          "august_valid_days": 30,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2017,
+          "variable": "dpd",
+          "valid_days": 364,
+          "august_valid_days": 30,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2017,
+          "variable": "apd",
+          "valid_days": 364,
+          "august_valid_days": 30,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2017,
+          "variable": "pres",
+          "valid_days": 0,
+          "august_valid_days": 0,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2017,
+          "variable": "atmp",
+          "valid_days": 0,
+          "august_valid_days": 0,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2017,
+          "variable": "wtmp",
+          "valid_days": 364,
+          "august_valid_days": 30,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2018,
+          "variable": "wspd",
+          "valid_days": 365,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2018,
+          "variable": "gst",
+          "valid_days": 365,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2018,
+          "variable": "wvht",
+          "valid_days": 365,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2018,
+          "variable": "dpd",
+          "valid_days": 365,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2018,
+          "variable": "apd",
+          "valid_days": 365,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2018,
+          "variable": "pres",
+          "valid_days": 365,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2018,
+          "variable": "atmp",
+          "valid_days": 365,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2018,
+          "variable": "wtmp",
+          "valid_days": 365,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2018,
+          "variable": "wspd",
+          "valid_days": 0,
+          "august_valid_days": 0,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2018,
+          "variable": "gst",
+          "valid_days": 0,
+          "august_valid_days": 0,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2018,
+          "variable": "wvht",
+          "valid_days": 345,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2018,
+          "variable": "dpd",
+          "valid_days": 345,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2018,
+          "variable": "apd",
+          "valid_days": 345,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2018,
+          "variable": "pres",
+          "valid_days": 0,
+          "august_valid_days": 0,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2018,
+          "variable": "atmp",
+          "valid_days": 0,
+          "august_valid_days": 0,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2018,
+          "variable": "wtmp",
+          "valid_days": 345,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2019,
+          "variable": "wspd",
+          "valid_days": 364,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2019,
+          "variable": "gst",
+          "valid_days": 364,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2019,
+          "variable": "wvht",
+          "valid_days": 364,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2019,
+          "variable": "dpd",
+          "valid_days": 364,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2019,
+          "variable": "apd",
+          "valid_days": 364,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2019,
+          "variable": "pres",
+          "valid_days": 364,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2019,
+          "variable": "atmp",
+          "valid_days": 364,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2019,
+          "variable": "wtmp",
+          "valid_days": 364,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2019,
+          "variable": "wspd",
+          "valid_days": 0,
+          "august_valid_days": 0,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2019,
+          "variable": "gst",
+          "valid_days": 0,
+          "august_valid_days": 0,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2019,
+          "variable": "wvht",
+          "valid_days": 365,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2019,
+          "variable": "dpd",
+          "valid_days": 365,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2019,
+          "variable": "apd",
+          "valid_days": 365,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2019,
+          "variable": "pres",
+          "valid_days": 0,
+          "august_valid_days": 0,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2019,
+          "variable": "atmp",
+          "valid_days": 0,
+          "august_valid_days": 0,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2019,
+          "variable": "wtmp",
+          "valid_days": 365,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2020,
+          "variable": "wspd",
+          "valid_days": 365,
+          "august_valid_days": 31,
+          "calendar_days": 366,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2020,
+          "variable": "gst",
+          "valid_days": 365,
+          "august_valid_days": 31,
+          "calendar_days": 366,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2020,
+          "variable": "wvht",
+          "valid_days": 259,
+          "august_valid_days": 31,
+          "calendar_days": 366,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2020,
+          "variable": "dpd",
+          "valid_days": 259,
+          "august_valid_days": 31,
+          "calendar_days": 366,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2020,
+          "variable": "apd",
+          "valid_days": 259,
+          "august_valid_days": 31,
+          "calendar_days": 366,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2020,
+          "variable": "pres",
+          "valid_days": 365,
+          "august_valid_days": 31,
+          "calendar_days": 366,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2020,
+          "variable": "atmp",
+          "valid_days": 340,
+          "august_valid_days": 23,
+          "calendar_days": 366,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2020,
+          "variable": "wtmp",
+          "valid_days": 344,
+          "august_valid_days": 31,
+          "calendar_days": 366,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2020,
+          "variable": "wspd",
+          "valid_days": 0,
+          "august_valid_days": 0,
+          "calendar_days": 366,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2020,
+          "variable": "gst",
+          "valid_days": 0,
+          "august_valid_days": 0,
+          "calendar_days": 366,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2020,
+          "variable": "wvht",
+          "valid_days": 355,
+          "august_valid_days": 31,
+          "calendar_days": 366,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2020,
+          "variable": "dpd",
+          "valid_days": 355,
+          "august_valid_days": 31,
+          "calendar_days": 366,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2020,
+          "variable": "apd",
+          "valid_days": 355,
+          "august_valid_days": 31,
+          "calendar_days": 366,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2020,
+          "variable": "pres",
+          "valid_days": 0,
+          "august_valid_days": 0,
+          "calendar_days": 366,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2020,
+          "variable": "atmp",
+          "valid_days": 0,
+          "august_valid_days": 0,
+          "calendar_days": 366,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2020,
+          "variable": "wtmp",
+          "valid_days": 355,
+          "august_valid_days": 31,
+          "calendar_days": 366,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2021,
+          "variable": "wspd",
+          "valid_days": 290,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2021,
+          "variable": "gst",
+          "valid_days": 290,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2021,
+          "variable": "wvht",
+          "valid_days": 154,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2021,
+          "variable": "dpd",
+          "valid_days": 154,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2021,
+          "variable": "apd",
+          "valid_days": 154,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2021,
+          "variable": "pres",
+          "valid_days": 201,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2021,
+          "variable": "atmp",
+          "valid_days": 201,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2021,
+          "variable": "wtmp",
+          "valid_days": 240,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2021,
+          "variable": "wspd",
+          "valid_days": 0,
+          "august_valid_days": 0,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2021,
+          "variable": "gst",
+          "valid_days": 0,
+          "august_valid_days": 0,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2021,
+          "variable": "wvht",
+          "valid_days": 318,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2021,
+          "variable": "dpd",
+          "valid_days": 318,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2021,
+          "variable": "apd",
+          "valid_days": 318,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2021,
+          "variable": "pres",
+          "valid_days": 0,
+          "august_valid_days": 0,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2021,
+          "variable": "atmp",
+          "valid_days": 0,
+          "august_valid_days": 0,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2021,
+          "variable": "wtmp",
+          "valid_days": 318,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2022,
+          "variable": "wspd",
+          "valid_days": 365,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2022,
+          "variable": "gst",
+          "valid_days": 365,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2022,
+          "variable": "wvht",
+          "valid_days": 365,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2022,
+          "variable": "dpd",
+          "valid_days": 365,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2022,
+          "variable": "apd",
+          "valid_days": 365,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2022,
+          "variable": "pres",
+          "valid_days": 365,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2022,
+          "variable": "atmp",
+          "valid_days": 365,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2022,
+          "variable": "wtmp",
+          "valid_days": 365,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2022,
+          "variable": "wspd",
+          "valid_days": 0,
+          "august_valid_days": 0,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2022,
+          "variable": "gst",
+          "valid_days": 0,
+          "august_valid_days": 0,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2022,
+          "variable": "wvht",
+          "valid_days": 365,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2022,
+          "variable": "dpd",
+          "valid_days": 365,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2022,
+          "variable": "apd",
+          "valid_days": 365,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2022,
+          "variable": "pres",
+          "valid_days": 0,
+          "august_valid_days": 0,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2022,
+          "variable": "atmp",
+          "valid_days": 0,
+          "august_valid_days": 0,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2022,
+          "variable": "wtmp",
+          "valid_days": 365,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2023,
+          "variable": "wspd",
+          "valid_days": 332,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2023,
+          "variable": "gst",
+          "valid_days": 332,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2023,
+          "variable": "wvht",
+          "valid_days": 329,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2023,
+          "variable": "dpd",
+          "valid_days": 329,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2023,
+          "variable": "apd",
+          "valid_days": 329,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2023,
+          "variable": "pres",
+          "valid_days": 332,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2023,
+          "variable": "atmp",
+          "valid_days": 328,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2023,
+          "variable": "wtmp",
+          "valid_days": 329,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2023,
+          "variable": "wspd",
+          "valid_days": 0,
+          "august_valid_days": 0,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2023,
+          "variable": "gst",
+          "valid_days": 0,
+          "august_valid_days": 0,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2023,
+          "variable": "wvht",
+          "valid_days": 365,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2023,
+          "variable": "dpd",
+          "valid_days": 365,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2023,
+          "variable": "apd",
+          "valid_days": 365,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2023,
+          "variable": "pres",
+          "valid_days": 0,
+          "august_valid_days": 0,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2023,
+          "variable": "atmp",
+          "valid_days": 0,
+          "august_valid_days": 0,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2023,
+          "variable": "wtmp",
+          "valid_days": 365,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2024,
+          "variable": "wspd",
+          "valid_days": 198,
+          "august_valid_days": 31,
+          "calendar_days": 366,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2024,
+          "variable": "gst",
+          "valid_days": 198,
+          "august_valid_days": 31,
+          "calendar_days": 366,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2024,
+          "variable": "wvht",
+          "valid_days": 198,
+          "august_valid_days": 31,
+          "calendar_days": 366,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2024,
+          "variable": "dpd",
+          "valid_days": 198,
+          "august_valid_days": 31,
+          "calendar_days": 366,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2024,
+          "variable": "apd",
+          "valid_days": 198,
+          "august_valid_days": 31,
+          "calendar_days": 366,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2024,
+          "variable": "pres",
+          "valid_days": 198,
+          "august_valid_days": 31,
+          "calendar_days": 366,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2024,
+          "variable": "atmp",
+          "valid_days": 162,
+          "august_valid_days": 31,
+          "calendar_days": 366,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2024,
+          "variable": "wtmp",
+          "valid_days": 198,
+          "august_valid_days": 31,
+          "calendar_days": 366,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2024,
+          "variable": "wspd",
+          "valid_days": 0,
+          "august_valid_days": 0,
+          "calendar_days": 366,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2024,
+          "variable": "gst",
+          "valid_days": 0,
+          "august_valid_days": 0,
+          "calendar_days": 366,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2024,
+          "variable": "wvht",
+          "valid_days": 366,
+          "august_valid_days": 31,
+          "calendar_days": 366,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2024,
+          "variable": "dpd",
+          "valid_days": 366,
+          "august_valid_days": 31,
+          "calendar_days": 366,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2024,
+          "variable": "apd",
+          "valid_days": 366,
+          "august_valid_days": 31,
+          "calendar_days": 366,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2024,
+          "variable": "pres",
+          "valid_days": 0,
+          "august_valid_days": 0,
+          "calendar_days": 366,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2024,
+          "variable": "atmp",
+          "valid_days": 0,
+          "august_valid_days": 0,
+          "calendar_days": 366,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2024,
+          "variable": "wtmp",
+          "valid_days": 366,
+          "august_valid_days": 31,
+          "calendar_days": 366,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2025,
+          "variable": "wspd",
+          "valid_days": 365,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2025,
+          "variable": "gst",
+          "valid_days": 365,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2025,
+          "variable": "wvht",
+          "valid_days": 365,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2025,
+          "variable": "dpd",
+          "valid_days": 365,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2025,
+          "variable": "apd",
+          "valid_days": 365,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2025,
+          "variable": "pres",
+          "valid_days": 365,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2025,
+          "variable": "atmp",
+          "valid_days": 164,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46029",
+          "year": 2025,
+          "variable": "wtmp",
+          "valid_days": 365,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2025,
+          "variable": "wspd",
+          "valid_days": 0,
+          "august_valid_days": 0,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2025,
+          "variable": "gst",
+          "valid_days": 0,
+          "august_valid_days": 0,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2025,
+          "variable": "wvht",
+          "valid_days": 349,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2025,
+          "variable": "dpd",
+          "valid_days": 349,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2025,
+          "variable": "apd",
+          "valid_days": 349,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2025,
+          "variable": "pres",
+          "valid_days": 0,
+          "august_valid_days": 0,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2025,
+          "variable": "atmp",
+          "valid_days": 43,
+          "august_valid_days": 0,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        },
+        {
+          "station": "46243",
+          "year": 2025,
+          "variable": "wtmp",
+          "valid_days": 349,
+          "august_valid_days": 31,
+          "calendar_days": 365,
+          "false_zero_days": 0,
+          "sentinel_mean_days": 0
+        }
+      ],
+      "ndbc_variables_with_no_valid_samples_in_any_staged_year": [
+        "46243:gst",
+        "46243:pres",
+        "46243:wspd"
+      ],
+      "ndbc_46029_excluded_prior_year_boundary": [
+        {
+          "year": 2014,
+          "rows": [
+            {
+              "source_line": 3,
+              "timestamp_utc": "2013-12-31T23:50:00+00:00",
+              "reason": "leading_prior_year_dec31_2350_utc"
+            }
+          ]
+        },
+        {
+          "year": 2015,
+          "rows": [
+            {
+              "source_line": 3,
+              "timestamp_utc": "2014-12-31T23:50:00+00:00",
+              "reason": "leading_prior_year_dec31_2350_utc"
+            }
+          ]
+        },
+        {
+          "year": 2016,
+          "rows": [
+            {
+              "source_line": 3,
+              "timestamp_utc": "2015-12-31T23:50:00+00:00",
+              "reason": "leading_prior_year_dec31_2350_utc"
+            }
+          ]
+        },
+        {
+          "year": 2017,
+          "rows": [
+            {
+              "source_line": 3,
+              "timestamp_utc": "2016-12-31T23:50:00+00:00",
+              "reason": "leading_prior_year_dec31_2350_utc"
+            }
+          ]
+        },
+        {
+          "year": 2018,
+          "rows": [
+            {
+              "source_line": 3,
+              "timestamp_utc": "2017-12-31T23:50:00+00:00",
+              "reason": "leading_prior_year_dec31_2350_utc"
+            }
+          ]
+        },
+        {
+          "year": 2019,
+          "rows": [
+            {
+              "source_line": 3,
+              "timestamp_utc": "2018-12-31T23:50:00+00:00",
+              "reason": "leading_prior_year_dec31_2350_utc"
+            }
+          ]
+        },
+        {
+          "year": 2020,
+          "rows": [
+            {
+              "source_line": 3,
+              "timestamp_utc": "2019-12-31T23:50:00+00:00",
+              "reason": "leading_prior_year_dec31_2350_utc"
+            }
+          ]
+        }
+      ],
+      "years_expected": [
+        2014,
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "note": "USGS discharge is the parameter present on the staged table. Temperature 00010 and turbidity 63680 are absent from those tables, which is not the same as the USGS file being missing. NDBC 99/999/9999 sentinels are not valid-day observations. 2026 environment files, when absent, are not on disk."
+    },
+    "tides_historical": {
+      "kind": "astronomical_hilo_predictions_regenerated_later",
+      "not_outcomes": true,
+      "by_year": [
+        {
+          "year": 2014,
+          "daily_rows": 365,
+          "calendar_days": 365,
+          "missing_dates": 0,
+          "august_days": 31,
+          "data_kind": "astronomical_hilo_predictions",
+          "historical_publication_verified": false,
+          "approved_for_training": false
+        },
+        {
+          "year": 2015,
+          "daily_rows": 365,
+          "calendar_days": 365,
+          "missing_dates": 0,
+          "august_days": 31,
+          "data_kind": "astronomical_hilo_predictions",
+          "historical_publication_verified": false,
+          "approved_for_training": false
+        },
+        {
+          "year": 2016,
+          "daily_rows": 366,
+          "calendar_days": 366,
+          "missing_dates": 0,
+          "august_days": 31,
+          "data_kind": "astronomical_hilo_predictions",
+          "historical_publication_verified": false,
+          "approved_for_training": false
+        },
+        {
+          "year": 2017,
+          "daily_rows": 365,
+          "calendar_days": 365,
+          "missing_dates": 0,
+          "august_days": 31,
+          "data_kind": "astronomical_hilo_predictions",
+          "historical_publication_verified": false,
+          "approved_for_training": false
+        },
+        {
+          "year": 2018,
+          "daily_rows": 365,
+          "calendar_days": 365,
+          "missing_dates": 0,
+          "august_days": 31,
+          "data_kind": "astronomical_hilo_predictions",
+          "historical_publication_verified": false,
+          "approved_for_training": false
+        },
+        {
+          "year": 2019,
+          "daily_rows": 365,
+          "calendar_days": 365,
+          "missing_dates": 0,
+          "august_days": 31,
+          "data_kind": "astronomical_hilo_predictions",
+          "historical_publication_verified": false,
+          "approved_for_training": false
+        },
+        {
+          "year": 2020,
+          "daily_rows": 366,
+          "calendar_days": 366,
+          "missing_dates": 0,
+          "august_days": 31,
+          "data_kind": "astronomical_hilo_predictions",
+          "historical_publication_verified": false,
+          "approved_for_training": false
+        },
+        {
+          "year": 2021,
+          "daily_rows": 365,
+          "calendar_days": 365,
+          "missing_dates": 0,
+          "august_days": 31,
+          "data_kind": "astronomical_hilo_predictions",
+          "historical_publication_verified": false,
+          "approved_for_training": false
+        },
+        {
+          "year": 2022,
+          "daily_rows": 365,
+          "calendar_days": 365,
+          "missing_dates": 0,
+          "august_days": 31,
+          "data_kind": "astronomical_hilo_predictions",
+          "historical_publication_verified": false,
+          "approved_for_training": false
+        },
+        {
+          "year": 2023,
+          "daily_rows": 365,
+          "calendar_days": 365,
+          "missing_dates": 0,
+          "august_days": 31,
+          "data_kind": "astronomical_hilo_predictions",
+          "historical_publication_verified": false,
+          "approved_for_training": false
+        },
+        {
+          "year": 2024,
+          "daily_rows": 366,
+          "calendar_days": 366,
+          "missing_dates": 0,
+          "august_days": 31,
+          "data_kind": "astronomical_hilo_predictions",
+          "historical_publication_verified": false,
+          "approved_for_training": false
+        },
+        {
+          "year": 2025,
+          "daily_rows": 365,
+          "calendar_days": 365,
+          "missing_dates": 0,
+          "august_days": 31,
+          "data_kind": "astronomical_hilo_predictions",
+          "historical_publication_verified": false,
+          "approved_for_training": false
+        },
+        {
+          "year": 2026,
+          "daily_rows": 365,
+          "calendar_days": 365,
+          "missing_dates": 0,
+          "august_days": 31,
+          "data_kind": "astronomical_hilo_predictions",
+          "historical_publication_verified": false,
+          "approved_for_training": false
+        },
+        {
+          "year": 2027,
+          "status": "not_on_disk"
+        }
+      ]
+    },
+    "historic_raw": {
+      "inventory_records": 31,
+      "files_on_disk": 14,
+      "files_not_on_disk": 17,
+      "absent": [
+        {
+          "year": 1984,
+          "filename": "46029h1984.txt.gz",
+          "inventory_status": "failed"
+        },
+        {
+          "year": 1985,
+          "filename": "46029h1985.txt.gz",
+          "inventory_status": "failed"
+        },
+        {
+          "year": 1986,
+          "filename": "46029h1986.txt.gz",
+          "inventory_status": "failed"
+        },
+        {
+          "year": 1987,
+          "filename": "46029h1987.txt.gz",
+          "inventory_status": "failed"
+        },
+        {
+          "year": 1991,
+          "filename": "46029h1991.txt.gz",
+          "inventory_status": "failed"
+        },
+        {
+          "year": 1992,
+          "filename": "46029h1992.txt.gz",
+          "inventory_status": "failed"
+        },
+        {
+          "year": 1993,
+          "filename": "46029h1993.txt.gz",
+          "inventory_status": "failed"
+        },
+        {
+          "year": 1994,
+          "filename": "46029h1994.txt.gz",
+          "inventory_status": "failed"
+        },
+        {
+          "year": 1995,
+          "filename": "46029h1995.txt.gz",
+          "inventory_status": "failed"
+        },
+        {
+          "year": 1996,
+          "filename": "46029h1996.txt.gz",
+          "inventory_status": "failed"
+        },
+        {
+          "year": 1997,
+          "filename": "46029h1997.txt.gz",
+          "inventory_status": "failed"
+        },
+        {
+          "year": 1998,
+          "filename": "46029h1998.txt.gz",
+          "inventory_status": "failed"
+        },
+        {
+          "year": 1999,
+          "filename": "46029h1999.txt.gz",
+          "inventory_status": "failed"
+        },
+        {
+          "year": 2000,
+          "filename": "46029h2000.txt.gz",
+          "inventory_status": "failed"
+        },
+        {
+          "year": 2001,
+          "filename": "46029h2001.txt.gz",
+          "inventory_status": "failed"
+        },
+        {
+          "year": 2002,
+          "filename": "46029h2002.txt.gz",
+          "inventory_status": "failed"
+        },
+        {
+          "year": 2003,
+          "filename": "46029h2003.txt.gz",
+          "inventory_status": "failed"
+        }
+      ],
+      "on_disk": [
+        {
+          "year": 2004,
+          "filename": "46029h2004.txt.gz",
+          "kind": "ndbc_stdmet_gzip",
+          "inventory_status": "downloaded_needs_review",
+          "bytes": 155175
+        },
+        {
+          "year": 2005,
+          "filename": "46029h2005.txt.gz",
+          "kind": "ndbc_stdmet_gzip",
+          "inventory_status": "downloaded_needs_review",
+          "bytes": 111332
+        },
+        {
+          "year": 2006,
+          "filename": "46029h2006.txt.gz",
+          "kind": "ndbc_stdmet_gzip",
+          "inventory_status": "downloaded_needs_review",
+          "bytes": 156019
+        },
+        {
+          "year": 2007,
+          "filename": "46029h2007.txt.gz",
+          "kind": "ndbc_stdmet_gzip",
+          "inventory_status": "downloaded_needs_review",
+          "bytes": 130402
+        },
+        {
+          "year": 2008,
+          "filename": "46029h2008.txt.gz",
+          "kind": "ndbc_stdmet_gzip",
+          "inventory_status": "downloaded_needs_review",
+          "bytes": 149711
+        },
+        {
+          "year": 2009,
+          "filename": "46029h2009.txt.gz",
+          "kind": "ndbc_stdmet_gzip",
+          "inventory_status": "downloaded_needs_review",
+          "bytes": 139567
+        },
+        {
+          "year": 2010,
+          "filename": "46029h2010.txt.gz",
+          "kind": "ndbc_stdmet_gzip",
+          "inventory_status": "downloaded_needs_review",
+          "bytes": 177143
+        },
+        {
+          "year": 2011,
+          "filename": "46029h2011.txt.gz",
+          "kind": "ndbc_stdmet_gzip",
+          "inventory_status": "downloaded_needs_review",
+          "bytes": 171174
+        },
+        {
+          "year": 2012,
+          "filename": "46029h2012.txt.gz",
+          "kind": "ndbc_stdmet_gzip",
+          "inventory_status": "downloaded_needs_review",
+          "bytes": 119257
+        },
+        {
+          "year": 2013,
+          "filename": "46029h2013.txt.gz",
+          "kind": "ndbc_stdmet_gzip",
+          "inventory_status": "downloaded_needs_review",
+          "bytes": 176482
+        },
+        {
+          "year": 2023,
+          "filename": "B10_2023.pdf",
+          "kind": "odfw_buoy10_pdf",
+          "inventory_status": "downloaded_needs_review",
+          "bytes": 77354
+        },
+        {
+          "year": 2024,
+          "filename": "B10_2024.pdf",
+          "kind": "odfw_buoy10_pdf",
+          "inventory_status": "downloaded_needs_review",
+          "bytes": 108955
+        },
+        {
+          "year": 2025,
+          "filename": "B10_2025.pdf",
+          "kind": "odfw_buoy10_pdf",
+          "inventory_status": "downloaded_needs_review",
+          "bytes": 81986
+        },
+        {
+          "year": 2026,
+          "filename": "B10_2026.pdf",
+          "kind": "odfw_buoy10_pdf",
+          "inventory_status": "downloaded_needs_review",
+          "bytes": 252508
+        }
+      ],
+      "approved_for_modeling": false
+    },
+    "checksums": {
+      "files_checked": 385,
+      "files_matched": 385,
+      "files_missing": 0,
+      "files_mismatched": 0,
+      "mismatches": []
+    },
+    "august_2027": {
+      "catch_files": "not_on_disk",
+      "shadow_model_file_present": true,
+      "used_as_outcome": false
+    }
+  },
+  "worst_findings": [
+    {
+      "source_family": "passage",
+      "series_id": "fpc_bon_chinook",
+      "year": 2014,
+      "date_or_blank": "2014-12-18",
+      "status": "negative_source_value",
+      "n_rows": 1,
+      "n_missing": 0,
+      "n_duplicate_keys": 0,
+      "n_negative": 1,
+      "n_sentinel_as_zero": 0,
+      "checksum_ok": null,
+      "warning": "path=passage/fpc_bon_chinook_2014_staged.csv; negative_source_value_preserved=-1; not_coerced_to_zero"
+    },
+    {
+      "source_family": "passage",
+      "series_id": "fpc_bon_chinook",
+      "year": 2014,
+      "date_or_blank": "2014-12-20",
+      "status": "negative_source_value",
+      "n_rows": 1,
+      "n_missing": 0,
+      "n_duplicate_keys": 0,
+      "n_negative": 1,
+      "n_sentinel_as_zero": 0,
+      "checksum_ok": null,
+      "warning": "path=passage/fpc_bon_chinook_2014_staged.csv; negative_source_value_preserved=-1; not_coerced_to_zero"
+    },
+    {
+      "source_family": "wdfw_retained",
+      "series_id": "wdfw_retained_chinook",
+      "year": 2025,
+      "date_or_blank": "2025-08-27",
+      "status": "unverified",
+      "n_rows": 1,
+      "n_missing": 0,
+      "n_duplicate_keys": 0,
+      "n_negative": 0,
+      "n_sentinel_as_zero": 0,
+      "checksum_ok": null,
+      "warning": "quarantine=inconsistent_cross_species_sample_effort; boats_anglers_and_kept_fish_share_one_implausible_effort; not_removed_and_not_set_to_zero; observed_retained_cpue; quality_table_still_marks=observed_retained_cpue; path=historical/wdfw_daily_retained_cpue_2014_2026.csv"
+    },
+    {
+      "source_family": "wdfw_retained",
+      "series_id": "wdfw_retained_coho",
+      "year": 2025,
+      "date_or_blank": "2025-08-27",
+      "status": "unverified",
+      "n_rows": 1,
+      "n_missing": 0,
+      "n_duplicate_keys": 0,
+      "n_negative": 0,
+      "n_sentinel_as_zero": 0,
+      "checksum_ok": null,
+      "warning": "quarantine=inconsistent_cross_species_sample_effort; boats_anglers_and_kept_fish_share_one_implausible_effort; not_removed_and_not_set_to_zero; observed_retained_cpue; quality_table_still_marks=observed_retained_cpue; path=historical/wdfw_daily_retained_cpue_2014_2026.csv"
+    },
+    {
+      "source_family": "wdfw_retained",
+      "series_id": "wdfw_retained_chinook",
+      "year": 2024,
+      "date_or_blank": "2024-08-26",
+      "status": "missing",
+      "n_rows": 0,
+      "n_missing": 1,
+      "n_duplicate_keys": 0,
+      "n_negative": 0,
+      "n_sentinel_as_zero": 0,
+      "checksum_ok": null,
+      "warning": "missing_not_zero_catch; not_listed_in_agency_report; 2024_table_ends_aug_25_not_fabricated; path=historical/wdfw_daily_retained_cpue_2014_2026.csv"
+    },
+    {
+      "source_family": "wdfw_retained",
+      "series_id": "wdfw_retained_coho",
+      "year": 2024,
+      "date_or_blank": "2024-08-26",
+      "status": "missing",
+      "n_rows": 0,
+      "n_missing": 1,
+      "n_duplicate_keys": 0,
+      "n_negative": 0,
+      "n_sentinel_as_zero": 0,
+      "checksum_ok": null,
+      "warning": "missing_not_zero_catch; not_listed_in_agency_report; 2024_table_ends_aug_25_not_fabricated; path=historical/wdfw_daily_retained_cpue_2014_2026.csv"
+    },
+    {
+      "source_family": "wdfw_retained",
+      "series_id": "wdfw_retained_chinook",
+      "year": 2015,
+      "date_or_blank": "2015-08-29",
+      "status": "closed",
+      "n_rows": 1,
+      "n_missing": 0,
+      "n_duplicate_keys": 0,
+      "n_negative": 0,
+      "n_sentinel_as_zero": 0,
+      "checksum_ok": null,
+      "warning": "official_closure_not_zero_catch; rule=official_2015_chinook_retention_closed; path=historical/wdfw_daily_retained_cpue_2014_2026.csv"
+    },
+    {
+      "source_family": "wdfw_retained",
+      "series_id": "wdfw_retained_chinook",
+      "year": 2015,
+      "date_or_blank": "2015-08-30",
+      "status": "closed",
+      "n_rows": 1,
+      "n_missing": 0,
+      "n_duplicate_keys": 0,
+      "n_negative": 0,
+      "n_sentinel_as_zero": 0,
+      "checksum_ok": null,
+      "warning": "official_closure_not_zero_catch; rule=official_2015_chinook_retention_closed; path=historical/wdfw_daily_retained_cpue_2014_2026.csv"
+    },
+    {
+      "source_family": "wdfw_retained",
+      "series_id": "wdfw_retained_chinook",
+      "year": 2018,
+      "date_or_blank": "2018-08-25",
+      "status": "unverified",
+      "n_rows": 1,
+      "n_missing": 0,
+      "n_duplicate_keys": 0,
+      "n_negative": 0,
+      "n_sentinel_as_zero": 0,
+      "checksum_ok": null,
+      "warning": "illegal_retained_chinook_not_legal_cpue; path=historical/wdfw_daily_retained_cpue_2014_2026.csv"
+    },
+    {
+      "source_family": "wdfw_retained",
+      "series_id": "wdfw_retained_chinook",
+      "year": 2018,
+      "date_or_blank": "2018-08-26",
+      "status": "unverified",
+      "n_rows": 1,
+      "n_missing": 0,
+      "n_duplicate_keys": 0,
+      "n_negative": 0,
+      "n_sentinel_as_zero": 0,
+      "checksum_ok": null,
+      "warning": "illegal_retained_chinook_not_legal_cpue; path=historical/wdfw_daily_retained_cpue_2014_2026.csv"
+    },
+    {
+      "source_family": "wdfw_retained",
+      "series_id": "wdfw_retained_chinook",
+      "year": 2025,
+      "date_or_blank": "2025-09-18",
+      "status": "unverified",
+      "n_rows": 1,
+      "n_missing": 0,
+      "n_duplicate_keys": 0,
+      "n_negative": 0,
+      "n_sentinel_as_zero": 0,
+      "checksum_ok": null,
+      "warning": "retention_note_conflicts_with_kept_catch; outside_august; path=historical/wdfw_daily_retained_cpue_2014_2026.csv"
+    },
+    {
+      "source_family": "wdfw_retained",
+      "series_id": "wdfw_retained_chinook",
+      "year": 2025,
+      "date_or_blank": "2025-09-19",
+      "status": "unverified",
+      "n_rows": 1,
+      "n_missing": 0,
+      "n_duplicate_keys": 0,
+      "n_negative": 0,
+      "n_sentinel_as_zero": 0,
+      "checksum_ok": null,
+      "warning": "retention_note_conflicts_with_kept_catch; outside_august; path=historical/wdfw_daily_retained_cpue_2014_2026.csv"
+    },
+    {
+      "source_family": "environment_usgs",
+      "series_id": "usgs_lower_columbia",
+      "year": 2026,
+      "date_or_blank": "",
+      "status": "missing",
+      "n_rows": 0,
+      "n_missing": 1,
+      "n_duplicate_keys": 0,
+      "n_negative": 0,
+      "n_sentinel_as_zero": 0,
+      "checksum_ok": null,
+      "warning": "path=environment/usgs_lower_columbia_daily_2026_staged.csv; not_on_disk; not_a_zero_discharge_temperature_or_turbidity"
+    },
+    {
+      "source_family": "environment_ndbc",
+      "series_id": "ndbc_46029",
+      "year": 2026,
+      "date_or_blank": "",
+      "status": "missing",
+      "n_rows": 0,
+      "n_missing": 1,
+      "n_duplicate_keys": 0,
+      "n_negative": 0,
+      "n_sentinel_as_zero": 0,
+      "checksum_ok": null,
+      "warning": "path=environment/ndbc_46029_historical_2026_daily.csv; not_on_disk; not_a_zero_wave_wind_or_temperature"
+    },
+    {
+      "source_family": "odfw_encounter",
+      "series_id": "odfw_estimated",
+      "year": 2025,
+      "date_or_blank": "1-Nov",
+      "status": "missing",
+      "n_rows": 0,
+      "n_missing": 1,
+      "n_duplicate_keys": 0,
+      "n_negative": 0,
+      "n_sentinel_as_zero": 0,
+      "checksum_ok": null,
+      "warning": "path=odfw_reports/odfw_buoy10_2025_staged.csv; november_date_label_without_numeric_cells; not_converted_to_a_dated_catch_row; not_a_zero"
+    },
+    {
+      "source_family": "odfw_encounter",
+      "series_id": "odfw_estimated",
+      "year": 2025,
+      "date_or_blank": "2-Nov",
+      "status": "missing",
+      "n_rows": 0,
+      "n_missing": 1,
+      "n_duplicate_keys": 0,
+      "n_negative": 0,
+      "n_sentinel_as_zero": 0,
+      "checksum_ok": null,
+      "warning": "path=odfw_reports/odfw_buoy10_2025_staged.csv; november_date_label_without_numeric_cells; not_converted_to_a_dated_catch_row; not_a_zero"
+    },
+    {
+      "source_family": "odfw_encounter",
+      "series_id": "odfw_estimated",
+      "year": 2023,
+      "date_or_blank": "",
+      "status": "unverified",
+      "n_rows": 24,
+      "n_missing": 0,
+      "n_duplicate_keys": 0,
+      "n_negative": 0,
+      "n_sentinel_as_zero": 0,
+      "checksum_ok": null,
+      "warning": "path=odfw_reports/odfw_buoy10_2023_staged.csv; published_rate_cell_is_zero_with_zero_effort_not_a_model_label; rows=24; sampling_status_marks_zero_effort; not_counted_as_zero_catch"
+    },
+    {
+      "source_family": "odfw_encounter",
+      "series_id": "odfw_sampled",
+      "year": 2024,
+      "date_or_blank": "",
+      "status": "unverified",
+      "n_rows": 4,
+      "n_missing": 0,
+      "n_duplicate_keys": 0,
+      "n_negative": 0,
+      "n_sentinel_as_zero": 0,
+      "checksum_ok": null,
+      "warning": "path=odfw_reports/odfw_buoy10_2024_staged.csv; published_rate_cell_is_zero_with_zero_effort_not_a_model_label; rows=4; sampling_status_marks_zero_effort; not_counted_as_zero_catch"
+    },
+    {
+      "source_family": "environment_ndbc",
+      "series_id": "ndbc_46243_gst",
+      "year": "",
+      "date_or_blank": "",
+      "status": "missing",
+      "n_rows": 0,
+      "n_missing": 4383,
+      "n_duplicate_keys": 0,
+      "n_negative": 0,
+      "n_sentinel_as_zero": 0,
+      "checksum_ok": null,
+      "warning": "source_does_not_observe_this_variable_in_staged_years; station=46243; variable=gst; staged_daily_files_exist; not_not_on_disk; not_a_zero"
+    },
+    {
+      "source_family": "environment_ndbc",
+      "series_id": "ndbc_46243_pres",
+      "year": "",
+      "date_or_blank": "",
+      "status": "missing",
+      "n_rows": 0,
+      "n_missing": 4383,
+      "n_duplicate_keys": 0,
+      "n_negative": 0,
+      "n_sentinel_as_zero": 0,
+      "checksum_ok": null,
+      "warning": "source_does_not_observe_this_variable_in_staged_years; station=46243; variable=pres; staged_daily_files_exist; not_not_on_disk; not_a_zero"
+    },
+    {
+      "source_family": "environment_ndbc",
+      "series_id": "ndbc_46029_prior_year_boundary",
+      "year": 2014,
+      "date_or_blank": "",
+      "status": "rejected",
+      "n_rows": 1,
+      "n_missing": 0,
+      "n_duplicate_keys": 0,
+      "n_negative": 0,
+      "n_sentinel_as_zero": 0,
+      "checksum_ok": null,
+      "warning": "path=environment/environment_2014_audit.json; leading_prior_year_dec31_2350_utc_excluded_from_target_year; 2013-12-31T23:50:00+00:00"
+    },
+    {
+      "source_family": "environment_ndbc",
+      "series_id": "ndbc_46029_prior_year_boundary",
+      "year": 2015,
+      "date_or_blank": "",
+      "status": "rejected",
+      "n_rows": 1,
+      "n_missing": 0,
+      "n_duplicate_keys": 0,
+      "n_negative": 0,
+      "n_sentinel_as_zero": 0,
+      "checksum_ok": null,
+      "warning": "path=environment/environment_2015_audit.json; leading_prior_year_dec31_2350_utc_excluded_from_target_year; 2014-12-31T23:50:00+00:00"
+    },
+    {
+      "source_family": "frozen_2027_experiment",
+      "series_id": "august_2027_sunrise",
+      "year": 2027,
+      "date_or_blank": "",
+      "status": "unverified",
+      "n_rows": 0,
+      "n_missing": 0,
+      "n_duplicate_keys": 0,
+      "n_negative": 0,
+      "n_sentinel_as_zero": 0,
+      "checksum_ok": null,
+      "warning": "path=shadow_models/chinook_ridge_2027_v1.json; present_on_disk_but_not_a_catch_outcome; frozen_2027_experiment_not_audited_as_observations; not_used_for_fitting"
+    },
+    {
+      "source_family": "passage",
+      "series_id": "fpc_bon_chinook",
+      "year": 2026,
+      "date_or_blank": "",
+      "status": "missing",
+      "n_rows": 0,
+      "n_missing": 54,
+      "n_duplicate_keys": 0,
+      "n_negative": 0,
+      "n_sentinel_as_zero": 0,
+      "checksum_ok": null,
+      "warning": "path=passage/fpc_bon_chinook_2026_staged.csv; partial_year_dates_after_last_observation_not_imputed; last_observation=2026-11-07; trailing_days=54"
+    },
+    {
+      "source_family": "passage",
+      "series_id": "fpc_bon_coho",
+      "year": 2026,
+      "date_or_blank": "",
+      "status": "missing",
+      "n_rows": 0,
+      "n_missing": 54,
+      "n_duplicate_keys": 0,
+      "n_negative": 0,
+      "n_sentinel_as_zero": 0,
+      "checksum_ok": null,
+      "warning": "path=passage/fpc_bon_coho_2026_staged.csv; partial_year_dates_after_last_observation_not_imputed; last_observation=2026-11-07; trailing_days=54"
+    },
+    {
+      "source_family": "wdfw_retained",
+      "series_id": "wdfw_rejected_rows",
+      "year": 2015,
+      "date_or_blank": "",
+      "status": "rejected",
+      "n_rows": 1,
+      "n_missing": 0,
+      "n_duplicate_keys": 0,
+      "n_negative": 0,
+      "n_sentinel_as_zero": 0,
+      "checksum_ok": null,
+      "warning": "path=historical/wdfw_all_years_rejected_rows.csv; audit_reason=invalid_or_unrecognized; error=Ambiguous date: '4'; not_a_zero_catch_day"
+    },
+    {
+      "source_family": "environment_ndbc",
+      "series_id": "ndbc_46029_prior_year_boundary",
+      "year": 2016,
+      "date_or_blank": "",
+      "status": "rejected",
+      "n_rows": 1,
+      "n_missing": 0,
+      "n_duplicate_keys": 0,
+      "n_negative": 0,
+      "n_sentinel_as_zero": 0,
+      "checksum_ok": null,
+      "warning": "path=environment/environment_2016_audit.json; leading_prior_year_dec31_2350_utc_excluded_from_target_year; 2015-12-31T23:50:00+00:00"
+    },
+    {
+      "source_family": "passage",
+      "series_id": "fpc_bon_chinook",
+      "year": 2016,
+      "date_or_blank": "2016-01-06",
+      "status": "negative_source_value",
+      "n_rows": 1,
+      "n_missing": 0,
+      "n_duplicate_keys": 0,
+      "n_negative": 1,
+      "n_sentinel_as_zero": 0,
+      "checksum_ok": null,
+      "warning": "path=passage/fpc_bon_chinook_2016_staged.csv; negative_source_value_preserved=-1; not_coerced_to_zero"
+    },
+    {
+      "source_family": "passage",
+      "series_id": "fpc_bon_chinook",
+      "year": 2016,
+      "date_or_blank": "2016-02-20",
+      "status": "negative_source_value",
+      "n_rows": 1,
+      "n_missing": 0,
+      "n_duplicate_keys": 0,
+      "n_negative": 1,
+      "n_sentinel_as_zero": 0,
+      "checksum_ok": null,
+      "warning": "path=passage/fpc_bon_chinook_2016_staged.csv; negative_source_value_preserved=-1; not_coerced_to_zero"
+    },
+    {
+      "source_family": "passage",
+      "series_id": "fpc_bon_chinook",
+      "year": 2019,
+      "date_or_blank": "2019-12-26",
+      "status": "negative_source_value",
+      "n_rows": 1,
+      "n_missing": 0,
+      "n_duplicate_keys": 0,
+      "n_negative": 1,
+      "n_sentinel_as_zero": 0,
+      "checksum_ok": null,
+      "warning": "path=passage/fpc_bon_chinook_2019_staged.csv; negative_source_value_preserved=-1; not_coerced_to_zero"
+    }
+  ],
+  "limitations": [
+    "Local staged files only. No NOAA, USGS, WDFW, or ODFW downloads.",
+    "No missing catch, passage, or environmental observation was filled with zero.",
+    "ODFW encounter CPUE and WDFW retained CPUE were not pooled.",
+    "August 2027 catch was not read and was not used as an outcome.",
+    "Astoria tides are regenerated astronomical predictions, not issuance vintages or observed water levels.",
+    "Pre-2014 NDBC gzip bytes were checksummed only. They were not parsed into daily observations.",
+    "ODFW PDFs were not re-parsed. Basis and row counts come from staged tables and manifests.",
+    "A file that is absent is not the same thing as a sensor the source does not observe."
+  ]
+}

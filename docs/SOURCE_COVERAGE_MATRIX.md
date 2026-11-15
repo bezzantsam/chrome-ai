@@ -1,0 +1,192 @@
+# Source coverage matrix
+
+Read-only audit of the staged local archives. No agency download, no imputation, and no rewrite of production files, parsers, or ledgers. ODFW encounter CPUE and WDFW retained CPUE are separate series. Missing days, closed retention, rejected parser rows, zero effort, and negative passage counts were not turned into catch or count zeros.
+
+## What ran
+
+Worktree branch `agent/source-coverage-matrix`. Interpreter `/Users/sambezzant/chrome-ai/.venv/bin/python`. Artifacts root `/Users/sambezzant/chrome-ai/artifacts` (passed explicitly; not inferred from the year number and not copied).
+
+```text
+python -m pytest tests/test_source_coverage_matrix.py -q
+python -m chrome_ai.source_coverage_matrix \
+  --artifacts-root /Users/sambezzant/chrome-ai/artifacts \
+  --output-dir outputs/source_coverage_matrix \
+  --summary-json research_results/source_coverage_summary.json
+```
+
+Unit tests: 8 passed. They use synthetic frames only.
+
+CLI exit code: **0**. Policy implemented here:
+
+- Exit **0** when the audit finishes and the only gaps are scientific: missing days, closures, preserved negative source values, quarantines, files or variables not on disk, and astronomical tide predictions. Those gaps are still listed.
+- Exit **2** on a configured integrity failure: checksum mismatch, duplicate natural key, a sentinel or negative count or closed-day CPUE stored as a real zero, or zero-effort positive catch stored as a CPUE. The finding files are written before that exit.
+
+This run had **0 integrity failures**. Checksums matched. Natural keys were unique. No sentinel was stored as zero.
+
+Detailed rows (gitignored): `outputs/source_coverage_matrix/findings.csv` (1159 findings). Compact counts: `research_results/source_coverage_summary.json`.
+
+Status counts from that run: present 353, missing 425, closed 217, negative_source_value 136, unverified 20, rejected 8, duplicate 0, checksum_mismatch 0.
+
+`approved_for_training` and `approved_for_modeling` stay false. Nothing here authorizes fitting or a forecast.
+
+## WDFW retained CPUE
+
+Series `wdfw_retained_chinook` and `wdfw_retained_coho`. Target is kept fish per sampled angler after summing stratum counts and effort. Not an ODFW encounter rate.
+
+| Item | Count |
+| --- | --- |
+| Daily rows, 2014–2026 | 742 |
+| Source stratum rows | 764 |
+| Rejected source rows | 1 (2015, ambiguous date `'4'`, status `rejected`, not a zero-catch day) |
+| Date span | 2014-08-01 through 2026-09-30 |
+| Duplicate daily natural keys `(source, station, species, date)` | 0 |
+| Duplicate stratum keys `(date, source_row)` | 0 |
+| Recomputed CPUE vs staged daily CPUE | 742 days compared, 0 mismatches |
+
+Recomputation used `aggregate_wdfw` only as a check: complete strata are summed, then divided. Stratum CPUE was not averaged. The staged table was not replaced.
+
+In-table days with a retained CPUE (blank CPUE is not zero):
+
+| Year | Daily rows | Span | Chinook CPUE days | Chinook blank | Coho CPUE days | Coho blank |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2014 | 61 | Aug 1–Sep 30 | 29 | 32 | 55 | 6 |
+| 2015 | 61 | Aug 1–Sep 30 | 25 | 36 | 53 | 8 |
+| 2016 | 61 | Aug 1–Sep 30 | 50 | 11 | 50 | 11 |
+| 2017 | 61 | Aug 1–Sep 30 | 24 | 37 | 24 | 37 |
+| 2018 | 61 | Aug 1–Sep 30 | 37 | 24 | 41 | 20 |
+| 2019 | 60 | Aug 1–Sep 29 | 49 | 11 | 54 | 6 |
+| 2020 | 49 | Aug 10–Sep 27 | 13 | 36 | 13 | 36 |
+| 2021 | 61 | Aug 1–Sep 30 | 23 | 38 | 53 | 8 |
+| 2022 | 70 | Aug 1–Oct 9 | 33 | 37 | 52 | 18 |
+| 2023 | 52 | Jul 31–Sep 20 | 41 | 11 | 41 | 11 |
+| 2024 | 25 | Aug 1–Aug 25 | 24 | 1 | 24 | 1 |
+| 2025 | 59 | Aug 1–Sep 28 | 33 | 26 | 50 | 9 |
+| 2026 | 61 | Aug 1–Sep 30 | 35 | 26 | 60 | 1 |
+
+August calendar is 13 × 31 = 403 species-days. Classification:
+
+| August status | Chinook | Coho |
+| --- | --- | --- |
+| present (includes true zero kept with positive effort) | 328 | 344 |
+| missing (not a zero) | 40 | 45 |
+| closed (not a zero catch) | 26 | 13 |
+| unverified | 9 | 1 |
+
+True August zeros with positive effort, kept as observations rather than gaps: Chinook 11, Coho 27.
+
+2024 WDFW table ends **2024-08-25**. August 26–31 are `missing` / `not_listed_in_agency_report` for both species. They were not fabricated. August 15 is also missing inside the published span (the one blank CPUE day in the 25-row 2024 table).
+
+2015 Chinook August 29–31 are `closed` (`official_2015_chinook_retention_closed`). Coho on August 29 is missing (`not_sampled_or_zero_effort`), not closed; Coho August 30–31 have retained CPUE. The closure was not labeled zero catch.
+
+2020 August 1–13 are `closed` for both species (`official_2020_preopening_no_salmon_fishery`), including days the table does not list. Chinook August 28–31 2020 are `closed`. Coho those days are missing (not sampled), not a zero and not a Chinook-style closure.
+
+Other August Chinook closures from the source closed flag, not filled with zeros: 2021-08-27 through 2021-08-31 and 2022-08-31.
+
+Unverified, left in the staged file, not set to zero:
+
+- **2025-08-27** both species. Source row is 124 boats, 5 anglers, 3 Chinook kept, 141 Coho kept (staged CPUE 0.6 and 28.2). Status `unverified` with `inconsistent_cross_species_sample_effort`. The August quality table still says `observed_retained_cpue`. This audit does not delete the row.
+- 9 Chinook illegal-retention days, which are also the 2018–2019 retention-note conflicts: 2018-08-25, 2018-08-26, 2018-08-29, 2018-09-03, 2019-08-21, 2019-08-24, 2019-08-25, 2019-08-30, 2019-08-31.
+- 4 Chinook retention-note conflicts without the illegal flag: 2025-09-18 through 2025-09-21.
+
+`historical_audit.json` `ready_for_modeling` is false. Its error list matches those conflicts plus one suspect fish-per-angler day (2025-08-27).
+
+No zero-effort row had positive catch, and no zero-effort row had a stored CPUE of 0.
+
+## ODFW encounter CPUE
+
+Separate from WDFW. Basis was read from the staged `report_basis` column and compared with `odfw_reports/odfw_buoy10_YEAR_manifest.json` and `model_views/source_model_views_manifest.json`. They agree. The year number was not used to assign basis. Production files were not relabeled.
+
+| Year | Staged rows | Basis | August rows | Zero-effort rows | Observed-effort rows | Effort column that is blank |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2023 | 91 | estimated | 31 | 24 | 67 | `sampled_anglers` (91). Design is estimated angler trips, not a missing file |
+| 2024 | 88 | sampled | 31 | 4 | 84 | `angler_trips` (88). Design is sampled anglers |
+| 2025 | 92 | estimated | 31 | 8 | 84 | `sampled_anglers` (92) |
+| 2026 | 92 | estimated | 31 | 8 | 84 | `sampled_anglers` (92) |
+
+Model views: `odfw_estimated` 275 rows (2023+2025+2026), `odfw_sampled` 88 rows (2024), `wdfw` 742 rows. Manifest row counts match. `approved_for_training` is false. Same calendar day appears in both agencies on **197** days, matching `matched_agency_days`. Those days were not pooled and are not independent samples.
+
+Excluded date labels with no numeric cells, not converted into dated zero rows:
+
+- 2025: `1-Nov`, `2-Nov`
+- 2026: `1-Nov`
+
+Zero-effort rows have `sampling_status=zero_effort_not_model_label`. The printed `chinook_reported_rate` cell is 0 on those rows (24, 4, 8, 8). The model-view encounter columns (`chinook_encounter_cpue` / `chinook_sample_encounter_cpue` and the Coho twins) are null on every zero-effort row (0 leaked rates). This audit does not treat the printed 0 as catch CPUE. No zero-effort row had positive catch.
+
+## Passage
+
+52 staged FPC series (Bonneville and Willamette Falls × Chinook and Coho × 2014–2026).
+
+Negative source values: **136 rows across 34 series**, identical to `passage_backfill_inventory.csv`. Each stays `negative_source_value` (example source value `-1` on Bonneville Chinook 2014-12-18 and 2014-12-20). Non-negative `adult_count` is missing on those rows. None were coerced to zero, and no year was dropped.
+
+By year: 2014: 7, 2015: 9, 2016: 5, 2017: 3, 2018: 3, 2019: 8, 2020: 10, 2021: 11, 2022: 14, 2023: 30, 2024: 17, 2025: 18, 2026: 1.
+
+Internal calendar gaps inside completed years, not filled: 112 series-days across 12 series. Largest: Willamette Falls Chinook and Coho 2020, 39 missing days each (327 rows, span still Jan 1–Dec 31). Also WFA 2022 (8 each), WFA 2023 (5 each), WFA 2015 (2 each), Bonneville Chinook and Coho 2014 and 2017 (1 each).
+
+2026 is a partial archive, not a zero tail: Bonneville through 2026-11-07 (311 rows, 54 trailing days not imputed), Willamette Falls through 2026-11-05 (309 rows, 56 trailing days not imputed). One 2026 negative is Bonneville Coho.
+
+Duplicate `(source, station, species, date)` keys: 0.
+
+## Environment
+
+USGS lower Columbia daily staged files, 2014–2025: discharge `00060` is present every calendar day (365, or 366 in 2016, 2020, and 2024), including all 31 August days. Temperature `00010` and turbidity `63680` are **not on the staged table in any year**. The yearly file is on disk; the source response that was staged has no observations for those parameters. They were not stored as zeros. **2026 USGS is not on disk** (different from the missing parameters above).
+
+NDBC daily valid-day counts are days with `*_valid_samples > 0`. Sentinel means and false zeros: **0** across 46029 and 46243, 2014–2025. Staged observation tables did not retain 99 / 999 / 9999 as measurements. Full per-year per-variable counts are in the summary JSON under `coverage.environment.ndbc_valid_days`.
+
+Ranges of valid days (12 staged years, 2014–2025):
+
+| Station | Variable | Valid days | August valid days | Reading |
+| --- | --- | --- | --- | --- |
+| 46029 | wind, gust, wave, period, pressure, air temp, water temp | 154–366 | 0–31 | Observed some years, gappy in others |
+| 46243 | wave, dominant/average period, water temp | 318–366 | 30–31 | Observed; not a complete year every year |
+| 46243 | wind, gust, pressure | 0–0 | 0 | **Source does not observe these in the staged files.** Files exist. Not “not on disk” and not zero |
+| 46243 | air temp | 0 in 2014–2024; 43 in 2025 | 0 | Not a usable air-temperature series |
+
+Notable 46029 gaps (valid days / calendar days), not zeros: 2015 wind and gust 246/365 with **0 August wind days**, 2015 waves 325/365 (11 August days); 2021 waves, DPD, and APD **154/365**; 2024 wind, gust, waves, periods, and pressure **198/366**. **2026 NDBC daily files for 46029 and 46243 are not on disk.**
+
+46029 historical audits for **2014–2020** each record one excluded leading prior-year row, 31 Dec 23:50 UTC. Status `rejected`. Those rows are not target-year observations. No other boundary rows were in those audits.
+
+## Tides
+
+Astoria high/low files `tides_historical/astoria_predicted_hilo_YEAR_*`, 2014–2026: every calendar day is present (365 or 366), August 31/31, 0 missing dates, 0 duplicate dates. Manifests say `data_kind=astronomical_hilo_predictions`, `historical_publication_verified=false`, `approved_for_training=false`. These are regenerated astronomical predictions, not historical issuance vintages and not observed water levels or catch outcomes. Dates after the audit clock in 2026 are still predictions.
+
+**2027 tide files are not on disk.** They were not fabricated.
+
+## Historic raw and checksums
+
+`historic_raw/historical_source_inventory.json`: 31 records, 14 files on disk, 17 absent. On disk: NDBC 46029 stdmet gzip **2004–2013** (`downloaded_needs_review`) and ODFW Buoy 10 PDFs **2023–2026**. The gzip files were checksummed only. They were not parsed into daily observations. Absent, inventory status `failed`, not on disk: 1984–1987 and 1991–2003. That is absence of the file, not a zero wave year.
+
+Each ODFW PDF under `historic_raw/` matches the bytes of `odfw_reports/odfw_buoy10_YEAR_raw.pdf` (no copy disagreement).
+
+Manifest SHA-256 checks: **385 files checked, 385 matched, 0 missing claimed files, 0 mismatches.** That includes WDFW HTML and daily/stratum tables, August quality outputs, model views, ENSO manifest, ODFW raw PDFs and staged CSVs, FPC response/raw/staged/flag files, USGS raw JSON and staged CSV, NDBC gzip plus observation and daily CSV, tide raw/events/daily, and historic-raw inventory hashes.
+
+## Still unapproved
+
+- Model-view manifest `approved_for_training: false`, `review_required: true`.
+- WDFW `ready_for_modeling: false`.
+- ODFW staged rows `approved_for_modeling: false`.
+- Passage manifests are review-only; negatives remain unresolved source values.
+- Environment and tide manifests are not forecast-eligible. NDBC dates are UTC observation times, not publication times.
+- August 2027 catch is **not on disk**. `artifacts/shadow_models/chinook_ridge_2027_v1.json` is on disk and was **not** read as an outcome and not used for fitting.
+
+## Deliberately not imputed
+
+- 2024-08-26 through 2024-08-31 WDFW.
+- Other missing August creel days and in-table blank CPUE days.
+- 2015 Chinook closure and 2020 preseason / Chinook closure days.
+- 2025-08-27 CPUE (kept as staged numbers, marked unverified, not replaced).
+- ODFW November labels that have no numeric cells.
+- ODFW zero-effort days.
+- Passage negatives, internal gaps, and 2026 days after the last staged observation.
+- USGS temperature and turbidity, NDBC sensors with no valid samples, and all of 2026 environment.
+- 2027 tides and 2027 catch.
+- Pre-2014 NDBC years that are not on disk.
+
+## Parser note (not patched)
+
+No shared parser was modified.
+
+`chrome_ai/salmon_quality_audit.py` still labels 2025-08-27 `observed_retained_cpue` for both species, while `historical_audit.json` counts one suspect fish-per-angler day and `provisional_eval` quarantines that date later. Evidence in the staged source row: 124 boats, 5 anglers, 3 Chinook kept, 141 Coho kept. Smallest fix, for the lead to integrate: mark that single date unverified for both species in the August quality reason, without deleting the staged row and without writing CPUE 0. Daily CPUE arithmetic on the other 742 days matched summed counts over effort, so this is a classification gap, not a checksum or aggregation bug.
+
+`odfw_reports.py` stores the printed rate 0 on zero-effort rows and sets `zero_effort_not_model_label`. Model-view encounter CPUE is already null there. No patch proposed. Callers must not read `*_reported_rate` as the encounter target.
+
+`artifacts/staged/wdfw_suspicious_days.csv` is the older single-year staging snapshot and is empty. The 2014–2026 historical daily file still contains 2025-08-27. That is two artifact generations, not a silent deletion.
