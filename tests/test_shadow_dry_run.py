@@ -222,6 +222,22 @@ def test_later_evaluation_uses_only_the_sealed_primary_wdfw_row(tmp_path):
     assert report["scored_primary_days"] == 1
     assert report["non_primary_outcomes_ignored"] == 1
     assert report["mae"] == pytest.approx(abs(pred - 0.25))
+    sampled_zero = evaluate_later(
+        folder,
+        [{
+            "source": "wdfw",
+            "target": "retained_cpue",
+            "forecast_date_local": "2027-08-01",
+            "sample_status": "observed_retained_cpue",
+            "observed_cpue": 0.0,
+            "available_at": datetime(2027, 8, 2, 18, tzinfo=timezone.utc),
+        }],
+        evaluated_at=datetime(2027, 8, 4, tzinfo=timezone.utc),
+    )
+    assert sampled_zero["scored_primary_days"] == 1
+    assert sampled_zero["missing_primary_days"] == 0
+    assert sampled_zero["mae"] == pytest.approx(abs(pred - 0.0))
+    assert (folder / "issuance_manifest.json").read_bytes() == manifest
     assert report["real_fisheries_performance"] is False
     assert report["prospective_skill_claim"] is False
     assert report["cpue_is_catch_probability"] is False
