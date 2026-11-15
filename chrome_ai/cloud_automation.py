@@ -23,7 +23,9 @@ from .cloud_import import (
     PROJECT_REF, _artifact_key, _insert_artifacts, _verify_existing,
 )
 from .forecast_attestation import verify_issuance
-from .shadow_forecast import LOCAL_TZ, build_shadow_predictions, issue
+from .shadow_forecast import (
+    LOCAL_TZ, build_shadow_predictions, issue, select_primary_scoring_record,
+)
 from .shadow_model import MODEL_ID, load_spec
 
 YEAR = 2027
@@ -210,25 +212,34 @@ def run(*, preflight: bool = False, clock=None) -> dict:
         root = Path(tmp)
         model_path = root / "frozen_model.json"
         model_path.write_bytes(model_blob)
-        result = issue(model_path, root / "issued", year=YEAR)
+        # Seal the horizon inside the first manifest write. Do not rewrite it.
+        # The 2026-11-11 issuance used issue() without this horizon and stays
+        # untouched; only scheduled runs inside the predeclared window pass it.
+        result = issue(
+            model_path, root / "issued", year=YEAR,
+            clock=lambda: now, primary_horizon_days=HORIZON_DAYS,
+        )
         folder = Path(result["saved_to"])
         manifest_path = folder / "issuance_manifest.json"
-        manifest = json.loads(manifest_path.read_text())
+        sealed = manifest_path.read_bytes()
+        manifest = json.loads(sealed)
         issued = datetime.fromisoformat(manifest["issued_at_utc"])
         if issued.astimezone(LOCAL_TZ).date() != day:
             raise ValueError("Issue crossed local midnight; skip rather than backdate")
-        if target.isoformat() not in [
-            r["forecast_date_local"] for r in (
-                json.loads(line) for line in
-                (folder / "issued_shadow_predictions.jsonl").read_text().splitlines()
-            )
-        ]:
+        if (manifest.get("primary_scoring_horizon_calendar_days") != HORIZON_DAYS
+                or manifest.get("primary_scoring_target_date") != target.isoformat()):
+            raise ValueError("Primary scoring horizon was not sealed at issuance")
+        rows = [
+            json.loads(line) for line in
+            (folder / "issued_shadow_predictions.jsonl").read_text().splitlines()
+        ]
+        selected = select_primary_scoring_record(
+            rows, issued, horizon_days=HORIZON_DAYS,
+        )
+        if selected["forecast_date_local"] != target.isoformat():
             raise ValueError("Missing exact primary scoring horizon from issued rows")
-        # Only these NEW vintages declare the future scoring rule; the first
-        # independently attested 2026-11-11 issuance remains unchanged.
-        manifest["primary_scoring_horizon_calendar_days"] = HORIZON_DAYS
-        manifest["primary_scoring_target_date"] = target.isoformat()
-        manifest_path.write_text(json.dumps(manifest, indent=2, allow_nan=False) + "\n")
+        if manifest_path.read_bytes() != sealed:
+            raise ValueError("Issuance manifest changed after it was sealed")
         with psycopg.connect(conninfo, connect_timeout=15,
                              application_name="chrome_ai_shadow_issuer") as conn:
             if conn.execute(
