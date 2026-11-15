@@ -1,0 +1,822 @@
+{
+  "created_utc": "2026-11-15T13:21:33.497082+00:00",
+  "status": "not_supported",
+  "label": "retrospective_post_selection_aware_unapproved",
+  "claim": "Residual Ridge is not supported. Keep the existing season-plus-tides Ridge. Do not promote the residual model.",
+  "do_not_merge": true,
+  "approved_for_modeling": false,
+  "trained_model_artifacts_saved": false,
+  "production_predictions_published": false,
+  "shadow_forecasts_written": false,
+  "frozen_2027_sunrise_hypothesis_changed": false,
+  "labels_after_2026_used": false,
+  "historical_tides_are_not_issuance_vintage": true,
+  "cpue_definition": "wdfw_retained_fish_per_sampled_angler",
+  "cpue_is_not_a_catch_probability": true,
+  "runtime": {
+    "numpy": "2.5.4",
+    "sklearn": "1.9.1",
+    "pandas": "2.3.3"
+  },
+  "inputs_sha256": {
+    "view_sha256": "64f8d90a9fbb95030d428ebd61b3bff908ef32d8e47181b5e7d50df0428618e7",
+    "view_manifest_sha256": "c03b82986d8252fe13ff38f4d777e19053cda1f3a92cdb94be1f47d549dad02d",
+    "qa_dates_sha256": "48a950466762ef4837007328d9770e6cef2db4b7ec914f3ba8f25385a2b41f82",
+    "qa_manifest_sha256": "930de05ed8b03d75646307f9fccc497bc631b09a1bd3bcaeec5f1a8376acc031",
+    "historical_sha256": "b518703c9c26ac53b2a75eccc1db17ba463386ad21362bff5e198d640fdc874f",
+    "historical_audit_sha256": "1c82f628412056b978cf3eb3763364167eb0890ac27ae8fef5e914c0a59a9611",
+    "source_warnings": [
+      "2018: 4 retention-note/catch conflicts on 2018-08-25, 2018-08-26, 2018-08-29, 2018-09-03",
+      "2019: 5 retention-note/catch conflicts on 2019-08-21, 2019-08-24, 2019-08-25, 2019-08-30, 2019-08-31",
+      "2025: 1 suspect fish-per-angler observations",
+      "2025: 4 retention-note/catch conflicts on 2025-09-18, 2025-09-19, 2025-09-20, 2025-09-21"
+    ]
+  },
+  "selection": {
+    "species": "chinook",
+    "raw_august_source_rows": 388,
+    "eligible_august_labels": 329,
+    "excluded_missing_or_closed": 59,
+    "excluded_implausible": 0,
+    "excluded_implausible_dates": [],
+    "excluded_source_anomaly": 1,
+    "excluded_source_anomaly_dates": [
+      "2025-08-27"
+    ],
+    "source_anomaly_reasons": {
+      "2025-08-27": "inconsistent_cross_species_sample_effort"
+    },
+    "research_rows": 328,
+    "years": [
+      2014,
+      2015,
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025,
+      2026
+    ],
+    "legal_retained_cpue_only": true,
+    "illegal_kept_signal_excluded_from_legal_target": true
+  },
+  "spec": {
+    "question": "After removing the predeclared \u00b15-day prior-year seasonal climatology, do NOAA predicted Astoria tide high, low, and range still reduce held-out-year MAE?",
+    "window_days": 5,
+    "min_local_samples": 5,
+    "min_train_years": 2,
+    "min_train_rows": 15,
+    "min_test_rows": 3,
+    "residual_features": [
+      "tide_high_ft",
+      "tide_low_ft",
+      "tide_range_ft"
+    ],
+    "august_day_in_residual_model": false,
+    "original_ridge_features": [
+      "august_day",
+      "tide_high_ft",
+      "tide_low_ft",
+      "tide_range_ft"
+    ],
+    "ridge_alpha": 10.0,
+    "imputer": "median_fit_on_train_fold_only",
+    "scaler": "StandardScaler",
+    "gradient_boosting": {
+      "max_iter": 80,
+      "learning_rate": 0.05,
+      "max_leaf_nodes": 3,
+      "min_samples_leaf": 10,
+      "l2_regularization": 10.0,
+      "random_state": 42
+    },
+    "intercept_only_predicted_residual": 0.0,
+    "nonnegative_prediction_clip": true,
+    "bootstrap_replicates": 4000,
+    "bootstrap_seed": 42,
+    "target": "wdfw_retained_chinook_cpue",
+    "cpue_is_not_a_catch_probability": true,
+    "frozen_2027_sunrise_hypothesis_changed": false,
+    "labels_after_2026_used": false
+  },
+  "reproduction": {
+    "matched": true,
+    "relative_tolerance": 1e-06,
+    "seasonal_climatology_pooled_mae": 0.11163023523215948,
+    "archived_seasonal_climatology_pooled_mae": 0.11163023523215948,
+    "seasonal_relative_error": 0.0,
+    "original_ridge_pooled_mae": 0.10138168633020607,
+    "original_ridge_pooled_rmse": 0.13413882362888255,
+    "archived_original_ridge_pooled_mae": 0.10138168633020607,
+    "original_ridge_relative_error": 0.0,
+    "test_days": 275,
+    "holdout_years": [
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025,
+      2026
+    ],
+    "archived_summary_checked": true,
+    "archived_summary_ok": true,
+    "archived_summary_row": {
+      "seasonal_climatology_pooled_mae": 0.1116302352321594,
+      "model_pooled_mae": 0.101381686330206,
+      "test_days": 275,
+      "holdout_years": 11,
+      "years_beating_seasonal": 9
+    },
+    "archived_summary_error": null
+  },
+  "arms": {
+    "seasonal_climatology": {
+      "mae": 0.11163023523215948,
+      "rmse": 0.14152992169735631,
+      "n_days": 275,
+      "n_years": 11,
+      "holdout_years": [
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "years_better_than_seasonal": 0,
+      "years_worse_or_tied_than_seasonal": 11,
+      "skill_vs_seasonal_pct": 0.0,
+      "skill_vs_original_ridge_pct": -10.108875944885432
+    },
+    "residual_ridge": {
+      "mae": 0.11422436551534497,
+      "rmse": 0.15233095680159037,
+      "n_days": 275,
+      "n_years": 11,
+      "holdout_years": [
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "years_better_than_seasonal": 6,
+      "years_worse_or_tied_than_seasonal": 5,
+      "skill_vs_seasonal_pct": -2.323859909271375,
+      "skill_vs_original_ridge_pct": -12.66765196951798
+    },
+    "residual_gradient_boosting": {
+      "mae": 0.11675932654862446,
+      "rmse": 0.15546670470451304,
+      "n_days": 275,
+      "n_years": 11,
+      "holdout_years": [
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "years_better_than_seasonal": 7,
+      "years_worse_or_tied_than_seasonal": 4,
+      "skill_vs_seasonal_pct": -4.594715137702532,
+      "skill_vs_original_ridge_pct": -15.168065135879205
+    },
+    "residual_intercept_only": {
+      "mae": 0.11163023523215948,
+      "rmse": 0.14152992169735631,
+      "n_days": 275,
+      "n_years": 11,
+      "holdout_years": [
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "years_better_than_seasonal": 0,
+      "years_worse_or_tied_than_seasonal": 11,
+      "skill_vs_seasonal_pct": 0.0,
+      "skill_vs_original_ridge_pct": -10.108875944885432
+    }
+  },
+  "bootstrap": {
+    "residual_ridge": {
+      "replicates": 4000,
+      "seed": 42,
+      "resampling_unit": "entire_holdout_year",
+      "skill_pct_ci95_low": -17.086762332832294,
+      "skill_pct_median": -1.4828024968268183,
+      "skill_pct_ci95_high": 12.479936499814025,
+      "excludes_zero_on_skill_positive_side": false,
+      "spans_zero": true,
+      "not_a_prospective_confidence_interval": true
+    },
+    "residual_gradient_boosting": {
+      "replicates": 4000,
+      "seed": 42,
+      "resampling_unit": "entire_holdout_year",
+      "skill_pct_ci95_low": -19.831051176420083,
+      "skill_pct_median": -3.8462553192117666,
+      "skill_pct_ci95_high": 11.1847998908233,
+      "excludes_zero_on_skill_positive_side": false,
+      "spans_zero": true,
+      "not_a_prospective_confidence_interval": true
+    },
+    "residual_intercept_only": {
+      "replicates": 4000,
+      "seed": 42,
+      "resampling_unit": "entire_holdout_year",
+      "skill_pct_ci95_low": 0.0,
+      "skill_pct_median": 0.0,
+      "skill_pct_ci95_high": 0.0,
+      "excludes_zero_on_skill_positive_side": false,
+      "spans_zero": true,
+      "not_a_prospective_confidence_interval": true
+    }
+  },
+  "yearly": [
+    {
+      "holdout_year": 2016,
+      "test_days": 29,
+      "seasonal_climatology_mae": 0.16104631660461075,
+      "seasonal_climatology_rmse": 0.1782699350923745,
+      "residual_ridge_mae": 0.2299178975943857,
+      "residual_ridge_rmse": 0.24586856052220368,
+      "residual_gradient_boosting_mae": 0.23338077826828252,
+      "residual_gradient_boosting_rmse": 0.24329165976734504,
+      "residual_intercept_only_mae": 0.16104631660461075,
+      "residual_intercept_only_rmse": 0.1782699350923745,
+      "original_ridge_season_tides_mae": 0.15527589914707443,
+      "original_ridge_season_tides_rmse": 0.16953012710534415
+    },
+    {
+      "holdout_year": 2017,
+      "test_days": 24,
+      "seasonal_climatology_mae": 0.10731841449656489,
+      "seasonal_climatology_rmse": 0.19237307540096465,
+      "residual_ridge_mae": 0.10743790239226562,
+      "residual_ridge_rmse": 0.1958868381969975,
+      "residual_gradient_boosting_mae": 0.10493338879702717,
+      "residual_gradient_boosting_rmse": 0.19923061388645638,
+      "residual_intercept_only_mae": 0.10731841449656489,
+      "residual_intercept_only_rmse": 0.19237307540096465,
+      "original_ridge_season_tides_mae": 0.09025380392567049,
+      "original_ridge_season_tides_rmse": 0.1774885102253684
+    },
+    {
+      "holdout_year": 2018,
+      "test_days": 27,
+      "seasonal_climatology_mae": 0.1538511475983377,
+      "seasonal_climatology_rmse": 0.16664496409499369,
+      "residual_ridge_mae": 0.13310056644352158,
+      "residual_ridge_rmse": 0.15853801590054287,
+      "residual_gradient_boosting_mae": 0.14884302292837284,
+      "residual_gradient_boosting_rmse": 0.17614631941670156,
+      "residual_intercept_only_mae": 0.1538511475983377,
+      "residual_intercept_only_rmse": 0.16664496409499369,
+      "original_ridge_season_tides_mae": 0.15090799248847714,
+      "original_ridge_season_tides_rmse": 0.17363163195091727
+    },
+    {
+      "holdout_year": 2019,
+      "test_days": 24,
+      "seasonal_climatology_mae": 0.12446734936729191,
+      "seasonal_climatology_rmse": 0.1501208796584986,
+      "residual_ridge_mae": 0.11859569188884343,
+      "residual_ridge_rmse": 0.147540884719029,
+      "residual_gradient_boosting_mae": 0.11604800465609243,
+      "residual_gradient_boosting_rmse": 0.14506609150575447,
+      "residual_intercept_only_mae": 0.12446734936729191,
+      "residual_intercept_only_rmse": 0.1501208796584986,
+      "original_ridge_season_tides_mae": 0.10545352042937721,
+      "original_ridge_season_tides_rmse": 0.13557327803731084
+    },
+    {
+      "holdout_year": 2020,
+      "test_days": 13,
+      "seasonal_climatology_mae": 0.10677183619304023,
+      "seasonal_climatology_rmse": 0.12012169005537182,
+      "residual_ridge_mae": 0.0760811094680048,
+      "residual_ridge_rmse": 0.10732510507472007,
+      "residual_gradient_boosting_mae": 0.06047354761620043,
+      "residual_gradient_boosting_rmse": 0.0794830071156409,
+      "residual_intercept_only_mae": 0.10677183619304023,
+      "residual_intercept_only_rmse": 0.12012169005537182,
+      "original_ridge_season_tides_mae": 0.0603964413297663,
+      "original_ridge_season_tides_rmse": 0.08213692019126913
+    },
+    {
+      "holdout_year": 2021,
+      "test_days": 23,
+      "seasonal_climatology_mae": 0.0873245997026131,
+      "seasonal_climatology_rmse": 0.1051794788457895,
+      "residual_ridge_mae": 0.07100301336010677,
+      "residual_ridge_rmse": 0.09046610351966297,
+      "residual_gradient_boosting_mae": 0.0678101123769967,
+      "residual_gradient_boosting_rmse": 0.09569016111792333,
+      "residual_intercept_only_mae": 0.0873245997026131,
+      "residual_intercept_only_rmse": 0.1051794788457895,
+      "original_ridge_season_tides_mae": 0.0801380985189304,
+      "original_ridge_season_tides_rmse": 0.10236790098776712
+    },
+    {
+      "holdout_year": 2022,
+      "test_days": 28,
+      "seasonal_climatology_mae": 0.1062394480748742,
+      "seasonal_climatology_rmse": 0.13166512420684318,
+      "residual_ridge_mae": 0.1279871934250441,
+      "residual_ridge_rmse": 0.16194048320117174,
+      "residual_gradient_boosting_mae": 0.1360979959777678,
+      "residual_gradient_boosting_rmse": 0.1718149692633288,
+      "residual_intercept_only_mae": 0.1062394480748742,
+      "residual_intercept_only_rmse": 0.13166512420684318,
+      "original_ridge_season_tides_mae": 0.11048983770624045,
+      "original_ridge_season_tides_rmse": 0.1370973799939947
+    },
+    {
+      "holdout_year": 2023,
+      "test_days": 24,
+      "seasonal_climatology_mae": 0.07145974995606615,
+      "seasonal_climatology_rmse": 0.07926237870577353,
+      "residual_ridge_mae": 0.05794238686537947,
+      "residual_ridge_rmse": 0.07069796975387213,
+      "residual_gradient_boosting_mae": 0.06274778505711084,
+      "residual_gradient_boosting_rmse": 0.07726975393390359,
+      "residual_intercept_only_mae": 0.07145974995606615,
+      "residual_intercept_only_rmse": 0.07926237870577353,
+      "original_ridge_season_tides_mae": 0.05325770448178144,
+      "original_ridge_season_tides_rmse": 0.06648143186776749
+    },
+    {
+      "holdout_year": 2024,
+      "test_days": 24,
+      "seasonal_climatology_mae": 0.07886190947710554,
+      "seasonal_climatology_rmse": 0.09034421735905067,
+      "residual_ridge_mae": 0.04908920156431982,
+      "residual_ridge_rmse": 0.06406562049402253,
+      "residual_gradient_boosting_mae": 0.051583244798141914,
+      "residual_gradient_boosting_rmse": 0.06759532907718341,
+      "residual_intercept_only_mae": 0.07886190947710554,
+      "residual_intercept_only_rmse": 0.09034421735905067,
+      "original_ridge_season_tides_mae": 0.060230703425868164,
+      "original_ridge_season_tides_rmse": 0.07729110227709174
+    },
+    {
+      "holdout_year": 2025,
+      "test_days": 28,
+      "seasonal_climatology_mae": 0.08377300684342123,
+      "seasonal_climatology_rmse": 0.10817026316472156,
+      "residual_ridge_mae": 0.09910859655293232,
+      "residual_ridge_rmse": 0.11699817148172492,
+      "residual_gradient_boosting_mae": 0.10673475988528044,
+      "residual_gradient_boosting_rmse": 0.1247435356761936,
+      "residual_intercept_only_mae": 0.08377300684342123,
+      "residual_intercept_only_rmse": 0.10817026316472156,
+      "original_ridge_season_tides_mae": 0.07579972630183256,
+      "original_ridge_season_tides_rmse": 0.09619668876626769
+    },
+    {
+      "holdout_year": 2026,
+      "test_days": 31,
+      "seasonal_climatology_mae": 0.1285988374724016,
+      "seasonal_climatology_rmse": 0.16127061074935775,
+      "residual_ridge_mae": 0.1347095470225271,
+      "residual_ridge_rmse": 0.16384605397047,
+      "residual_gradient_boosting_mae": 0.1332066640250854,
+      "residual_gradient_boosting_rmse": 0.16331196063963,
+      "residual_intercept_only_mae": 0.1285988374724016,
+      "residual_intercept_only_rmse": 0.16127061074935775,
+      "original_ridge_season_tides_mae": 0.13023585479353184,
+      "original_ridge_season_tides_rmse": 0.1544954151885917
+    }
+  ],
+  "folds": [
+    {
+      "holdout_year": 2016,
+      "train_years": [
+        2014,
+        2015
+      ],
+      "train_year_max": 2015,
+      "residual_train_years": [
+        2015
+      ],
+      "residual_train_year_max": 2015,
+      "n_train": 53,
+      "n_residual_train": 25,
+      "n_test": 29,
+      "mean_training_residual": 0.07839864104030846
+    },
+    {
+      "holdout_year": 2017,
+      "train_years": [
+        2014,
+        2015,
+        2016
+      ],
+      "train_year_max": 2016,
+      "residual_train_years": [
+        2015,
+        2016
+      ],
+      "residual_train_year_max": 2016,
+      "n_train": 82,
+      "n_residual_train": 54,
+      "n_test": 24,
+      "mean_training_residual": -0.050192169546777785
+    },
+    {
+      "holdout_year": 2018,
+      "train_years": [
+        2014,
+        2015,
+        2016,
+        2017
+      ],
+      "train_year_max": 2017,
+      "residual_train_years": [
+        2015,
+        2016,
+        2017
+      ],
+      "residual_train_year_max": 2017,
+      "n_train": 106,
+      "n_residual_train": 78,
+      "n_test": 27,
+      "mean_training_residual": -0.02514990443031573
+    },
+    {
+      "holdout_year": 2019,
+      "train_years": [
+        2014,
+        2015,
+        2016,
+        2017,
+        2018
+      ],
+      "train_year_max": 2018,
+      "residual_train_years": [
+        2015,
+        2016,
+        2017,
+        2018
+      ],
+      "residual_train_year_max": 2018,
+      "n_train": 133,
+      "n_residual_train": 105,
+      "n_test": 24,
+      "mean_training_residual": -0.058211182544272495
+    },
+    {
+      "holdout_year": 2020,
+      "train_years": [
+        2014,
+        2015,
+        2016,
+        2017,
+        2018,
+        2019
+      ],
+      "train_year_max": 2019,
+      "residual_train_years": [
+        2015,
+        2016,
+        2017,
+        2018,
+        2019
+      ],
+      "residual_train_year_max": 2019,
+      "n_train": 157,
+      "n_residual_train": 129,
+      "n_test": 13,
+      "mean_training_residual": -0.053432960667452754
+    },
+    {
+      "holdout_year": 2021,
+      "train_years": [
+        2014,
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020
+      ],
+      "train_year_max": 2020,
+      "residual_train_years": [
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020
+      ],
+      "residual_train_year_max": 2020,
+      "n_train": 170,
+      "n_residual_train": 142,
+      "n_test": 23,
+      "mean_training_residual": -0.04886777694043157
+    },
+    {
+      "holdout_year": 2022,
+      "train_years": [
+        2014,
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021
+      ],
+      "train_year_max": 2021,
+      "residual_train_years": [
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021
+      ],
+      "residual_train_year_max": 2021,
+      "n_train": 193,
+      "n_residual_train": 165,
+      "n_test": 28,
+      "mean_training_residual": -0.046964651298305654
+    },
+    {
+      "holdout_year": 2023,
+      "train_years": [
+        2014,
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022
+      ],
+      "train_year_max": 2022,
+      "residual_train_years": [
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022
+      ],
+      "residual_train_year_max": 2022,
+      "n_train": 221,
+      "n_residual_train": 193,
+      "n_test": 24,
+      "mean_training_residual": -0.03185865533229684
+    },
+    {
+      "holdout_year": 2024,
+      "train_years": [
+        2014,
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023
+      ],
+      "train_year_max": 2023,
+      "residual_train_years": [
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023
+      ],
+      "residual_train_year_max": 2023,
+      "n_train": 245,
+      "n_residual_train": 217,
+      "n_test": 24,
+      "mean_training_residual": -0.03164605742897232
+    },
+    {
+      "holdout_year": 2025,
+      "train_years": [
+        2014,
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024
+      ],
+      "train_year_max": 2024,
+      "residual_train_years": [
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024
+      ],
+      "residual_train_year_max": 2024,
+      "n_train": 269,
+      "n_residual_train": 241,
+      "n_test": 28,
+      "mean_training_residual": -0.03424233168100767
+    },
+    {
+      "holdout_year": 2026,
+      "train_years": [
+        2014,
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "train_year_max": 2025,
+      "residual_train_years": [
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "residual_train_year_max": 2025,
+      "n_train": 297,
+      "n_residual_train": 269,
+      "n_test": 31,
+      "mean_training_residual": -0.023211912471853165
+    }
+  ],
+  "decision": {
+    "supported": false,
+    "checks": {
+      "bootstrap_ci_excludes_zero_on_skill_positive_side": false,
+      "at_least_8_of_11_years_better_than_seasonal": false,
+      "pooled_mae_strictly_better_than_original_ridge": false
+    },
+    "ridge_reference_mae": 0.10138168633020607,
+    "keep_existing_ridge": true,
+    "approved_for_modeling": false,
+    "production_model_saved": false,
+    "arm": "residual_ridge",
+    "worst_year_by_absolute_mae_gain": 2016,
+    "worst_year_seasonal_mae": 0.16104631660461075,
+    "worst_year_residual_ridge_mae": 0.2299178975943857,
+    "worst_year_absolute_mae_gain": -0.06887158098977494,
+    "bootstrap": {
+      "replicates": 4000,
+      "seed": 42,
+      "resampling_unit": "entire_holdout_year",
+      "skill_pct_ci95_low": -17.086762332832294,
+      "skill_pct_median": -1.4828024968268183,
+      "skill_pct_ci95_high": 12.479936499814025,
+      "excludes_zero_on_skill_positive_side": false,
+      "spans_zero": true,
+      "not_a_prospective_confidence_interval": true
+    },
+    "label": "retrospective_post_selection_aware_unapproved",
+    "reproduction_failed": false,
+    "status": "not_supported"
+  },
+  "excluded_incomplete_rows_after_audit": 0,
+  "diagnostic_mean_training_residual_by_holdout": [
+    {
+      "holdout_year": 2016,
+      "mean_training_residual": 0.07839864104030846,
+      "n_residual_train": 25
+    },
+    {
+      "holdout_year": 2017,
+      "mean_training_residual": -0.050192169546777785,
+      "n_residual_train": 54
+    },
+    {
+      "holdout_year": 2018,
+      "mean_training_residual": -0.02514990443031573,
+      "n_residual_train": 78
+    },
+    {
+      "holdout_year": 2019,
+      "mean_training_residual": -0.058211182544272495,
+      "n_residual_train": 105
+    },
+    {
+      "holdout_year": 2020,
+      "mean_training_residual": -0.053432960667452754,
+      "n_residual_train": 129
+    },
+    {
+      "holdout_year": 2021,
+      "mean_training_residual": -0.04886777694043157,
+      "n_residual_train": 142
+    },
+    {
+      "holdout_year": 2022,
+      "mean_training_residual": -0.046964651298305654,
+      "n_residual_train": 165
+    },
+    {
+      "holdout_year": 2023,
+      "mean_training_residual": -0.03185865533229684,
+      "n_residual_train": 193
+    },
+    {
+      "holdout_year": 2024,
+      "mean_training_residual": -0.03164605742897232,
+      "n_residual_train": 217
+    },
+    {
+      "holdout_year": 2025,
+      "mean_training_residual": -0.03424233168100767,
+      "n_residual_train": 241
+    },
+    {
+      "holdout_year": 2026,
+      "mean_training_residual": -0.023211912471853165,
+      "n_residual_train": 269
+    }
+  ],
+  "negative_control": "Climatology plus a zero intercept-only residual. A free mean residual is not a tide effect and is not an arm. It is reported only so the nonzero training residual is visible.",
+  "limitations": [
+    "Retrospective and post-selection-aware: these years were examined before this question was scored.",
+    "The year-cluster interval is a resampling sensitivity, not a prospective confidence interval.",
+    "Staged historical tide predictions are not proof of original NOAA issuance vintage.",
+    "Retained CPUE is not a probability that an angler catches a fish.",
+    "ODFW encounter CPUE was not concatenated with the WDFW target.",
+    "Days inside a year are serially correlated; 275 days are not 275 independent trials.",
+    "Adjacent years can share salmon cohorts, so year blocks are not fully independent either.",
+    "Ridge keeps its benchmark intercept, which can absorb a nonzero mean residual. The negative control does not.",
+    "Final predictions are clipped at zero, matching the archived Ridge comparison. The clip was not tuned.",
+    "Missing, closed, and zero-effort days stay excluded. Missing CPUE and missing tides were not filled with zero.",
+    "No production model, shadow forecast, or parent-repo artifact was written."
+  ],
+  "output_sha256": {
+    "daily_csv": "34d801b044aee974c43053cc136a9948020a3cfe6bf238e0d816ba84251caf3e",
+    "yearly_csv": "716454558fbad494232b25595dabe9e6ebd9c9872f41a7e4416f9aea70ff7813"
+  }
+}
