@@ -144,6 +144,22 @@ def fingerprint(cat: dict) -> str:
     return hashlib.sha256(_canonical(cat)).hexdigest()
 
 
+def catalog_incomplete(cat: dict) -> list[str]:
+    """Required objects whose absence must not be reported as a pass."""
+    missing = []
+    tables = {r[0] for r in cat.get("tables", [])}
+    if tables != set(TABLES):
+        missing.append(f"tables: expected {sorted(TABLES)}, found {sorted(tables)}")
+    if not any(r[0] == "pgcrypto" for r in cat.get("extensions", [])):
+        missing.append("extension pgcrypto is absent")
+    roles = {r[0] for r in cat.get("roles", [])}
+    if WRITER not in roles:
+        missing.append(f"role {WRITER} is absent")
+    return missing
+
+
+
+
 def diff_catalogs(expected: dict, actual: dict) -> list[dict]:
     """Human-readable differences per catalog section (rows only in one side)."""
     out = []
@@ -289,15 +305,26 @@ def main(argv=None) -> int:
                 print(json.dumps({"fingerprint_sha256": fingerprint(cat)}))
                 return 0
             if args.command == "diff-expected":
+                incomplete = catalog_incomplete(cat)
                 expected = json.loads(EXPECTED_SCHEMA.read_text())["catalog"]
                 diffs = diff_catalogs(json.loads(json.dumps(expected)), json.loads(json.dumps(cat, default=str)))
-                print(json.dumps({"identical": not diffs, "differences": diffs}, indent=1, sort_keys=True))
-                return 0 if not diffs else 1
-            violations = security_violations(conn)
-            print(json.dumps({"status": "pass" if not violations else "fail", "violations": violations}, indent=1))
-            return 0 if not violations else 1
+                identical = not diffs and not incomplete
+                print(json.dumps({"identical": identical, "incomplete": incomplete, "differences": diffs}, indent=1, sort_keys=True))
+                return 0 if identical else 1
+            incomplete = catalog_incomplete(cat)
+            violations = [] if incomplete else security_violations(conn)
+            status = "pass" if not violations and not incomplete else "fail"
+            print(json.dumps({"status": status, "incomplete": incomplete, "violations": violations}, indent=1))
+            return 0 if status == "pass" else 1
     except SchemaError as exc:
         print(f"ledger schema: {exc}", file=sys.stderr)
+        return 2
+    except Exception as exc:  # connection and query failures must not print the DSN
+        message = str(exc)
+        dsn = os.environ.get(getattr(args, "dsn_env", ""), "")
+        if dsn and dsn in message:
+            message = message.replace(dsn, "<redacted-dsn>")
+        print(f"ledger schema: {type(exc).__name__}: {message}", file=sys.stderr)
         return 2
 
 

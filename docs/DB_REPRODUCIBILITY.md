@@ -242,3 +242,5 @@ Ran on a throwaway PostgreSQL **17.11** cluster (matching the catalog-review maj
 - Confirmation of the exact live column lists, defaults, constraints, PUBLIC grants, ownership, role membership and SECURITY DEFINER functions.
 
 Review of disaster recovery, source lineage, audit anchors, scoring isolation and the frozen-model boundary found no demonstrated defect that this assignment should repair. Existing DR, anchor and frozen-model tests cover those paths. No scoring policy or frozen model was changed.
+
+The copy-paste runbook for the separately authorized read-only inspection is `docs/LIVE_CATALOG_INSPECTION_RUNBOOK.md`. It has not been executed against the live project.
