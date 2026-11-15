@@ -1,11 +1,9 @@
 # Required-integration CI: why it exists, what it runs, how to activate it
 
-**Status: NOT ACTIVE. The CI gap is NOT closed until the owner moves the workflow file.** The automation's GitHub token has no
-`workflow` scope, so GitHub refuses any push that touches `.github/workflows/`. The job therefore ships as
-`infra/github/workflows-proposed/chrome-ai-integration.yml`. Until a person with workflow permission runs the `git mv` below and the
-job is made a required check, CI still **skips** the moto/aws tests (about 30 skips on the earlier #22 run), and a missing dependency
-there is silent. Nothing in this change activates a workflow, creates a cloud resource or spends money (moto is a local mock;
-credentials in the tests are dummies).
+**Status: workflow file is now active at `.github/workflows/chrome-ai-integration.yml` (moved from the proposed path on this branch).** 
+It triggers on `pull_request` and `workflow_dispatch`. The two matrix jobs are `integration (3.11)` and `integration (3.12)`. 
+Making them required checks on the base branch is a separate branch-protection change and is **not** done by this PR. 
+Nothing here creates a cloud resource or spends money (moto is a local mock; credentials in the tests are dummies).
 
 ## The gap this addresses
 
@@ -22,7 +20,7 @@ run on a clean machine. When it finally did (below), it exposed a test defect th
 | `tests/integration_gate.py` + `tests/conftest.py` | `CHROME_AI_REQUIRE_INTEGRATION=1` makes **every** skip a failure (see below). |
 | `tests/test_integration_gate.py` (14 tests) | Proves the gate: each skip construct is converted, the allow-list has exactly two entries, no test file bypasses the gate. |
 | `tests/test_integration_ci_workflow.py` (6 tests) | Pins the proposed workflow (hash-pinned install, switch set, no weakening flag, no secrets, `contents: read`, action SHAs match `action-pins.json`), the lock (every package hashed, tools present) and guards **all** workflow files against invalid plain-scalar YAML. |
-| `infra/github/workflows-proposed/chrome-ai-integration.yml` | The job: Python 3.11 and 3.12, `CHROME_AI_REQUIRE_INTEGRATION: '1'`, hash-locked install, prints `aws --version`, `moto_server --help`, the PostgreSQL `initdb` paths, then `python -m pytest tests -q -rs`. Triggers: `pull_request`, `workflow_dispatch`. |
+| `.github/workflows/chrome-ai-integration.yml` | The job: Python 3.11 and 3.12, `CHROME_AI_REQUIRE_INTEGRATION: '1'`, hash-locked install, prints `aws --version`, `moto_server --help`, the PostgreSQL `initdb` paths, then `python -m pytest tests -q -rs`. Triggers: `pull_request`, `workflow_dispatch`. |
 
 The lock is regenerated with
 `uv pip compile infra/github/requirements-integration.in --universal --generate-hashes --python-version 3.11 -o infra/github/requirements-integration.lock`.
@@ -101,8 +99,8 @@ OBSERVED:
 * The install line and the full test command were executed locally in the configuration above.
 
 NOT DONE (state plainly): `act` dry run - **not feasible on this box** (no Docker). It would not reproduce GitHub's `ubuntu-latest` image
-(PostgreSQL binaries) anyway. Command for a machine with Docker: `act pull_request -W infra/github/workflows-proposed/chrome-ai-integration.yml -j integration --matrix python-version:3.12`.
-The workflow has **never run on GitHub**.
+(PostgreSQL binaries) anyway. Command for a machine with Docker: `act pull_request -W .github/workflows/chrome-ai-integration.yml -j integration --matrix python-version:3.12`.
+The workflow had never run on GitHub before this activation commit; subsequent PR pushes will exercise it.
 
 ### Expected result once activated
 
@@ -111,14 +109,10 @@ Two jobs, `integration (3.11)` and `integration (3.12)`, both green, about 940 p
 on the runner (not previously logged). Any other skip, or a missing `aws`, `moto_server`, `psycopg`, `cryptography` or PostgreSQL binary, makes
 the job fail with the reason in the log.
 
-## Activation (owner; needs the `workflow` scope)
+## Activation
 
-```bash
-git switch -c ci/required-integration <branch containing this change>
-git mv infra/github/workflows-proposed/chrome-ai-integration.yml .github/workflows/chrome-ai-integration.yml
-git commit -m "Activate the required-integration job" && git push -u origin ci/required-integration
-```
+The workflow file has been moved to `.github/workflows/chrome-ai-integration.yml` on this branch. It will run on subsequent pushes to the PR.
 
-Then run `python infra/github/verify_pins.py --skip-images`, confirm the first PR run is green with the expected skips above, and add
-`integration (3.11)` and `integration (3.12)` to the branch protection's required checks. The CI gap is closed only after that.
+Confirm the first GitHub run is green with the expected skips (at most the two allow-listed ones), then (separately, not in this PR) add
+`integration (3.11)` and `integration (3.12)` to the branch protection's required checks on the target base. The CI gap is fully closed only after that protection change.
 The two offsite workflows still need the review in `docs/ACTIVATION_CHECKLIST.md` before they are moved.

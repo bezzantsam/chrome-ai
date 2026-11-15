@@ -1,4 +1,4 @@
-"""The proposed REQUIRED-integration CI job, its hash-locked tool set, and a guard against invalid workflow YAML."""
+"""The REQUIRED-integration CI job, its hash-locked tool set, and a guard against invalid workflow YAML."""
 from __future__ import annotations
 
 import json
@@ -6,7 +6,7 @@ from pathlib import Path
 import re
 
 ROOT = Path(__file__).resolve().parent.parent
-WORKFLOW = ROOT / "infra/github/workflows-proposed/chrome-ai-integration.yml"
+WORKFLOW = ROOT / ".github/workflows/chrome-ai-integration.yml"
 LOCK = ROOT / "infra/github/requirements-integration.lock"
 SOURCE = ROOT / "infra/github/requirements-integration.in"
 PINS = json.loads((ROOT / "infra/github/action-pins.json").read_text())
