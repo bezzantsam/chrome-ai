@@ -15,8 +15,10 @@ from chrome_ai import ledger_anchor as la
 from chrome_ai import ledger_anchor_offsite as lo
 from test_ledger_anchor import WEEK0, anchor, git, new_repo, prefix, world  # noqa: F401  (fixtures)
 
-pytest.importorskip("cryptography")
-ob = pytest.importorskip("chrome_ai.offsite_backup", reason="PR #17 (offsite backups) is not in this checkout")
+from integration_gate import require_module  # noqa: E402
+
+require_module("cryptography")
+ob = require_module("chrome_ai.offsite_backup", "PR #17 (offsite backups) is not in this checkout")
 
 NOW = datetime(2027, 8, 10, tzinfo=timezone.utc)
 
