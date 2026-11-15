@@ -225,3 +225,20 @@ Reviewed against PostgreSQL privilege semantics on a disposable local cluster. F
 | Production is compatible with this proposal | Not claimed | Preflight fails closed on drift; CLI not run |
 
 The proposal is technically ready for a separately authorized staging rehearsal against a disposable copy of the catalog. It is not an applied fix and has not been run against Supabase.
+
+
+## 10. Staging rehearsal (disposable PostgreSQL 17.11; not the production fingerprint)
+
+Ran on a throwaway PostgreSQL **17.11** cluster (matching the catalog-review major/minor). No Supabase connection, no credential, no live grant change.
+
+**Proven offline:**
+- The six pinned migrations rebuild to the committed `expected_schema.json` fingerprint (`bd851f7a5c60dfb2...`). `diff-expected` returns identical. `verify-security` returns pass.
+- `fingerprint`, `diff-expected` and `verify-security` refuse to run when `CHROME_AI_SCHEMA_DSN` is unset (exit 2). Against a disposable DSN they run read-only.
+- Applying the *documented catalog-review difference* (table-wide INSERT on the seven writable tables) makes the fingerprint differ, makes `diff-expected` report `table_acl` drift, and makes `verify-security` flag `writer_can_set_server_assigned_column` for every server-assigned column. This simulated fingerprint is **not** the production fingerprint.
+- On every writable table, naming a server-assigned column is rejected (`InsufficientPrivilege`, or `GeneratedAlways` for `byte_count`).
+
+**Still requires a separately authorized read-only session-pooler login:**
+- The live `fingerprint`, `diff-expected` and `verify-security` against project `pjwwdqlchncvhssbndwz`.
+- Confirmation of the exact live column lists, defaults, constraints, PUBLIC grants, ownership, role membership and SECURITY DEFINER functions.
+
+Review of disaster recovery, source lineage, audit anchors, scoring isolation and the frozen-model boundary found no demonstrated defect that this assignment should repair. Existing DR, anchor and frozen-model tests cover those paths. No scoring policy or frozen model was changed.
