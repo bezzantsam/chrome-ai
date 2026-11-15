@@ -128,6 +128,8 @@ Duplicate `(source, station, species, date)` keys: 0.
 
 ## Environment
 
+The inventory below is the coverage measured before the 2026-11-15 recovery. The recovery section records the files parsed and the observations downloaded after that inventory.
+
 USGS lower Columbia daily staged files, 2014–2025: discharge `00060` is present every calendar day (365, or 366 in 2016, 2020, and 2024), including all 31 August days. Temperature `00010` and turbidity `63680` are **not on the staged table in any year**. The yearly file is on disk; the source response that was staged has no observations for those parameters. They were not stored as zeros. **2026 USGS is not on disk** (different from the missing parameters above).
 
 NDBC daily valid-day counts are days with `*_valid_samples > 0`. Sentinel means and false zeros: **0** across 46029 and 46243, 2014–2025. Staged observation tables did not retain 99 / 999 / 9999 as measurements. Full per-year per-variable counts are in the summary JSON under `coverage.environment.ndbc_valid_days`.
@@ -144,6 +146,43 @@ Ranges of valid days (12 staged years, 2014–2025):
 Notable 46029 gaps (valid days / calendar days), not zeros: 2015 wind and gust 246/365 with **0 August wind days**, 2015 waves 325/365 (11 August days); 2021 waves, DPD, and APD **154/365**; 2024 wind, gust, waves, periods, and pressure **198/366**. **2026 NDBC daily files for 46029 and 46243 are not on disk.**
 
 46029 historical audits for **2014–2020** each record one excluded leading prior-year row, 31 Dec 23:50 UTC. Status `rejected`. Those rows are not target-year observations. No other boundary rows were in those audits.
+
+### Environment recovery, retrieved 2026-11-15
+
+Parser `environment-recovery/1`. Station remains `USGS-14246900`. NDBC stations remain `46029` and `46243`. Bonneville, Astoria `9439040`, and Longview `9440422` were not substituted. Outputs are under gitignored `artifacts/environment_recovery/`. The pinned `artifacts/environment/` files, the frozen Ridge file, and the 2026-11-11 issuance files were hashed before and after: 111 environment files unchanged, Ridge SHA-256 `7450d0115e4e2209c30e288045fc78ff766644e89b33cde048b211a97f077cdd` unchanged, issuance manifest `8497f4a6…`, prediction ledger `09e3c307…`, and tide CSV `fecdac1d…` unchanged. `approved_for_training` and `approved_for_modeling` are false. `forecast_time_availability_verified` is false. A download or `last_modified` timestamp from this run is not evidence the value existed at an earlier forecast cutoff.
+
+Pinned 2014–2025 USGS responses were reparsed in place without rewriting them. Each self link requested `00060`, `00010`, and `63680` at statistic `00003`. Reparsed discharge day counts match the previous staged tables: 365, or 366 in 2016, 2020, and 2024. Raw SHA-256 values match `environment_YEAR_audit.json`. Temperature and turbidity daily-mean features are absent from those responses. The reparse writes an explicit missing row for each absent pair. It does not write a zero. The 2025 discharge file contains 343 `Approved` days and 22 `Provisional` days, 2025-12-10 through 2025-12-31. That split is already in the pinned staged CSV. It was not a new download.
+
+New USGS daily captures, all statistic series kept separate:
+
+| Series | 2014 | 2015–2025 observed days | 2026 | Catalog count |
+| --- | --- | --- | --- | --- |
+| Discharge `00060` daily mean `00003` | pinned, unchanged | pinned, unchanged | 311 provisional days, 2026-01-01 through 2026-11-14 | current series continues through 2026-11-14 |
+| Turbidity `63680` daily maximum `00001`, unit `_FNU` | response had 0 features | 31, 229, 364, 337, 351, 365, 359, 363, 362, 366, 362 | 317 provisional days through 2026-11-14 | 3806 |
+| Turbidity `63680` daily minimum `00002`, unit `_FNU` | response had 0 features | 31, 228, 364, 337, 352, 365, 362, 363, 362, 366, 362 | 317 provisional days through 2026-11-14 | 3809 |
+| Turbidity `63680` daily median `00008`, unit `_FNU` | response had 0 features | 31, 228, 365, 337, 351, 364, 357, 363, 362, 366, 360 | 316 provisional days through 2026-11-14 | 3800 |
+| Turbidity `63680` daily mean `00003` | 0 | 0 | 0 | no daily-mean row in the series catalog |
+| Water temperature `00010` daily mean `00003` | 0 | 0 | 0 | series ends 2003-09-30, count 3326 |
+
+Observed turbidity days through 2023 are approved. In 2024 each statistic has 29 approved days and 337 provisional days. 2025 and 2026 turbidity days are provisional. The three turbidity totals equal the current-generation series-catalog counts retrieved with the catalog response. 2015 turbidity begins 2015-11-21 and ends 2015-12-21 in this capture. Later years have internal gaps; those days are not filled. 2016 daily maximum is missing 137 days inside its first-to-last span. The same pattern, with different counts, is in the comparison JSON for the minimum and median.
+
+2026 discharge is missing these days inside 2026-01-01 through 2026-11-14: `2026-04-09`, `2026-07-02`, `2026-07-31`, `2026-09-30`, `2026-10-01`, `2026-10-05`, `2026-10-15`. Days after 2026-11-14 are not in the response. They were not stored as zero discharge.
+
+Water-temperature and turbidity daily-mean requests for `2014-01-01/2026-12-31` each returned a FeatureCollection with zero features. Discrete water-quality samples (`qw`, temperature count 548 through 2024-02-13) and instantaneous values (`uv`, turbidity count 4013, location text `Right bank dolphin`, through 2026-11-15) remain unstaged. They are different methods. The earlier turbidity generation marked `[(2)]` ended 2007-09-30 and was not requested.
+
+NDBC 2026, retrieved the same afternoon. The historical year files `46029h2026.txt.gz` and `46243h2026.txt.gz` returned HTTP 404. January–August are the month-code gzip files. September is the plain-text `46029.txt` / `46243.txt` file in the September directory. October, November, and December month files returned HTTP 404. `realtime2` supplements the period after September. QC and realtime timestamps did not collide: 0 rejected duplicate rows. Sentinel and false-zero days: 0.
+
+| Station | Variable | Valid days | First | Last | Gap inside the span |
+| --- | --- | --- | --- | --- | --- |
+| 46029 | wind, gust | 310 | 2026-01-01 | 2026-11-15 | 2026-04-14 through 2026-04-22 |
+| 46029 | wave height, periods, pressure, water temperature | 319 | 2026-01-01 | 2026-11-15 | none |
+| 46029 | air temperature | 207 | 2026-04-23 | 2026-11-15 | none inside that span; January–April 22 have no valid air-temperature samples |
+| 46243 | wave height, periods, air temperature, water temperature | 319 | 2026-01-01 | 2026-11-15 | none |
+| 46243 | wind, gust, pressure | 0 |  |  | files are present; these fields have no valid samples |
+
+Days after 2026-11-15, including all of December, are not in the captured files. They were not imputed. NDBC timestamps are UTC observation times. The HTTP `Last-Modified` header on realtime is download metadata, not a forecast-availability time.
+
+Row-level comparison, request URLs, response hashes, retrieval timestamps, and catalog notes are in `research_results/environment_recovery_coverage.json`.
 
 ## Tides
 
@@ -166,6 +205,7 @@ Manifest SHA-256 checks: **385 files checked, 385 matched, 0 missing claimed fil
 - ODFW staged rows `approved_for_modeling: false`.
 - Passage manifests are review-only; negatives remain unresolved source values.
 - Environment and tide manifests are not forecast-eligible. NDBC dates are UTC observation times, not publication times.
+- The 2026-11-15 environment recovery is unapproved for training and modeling. Its rows are not forecast features.
 - August 2027 catch is **not on disk**. `artifacts/shadow_models/chinook_ridge_2027_v1.json` is on disk and was **not** read as an outcome and not used for fitting.
 
 ## Deliberately not imputed
@@ -177,7 +217,8 @@ Manifest SHA-256 checks: **385 files checked, 385 matched, 0 missing claimed fil
 - ODFW November labels that have no numeric cells.
 - ODFW zero-effort days.
 - Passage negatives, internal gaps, and 2026 days after the last staged observation.
-- USGS temperature and turbidity, NDBC sensors with no valid samples, and all of 2026 environment.
+- USGS daily-mean temperature and daily-mean turbidity, which the 2026-11-15 requests also returned with zero features. Daily turbidity minimum, maximum, and median were staged later as separate series; their internal gaps were not filled.
+- NDBC sensors with no valid samples, including 46243 wind, gust, and pressure in the 2026 capture. 2026 days after the last captured observation were not filled.
 - 2027 tides and 2027 catch.
 - Pre-2014 NDBC years that are not on disk.
 
