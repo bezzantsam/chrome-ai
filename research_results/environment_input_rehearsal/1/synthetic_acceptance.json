@@ -1,0 +1,98 @@
+{
+  "model_inference_called": false,
+  "positive_control_values": [
+    40.0,
+    4.0,
+    0.0,
+    20.0
+  ],
+  "positive_controls_usable": true,
+  "public_forecast_issued": false,
+  "rejection_only_is_not_success": true,
+  "scenarios": {
+    "corrupted_capture": {
+      "unavailable_class": "integrity_failure",
+      "unavailable_reason": "hash_mismatch",
+      "value": null
+    },
+    "interrupted_run": {
+      "interrupted_capture_count": 1,
+      "output_action": "incomplete_existing_run",
+      "output_reason": "interrupted_run_not_promoted",
+      "partial_was_not_selected": true,
+      "seal_was_not_written": true
+    },
+    "measured_zero": {
+      "usable": true,
+      "value": 0.0
+    },
+    "missing_day": {
+      "unavailable_class": "incomplete_window",
+      "unavailable_reason": "internal_gap",
+      "value": null
+    },
+    "no_substitution": {
+      "estuary_reason": "corrected_daily_table_has_no_capture_seal",
+      "estuary_usable": false,
+      "offshore_temperature_usable": false,
+      "river_temperature_usable": false,
+      "turbidity_max_usable": false,
+      "turbidity_mean_value": 14.0,
+      "turbidity_median_usable": false,
+      "turbidity_min_usable": false
+    },
+    "opaque_body_is_not_a_window": {
+      "unavailable_class": "unsupported_series",
+      "unavailable_reason": "selected_body_is_not_a_usgs_feature_collection",
+      "value": null
+    },
+    "positive_approved_window": {
+      "eligible_as_approved_observations": true,
+      "quality_flag": "approved",
+      "usable": true,
+      "value": 40.0
+    },
+    "positive_provisional_window": {
+      "eligible_as_approved_observations": false,
+      "provisional": true,
+      "quality_flag": "provisional",
+      "usable": true,
+      "value": 4.0
+    },
+    "rejected_qc": {
+      "unavailable_class": "rejected_qc",
+      "unavailable_reason": "sentinel_not_a_measurement",
+      "value": null
+    },
+    "replay_ignores_newer_capture": {
+      "first_action": "created",
+      "newer_label_value": 20.0,
+      "replay_action": "unchanged",
+      "replay_after_newer_action": "unchanged",
+      "replay_consulted_staging": false,
+      "replay_value": 40.0,
+      "same_manifest_sha256": true
+    },
+    "revision_fail_closed": {
+      "unavailable_class": "integrity_failure",
+      "unavailable_reason": "older_version_selected_newer_ineligible",
+      "value": null
+    },
+    "revision_selects_newer_eligible": {
+      "value": 20.0
+    },
+    "stale_observation": {
+      "stale": true,
+      "unavailable_reason": "stale_observation",
+      "value": null
+    },
+    "timezone_boundary": {
+      "early_instant_pacific_date": "2026-11-08",
+      "early_run_action": "created",
+      "late_instant_error": "cutoff_pacific_date_is_not_the_issue_cutoff",
+      "still_cutoff_error": ""
+    }
+  },
+  "schema": "environment-input-synthetic-acceptance/1",
+  "synthetic": true
+}
