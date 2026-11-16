@@ -1,11 +1,11 @@
-"""Independent review of the environmental vintage selector at a pinned commit.
+"""Independent review of the environmental vintage selector.
 
 Expected selections come from ``oracle.py``. That module does not import
 ``select_inputs``. Production output is the observed result, not the oracle.
 
-Eight tests state a repaired contract and fail on this commit. They are marked
-``xfail(strict=True)``. A default pytest run counts them as expected failures.
-``--runxfail`` runs them as real failures. They are not passing tests.
+The eight contract tests below were expected failures at the PR #37 checkpoint.
+On the repair they are ordinary assertions. The original review report is
+``docs/qa/environment-vintage-independent-review.md``.
 """
 from __future__ import annotations
 
@@ -1289,10 +1289,6 @@ def test_interrupted_process_does_not_promote_a_partial_capture(tmp_path):
     assert _value(actual) == "10"
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="A consistent capture id whose archive time is before response completion is selected.",
-)
 def test_contradictory_archive_before_response_is_not_selected(tmp_path):
     seal_series(
         tmp_path,
@@ -1319,10 +1315,6 @@ def test_contradictory_archive_before_response_is_not_selected(tmp_path):
     assert actual["status"] == "unavailable" and actual["reason"] == "contradictory_timestamps" and actual["selected"] is None, _observed(actual)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="A newer tampered revision falls back to the older value with reason selected.",
-)
 def test_ineligible_newer_revision_is_not_a_silent_older_selection(tmp_path):
     older = seal_series(
         tmp_path,
@@ -1355,10 +1347,6 @@ def test_ineligible_newer_revision_is_not_a_silent_older_selection(tmp_path):
     assert actual["selected"] is None or actual["reason"] == "older_version_selected_newer_ineligible"
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Editing unit_name in seal.json, outside the capture hash, makes a mismatched series selected.",
-)
 def test_relabeled_unit_is_not_accepted_because_the_dates_match(tmp_path):
     fact = seal_series(
         tmp_path,
@@ -1382,10 +1370,6 @@ def test_relabeled_unit_is_not_accepted_because_the_dates_match(tmp_path):
     assert actual["selected"] is None and _value(actual) is None, _observed(actual)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Editing sensors in seal.json, outside the capture hash, makes a mismatched sensor selected.",
-)
 def test_relabeled_sensor_is_not_accepted_because_the_dates_match(tmp_path):
     fact = seal_series(
         tmp_path,
@@ -1424,10 +1408,6 @@ def test_relabeled_sensor_is_not_accepted_because_the_dates_match(tmp_path):
     assert actual["selected"] is None and _value(actual) is None, _observed(actual)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Editing observation_end outside the capture hash clears staleness.",
-)
 def test_observation_end_edit_does_not_clear_staleness(tmp_path):
     fact = seal_series(
         tmp_path,
@@ -1453,10 +1433,6 @@ def test_observation_end_edit_does_not_clear_staleness(tmp_path):
         assert actual["selected"]["observation_end"] == "2026-01-01"
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Updating quality_state and derived_input_sha256 together selects rows that were not parsed from the body.",
-)
 def test_quality_rewrite_with_a_new_derived_hash_stays_bound_to_the_body(tmp_path):
     fact = seal_series(
         tmp_path,
@@ -1485,10 +1461,6 @@ def test_quality_rewrite_with_a_new_derived_hash_stays_bound_to_the_body(tmp_pat
     assert actual["selected"] is None and _value(actual) != "999", _observed(actual)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="select_inputs keeps the indexed body hash after the file bytes change.",
-)
 def test_body_changed_after_indexing_is_not_the_selected_bytes(tmp_path):
     fact = seal_series(
         tmp_path,
@@ -1521,10 +1493,6 @@ def test_body_changed_after_indexing_is_not_the_selected_bytes(tmp_path):
     )
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Naive and future agency timestamps are copied onto a selected row without an explicit outcome.",
-)
 def test_naive_and_future_agency_timestamps_have_explicit_outcomes(tmp_path):
     naive_root = tmp_path / "naive"
     naive = seal_series(

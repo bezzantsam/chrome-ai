@@ -1,0 +1,183 @@
+{
+  "schema": "environment-vintage-repair/2",
+  "baseline_commit": "1f50936099c91c963ed83cb9bc9d7974a0291b72",
+  "baseline_parent_review": "2add91ce8738fc73e5cd6c8878b1621c4952ed18",
+  "snapshot_implementation": "d4c8abf8736e66bbc025d5ff3b270a3bd53f43e2",
+  "seal_schema": "environment-vintage-capture/1",
+  "binding_contract": "environment-vintage-capture-binding/2",
+  "snapshot_version": "environment-vintage-snapshot/1",
+  "local_hashes_are_remote_tamper_proof_storage": false,
+  "approved_for_training": false,
+  "approved_for_modeling": false,
+  "baseline_command": "python -m pytest tests/independent_environment_vintage_review -q --runxfail --tb=line -k \"contradictory or ineligible_newer or relabeled or observation_end_edit or quality_rewrite or body_changed_after or naive_and_future\"",
+  "baseline_result": "8 failed, 34 deselected, exit 1, at 1f50936099c91c963ed83cb9bc9d7974a0291b72",
+  "repair_suite": "74 passed in 3.20s from tests/test_environment_vintage_repair.py, tests/independent_environment_vintage_review, and tests/test_environment_vintage_snapshot.py using requirements-research.txt",
+  "unchanged": {
+    "demonstration_sha256": "3bbb119446f5e8d706498dc8751c88393d9f49f435ce9760ae5f71ad5a51cb96",
+    "review_report": "docs/qa/environment-vintage-independent-review.md"
+  },
+  "cases": [
+    {
+      "test": "test_contradictory_archive_before_response_is_not_selected",
+      "before": {
+        "passed": false,
+        "status": "selected",
+        "reason": "selected",
+        "value": "10",
+        "usable": true
+      },
+      "after": {
+        "passed": true,
+        "status": "unavailable",
+        "reason": "contradictory_timestamps",
+        "selected": null
+      }
+    },
+    {
+      "test": "test_ineligible_newer_revision_is_not_a_silent_older_selection",
+      "before": {
+        "passed": false,
+        "status": "selected",
+        "reason": "selected",
+        "value": "10",
+        "usable": true
+      },
+      "after": {
+        "passed": true,
+        "status": "unavailable",
+        "reason": "older_version_selected_newer_ineligible",
+        "selected": null
+      }
+    },
+    {
+      "test": "test_relabeled_unit_is_not_accepted_because_the_dates_match",
+      "before": {
+        "passed": false,
+        "status": "selected",
+        "reason": "selected",
+        "value": "32",
+        "usable": true
+      },
+      "after": {
+        "passed": true,
+        "status": "unavailable",
+        "reason": "hash_mismatch",
+        "selected": null,
+        "value": null
+      }
+    },
+    {
+      "test": "test_relabeled_sensor_is_not_accepted_because_the_dates_match",
+      "before": {
+        "passed": false,
+        "status": "selected",
+        "reason": "selected",
+        "value": "12",
+        "usable": true
+      },
+      "after": {
+        "passed": true,
+        "status": "unavailable",
+        "reason": "hash_mismatch",
+        "selected": null,
+        "value": null
+      }
+    },
+    {
+      "test": "test_observation_end_edit_does_not_clear_staleness",
+      "before": {
+        "passed": false,
+        "status": "selected",
+        "reason": "selected",
+        "value": "10",
+        "usable": true
+      },
+      "after": {
+        "passed": true,
+        "status": "unavailable",
+        "reason": "hash_mismatch",
+        "selected": null,
+        "usable": false
+      }
+    },
+    {
+      "test": "test_quality_rewrite_with_a_new_derived_hash_stays_bound_to_the_body",
+      "before": {
+        "passed": false,
+        "status": "selected",
+        "reason": "selected",
+        "value": "999",
+        "usable": true
+      },
+      "after": {
+        "passed": true,
+        "status": "unavailable",
+        "reason": "hash_mismatch",
+        "selected": null,
+        "value_is_not": "999"
+      }
+    },
+    {
+      "test": "test_body_changed_after_indexing_is_not_the_selected_bytes",
+      "before": {
+        "passed": false,
+        "status": "selected",
+        "reason": "selected",
+        "value": "10",
+        "published_source_sha256": "adfffc11e9d52b18372ca8e9b69c2078d82a3a17541a80e18fdac7896a55f079",
+        "body_sha256": "2b4769676e289a42ec6c8470d5b177d723e5fb427f285c47262ce5222dce9356"
+      },
+      "after": {
+        "passed": true,
+        "status": "unavailable",
+        "reason": "hash_mismatch",
+        "selected": null
+      }
+    },
+    {
+      "test": "test_naive_and_future_agency_timestamps_have_explicit_outcomes",
+      "before": {
+        "passed": false,
+        "naive": "naive status=selected reasons=['selected'] agency='2026-03-01 00:00:00'",
+        "future": "future status=selected reasons=['selected'] agency='2027-01-01T00:00:00+00:00' usable=True"
+      },
+      "after": {
+        "passed": true,
+        "naive_outcome": "ambiguous",
+        "naive_reason": "ambiguous_agency_timestamp",
+        "future_outcome": "after_cutoff",
+        "future_reason": "agency_publication_after_cutoff",
+        "selected": null
+      }
+    }
+  ],
+  "positive_controls": {
+    "honest_opaque_discharge": "selected value 10 and published that body hash",
+    "synthetic_usgs_week": "selected 140000 cubic feet per second, then rejected a Fahrenheit, sensor, date, and 999 rewrite after both hashes were recomputed",
+    "backdated_archive_with_recomputed_binding": "unavailable, contradictory_timestamps",
+    "post_cutoff_arrival": "older value 10 stayed selected",
+    "in_cutoff_tampered_revision": "unavailable, older_version_selected_newer_ineligible, selected null",
+    "file_replacement_after_selection": "manifest selected null, reason hash_mismatch",
+    "torn_read_during_publication": "manifest selected null, reason hash_mismatch",
+    "concurrent_writer": "a consistent read returns only the digest of that same payload",
+    "real_discharge_week": [
+      "109000",
+      "117000",
+      "115000",
+      "123000",
+      "140000",
+      "145000",
+      "140000"
+    ]
+  },
+  "limitations": [
+    "An opaque body has no parser output. Rewriting its scientific projection and scientific_binding_sha256 together is not distinguishable from a newly sealed fixture.",
+    "USGS FeatureCollections are rejected when the parser disagrees, including when both the derived hash and the binding digest are recomputed.",
+    "CO-OPS and NDBC captures are not USGS FeatureCollections, so they follow the opaque binding rule.",
+    "An empty agency publication time stays unproven. It is not treated as UTC and it does not by itself reject the capture.",
+    "Recovery, estuary, and pinned sidecars still have no local archive time. They stay local_archive_availability_unproven.",
+    "Historical seals keep schema environment-vintage-capture/1 and are not rewritten. New seals add seal_contract environment-vintage-capture-binding/2. Capture identity fields are unchanged.",
+    "Local content hashes are not remote tamper-proof storage.",
+    "The gitignored discharge-week seal and the recovery, estuary, and pinned sidecars are optional. A checkout without them skips those dependency tests."
+  ]
+}

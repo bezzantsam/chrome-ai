@@ -479,11 +479,16 @@ def test_header_last_modified_is_not_an_agency_publication_time(tmp_path):
         agency_publication_time="2026-10-08 23:00:00",
     )
     decision = select_inputs(index_staging(tmp_path), _one_request(), parse_cutoff("2026-11-01T00:00:00+00:00"))[0]
-    assert decision["status"] == "selected"
-    assert decision["agency_publication_time_used"] is False
-    assert decision["selected"]["header_last_modified_is_agency_publication_time"] is False
-    assert decision["selected"]["agency_publication_time"] == "2026-10-08 23:00:00"
+    assert seal["header_last_modified"] == "Fri, 10 Jul 2026 14:44:04 GMT"
+    assert seal["header_last_modified_is_agency_publication_time"] is False
     assert seal["usgs_last_modified_is_agency_publication_time"] is False
+    assert seal["agency_publication_time"] == "2026-10-08 23:00:00"
+    assert decision["agency_publication_time_used"] is False
+    assert decision["status"] == "unavailable"
+    assert decision["reason"] == "ambiguous_agency_timestamp"
+    assert decision["agency_timestamp_outcome"] == "ambiguous"
+    assert decision["selected"] is None
+    assert decision["usable_for_forecast_input"] is False
 
 
 def test_synthetic_report_is_labeled_and_covers_the_failure_modes():
