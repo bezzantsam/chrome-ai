@@ -106,7 +106,28 @@ Network connect was refused inside the acceptance process. No source data was do
 
 ## CI
 
-CI for the acceptance commit is recorded after the pull request runs. A skip of the optional archive comparison on a clean checkout is a missing local archive, not a pass.
+Acceptance evidence commit `74d4ff524f94d5a67bc8c95bb54c955e59b8d9bd`. All three workflow runs on that SHA succeeded.
+
+Environmental input acceptance pull request [43848125005](https://github.com/bezzantsam/chrome-ai/actions/runs/43848125005):
+
+- Python 3.11 required: 20 passed, 1 deselected, 1 xfailed in 4.94s. Optional: 1 skipped, 21 deselected in 1.33s.
+- Python 3.12 required: 20 passed, 1 deselected, 1 xfailed in 4.20s. Optional: 1 skipped, 21 deselected in 1.11s.
+
+The optional skip text on both versions is `dependency limitation: the original gitignored USGS week archive is not in this checkout`. That skip is not a pass.
+
+Environmental input acceptance push [43848117618](https://github.com/bezzantsam/chrome-ai/actions/runs/43848117618):
+
+- Python 3.11 required: 20 passed, 1 deselected, 1 xfailed in 4.91s. Optional: 1 skipped, 21 deselected in 1.26s.
+- Python 3.12 required: 20 passed, 1 deselected, 1 xfailed in 3.82s. Optional: 1 skipped, 21 deselected in 0.90s.
+
+The same optional skip text. The xfailed test on every acceptance job is `test_missing_required_series_is_not_a_ready_bundle`.
+
+Chrome AI research tests pull request [43848124957](https://github.com/bezzantsam/chrome-ai/actions/runs/43848124957):
+
+- Python 3.11: 430 passed, 5 skipped, 1 xfailed in 24.44s.
+- Python 3.12: 430 passed, 5 skipped, 1 xfailed, 1787 warnings in 19.34s.
+
+`pytest -q` does not print the five skip reasons. They are the four pre-existing missing-archive tests plus the optional fixture comparison: the author real-demonstration replay, the vintage-repair real discharge week, the two vintage-review archive comparisons, and `test_committed_fixture_matches_the_original_archive_bytes`. The xfailed test is the readiness defect. None of those skips is a pass.
 
 ## Untested
 
