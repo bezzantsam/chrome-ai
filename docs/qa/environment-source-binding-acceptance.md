@@ -92,7 +92,7 @@ Command: `python -m pytest tests/independent_environment_source_binding_acceptan
 | 3.11.15 | 28 | 0 | 0 | 0 |
 | 3.12.16 | 28 | 0 | 0 | 0 |
 
-Pytest 9.2.0 in each dedicated virtualenv. A skip would not count as a pass. This run has no skip. GitHub Actions counts are recorded only after those jobs finish.
+Pytest 9.2.0 in each dedicated virtualenv. A skip would not count as a pass. This run has no skip. The GitHub Actions counts below are the job summaries for the two acceptance commits.
 
 The socket `connect` hook in this package's `conftest.py` refuses network connections during the suite.
 
@@ -110,6 +110,19 @@ Checkout is depth 1, so commit `89ff3f80c9cf8bf665b82c7ce797c654c7f643b6` was no
 | 43857186915 pull_request | research tests | 3.12 | 460 | 1 | 4 | 0 |
 
 The one failure in every job is the pin test. The module blob recorded from the pinned commit is `64e69367424025e1f9960a362045983d05e1b473`. A later checkout compares the working file with that blob. When the commit object is present, the test also checks that the commit is an ancestor and that its stored blob matches.
+
+## GitHub Actions on b625981
+
+Head `b62598188e320e3ff650c89421bc7b67e3f19ca4`. Parent `fa8ca628e4394f57335a401a440a01e8ab44dffe`. All three runs completed with conclusion success. Pytest printed no failures and no expected failures. The acceptance jobs printed no skips. The research jobs printed 4 skips in the broader suite. This acceptance package contributed none of those skips.
+
+| Run | Workflow | Python | Passed | Failed | Skipped | Expected failures |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| 43857696822 pull_request | source-binding acceptance | 3.11 | 28 | 0 | 0 | 0 |
+| 43857696822 pull_request | source-binding acceptance | 3.12 | 28 | 0 | 0 | 0 |
+| 43857688943 push | source-binding acceptance | 3.11 | 28 | 0 | 0 | 0 |
+| 43857688943 push | source-binding acceptance | 3.12 | 28 | 0 | 0 | 0 |
+| 43857696857 pull_request | research tests | 3.11 | 461 | 0 | 4 | 0 |
+| 43857696857 pull_request | research tests | 3.12 | 461 | 0 | 4 | 0 |
 
 ## Remaining untested assumptions
 
