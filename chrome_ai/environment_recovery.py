@@ -39,6 +39,7 @@ FROZEN_RIDGE_SHA256 = (
 )
 USER_AGENT = "ChromeAIResearch/0.2 (+https://github.com/bezzantsam/chrome-ai)"
 ALLOWED_HOSTS = {
+    "api.tidesandcurrents.noaa.gov",
     "api.waterdata.usgs.gov",
     "waterservices.usgs.gov",
     "www.ndbc.noaa.gov",

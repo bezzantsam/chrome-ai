@@ -43,6 +43,12 @@ from .environment_recovery import (
     usgs_daily_url,
     write_versioned,
 )
+from .environment_source_binding import (
+    BINDING_REASONS,
+    project_supported_body,
+    projection_disagreement,
+    with_derived_hash,
+)
 
 SNAPSHOT_VERSION = "environment-vintage-snapshot/1"
 SEAL_SCHEMA = "environment-vintage-capture/1"
@@ -561,8 +567,33 @@ def _recognized_body_support(body: bytes, seal: dict) -> bool | None:
     return None
 
 
+def assessed_source_projection(body: bytes, seal: dict) -> tuple[dict | None, str | None]:
+    """Project a supported NOAA body and compare it with the seal.
+
+    ``(None, None)`` leaves an opaque body on the digest path. A failure code
+    means the body does not support the seal, including when the seal's digest
+    was recomputed after the edit.
+    """
+    projected, failure = project_supported_body(body, seal)
+    if projected is None:
+        return None, failure
+    projected = with_derived_hash(projected, _binding_digest)
+    disagreement = projection_disagreement(projected, seal)
+    if disagreement:
+        return projected, disagreement
+    return projected, None
+
+
 def _payload_mismatch(seal: dict, body: bytes) -> bool:
     """Edited metadata is not evidence. A recognized body must carry the claims."""
+    projected, failure = assessed_source_projection(body, seal)
+    if failure:
+        return True
+    if projected is not None:
+        stored = seal.get("scientific_binding_sha256") or ""
+        if stored and stored != _binding_digest(seal):
+            return True
+        return False
     support = _recognized_body_support(body, seal)
     if support is False:
         return True
@@ -649,6 +680,9 @@ def _blocking_reasons(version: dict, request: InputRequest, cutoff: datetime) ->
     reasons: list[str] = []
     if version.get("incomplete"):
         _append(reasons, "incomplete_capture")
+    for item in version.get("structural_reasons") or []:
+        if item in BINDING_REASONS:
+            _append(reasons, item)
     if version.get("hash_mismatch"):
         _append(reasons, "hash_mismatch")
     clock_reasons, response_dt, archive_dt, agency_outcome = _chronology_reasons(version, cutoff)
@@ -955,6 +989,8 @@ _REASON_DEPTH = {
     "agency_publication_after_cutoff": 23,
     "agency_revision_after_cutoff": 24,
 }
+for _binding_code in BINDING_REASONS:
+    _REASON_DEPTH.setdefault(_binding_code, 1)
 
 
 def _candidate_rank(item: dict):
@@ -1156,6 +1192,7 @@ def _version_from_capture_dir(directory: Path) -> dict:
     quality = seal.get("quality_state")
     derived = sha256_bytes(canonical(quality)) if isinstance(quality, dict) else ""
     identity = _seal_identity(seal)
+    _projected, binding_failure = assessed_source_projection(payload, seal)
     hash_mismatch = (
         actual != seal.get("source_sha256")
         or derived != seal.get("derived_input_sha256")
@@ -1165,6 +1202,8 @@ def _version_from_capture_dir(directory: Path) -> dict:
     sensors = seal.get("sensors") if isinstance(seal.get("sensors"), list) else []
     measured = seal.get("measured_dates") if isinstance(seal.get("measured_dates"), list) else []
     structural: list[str] = ["statistic_not_sealed_separately"] if seal.get("multi_parameter") else []
+    if binding_failure:
+        _append(structural, binding_failure)
     for code in _ingestion_clock_reasons(seal):
         _append(structural, code)
     return _empty_version(
@@ -1235,6 +1274,7 @@ def seal_version(
     header_last_modified: str = "",
     agency_publication_time: str | None = None,
     agency_revision_time: str | None = None,
+    source_binding: dict | None = None,
 ) -> dict:
     """Seal one complete capture. A matching body is returned unchanged.
 
@@ -1317,6 +1357,8 @@ def seal_version(
         "unit_name": unit_name,
         "usgs_last_modified_is_agency_publication_time": False,
     }
+    if source_binding is not None:
+        seal["source_binding"] = source_binding
     seal["seal_contract"] = BINDING_CONTRACT
     seal["scientific_binding_sha256"] = _binding_digest(seal)
     dest = Path(staging) / "captures" / capture_id

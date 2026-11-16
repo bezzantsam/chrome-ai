@@ -1,0 +1,70 @@
+{
+  "schema": "environment-source-binding-fixtures/1",
+  "body_bytes_are_subsets_of_existing_captures": true,
+  "new_network_capture": false,
+  "local_fixture_hash_is_not_the_parent_response_hash": true,
+  "local_hash_proves_remote_authenticity": false,
+  "local_hash_proves_historical_availability": false,
+  "sidecar_fields_not_copied": [
+    "raw_path",
+    "retrieved_utc",
+    "header_date",
+    "header_last_modified",
+    "date_header",
+    "local absolute paths"
+  ],
+  "parents": {
+    "ndbc_46029_realtime2_2026": {
+      "path": "source-coverage-matrix artifacts/environment_recovery/raw/ndbc_46029_realtime2_2026.bin",
+      "sha256": "2827ce1a403f88c4c44a9ef17ab2493aa6d91bcb87fa0d4652a753025d153358",
+      "url": "https://www.ndbc.noaa.gov/data/realtime2/46029.txt"
+    },
+    "ndbc_46029_historical_2016": {
+      "path": "chrome-ai artifacts/environment/ndbc_46029_historical_2016.txt.gz",
+      "sha256": "5c8da2fc1423cdc363ce07bb1f77b154aa5f10b1c5a557c272b5c26d26389657",
+      "url": "https://www.ndbc.noaa.gov/data/historical/stdmet/46029h2016.txt.gz"
+    },
+    "coops_9439040_2016_h2": {
+      "path": "source-coverage-matrix artifacts/estuary_temperature/hourly/9439040_2016-07-01_2016-12-31_hourly.json",
+      "sha256": "0379d54ace4d688efc17d15b258a96d4381f2de1382aa7e6a9aef96d6314af1a",
+      "url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=20160701&end_date=20161231&station=9439040&product=water_temperature&time_zone=gmt&units=metric&interval=h&format=json&application=chrome-ai-estuary-temperature"
+    },
+    "coops_9439040_2026_h1_no_data": {
+      "path": "source-coverage-matrix artifacts/estuary_temperature/hourly/9439040_2026-01-01_2026-06-30_hourly.json",
+      "sha256": "500bdf8b7540e3b178fa94711e95e7bd7633578dac4778da5faed9dc45cbfb0f",
+      "url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=20260101&end_date=20260630&station=9439040&product=water_temperature&time_zone=gmt&units=metric&interval=h&format=json&application=chrome-ai-estuary-temperature"
+    }
+  },
+  "fixtures": {
+    "ndbc_46029_realtime2_2026-11-08_2026-11-14.txt": {
+      "sha256": "08587a2b2fa765f2e4d30945d35fb962d9f18fea85fa85fe1197f5504153722d",
+      "format": "ndbc_stdmet_text",
+      "extraction": "Exact header lines and exact observation lines whose UTC timestamps fall in 2026-11-08T08:00:00Z inclusive through 2026-11-15T08:00:00Z exclusive. That span is Pacific 2026-11-08 through 2026-11-14. The station id is not in the file."
+    },
+    "ndbc_46029_historical_2016-08-08_2016-08-14.txt.gz": {
+      "sha256": "fdb82e86aa6f75f45d9be54f8caa37e58fbf677c01debe9523877dd7443f6e30",
+      "format": "ndbc_stdmet_gzip",
+      "extraction": "Exact historical header lines and exact observation lines for UTC 2016-08-08T07:00:00Z inclusive through 2016-08-15T07:00:00Z exclusive, then recompressed. The gzip container is not the parent archive. 2016-08-12 has 23 distinct Pacific hours in the parent file and still meets the 18-hour complete-day rule."
+    },
+    "ndbc_46029_2016-02-01_1550_zero_wspd.txt": {
+      "sha256": "9406e4adbcaa0859b301e5368e2a655f6c9216a40e2db2e47574e87ddcdbd2e9",
+      "format": "ndbc_stdmet_text",
+      "extraction": "Exact historical header plus the 2016-02-01 15:50 UTC line. WSPD and GST tokens are 0.0. DEWP token is 999.0. This is one observation, not a seven-day window."
+    },
+    "coops_9439040_2016-08-08_2016-08-14.json": {
+      "sha256": "7a9e21ab72fd3bc890faa033601caaab0f3612af9c8edae5609f2bf69fd0185c",
+      "format": "coops_datagetter_json",
+      "extraction": "Metadata object bytes copied from the parent. Data rows are exact parent substrings from 2016-08-08 07:00 through 2016-08-15 06:00 GMT. Sensor id E1 is not in the payload. Units are not in the payload."
+    },
+    "coops_9439040_2016-07-28_qc_excluded.json": {
+      "sha256": "1ba0f462de6c1481b5baf92696fde087dfd9272415562fcf3caef7f04185f506",
+      "format": "coops_datagetter_json",
+      "extraction": "Same metadata bytes plus the exact parent row {\"t\":\"2016-07-28 00:00\", \"v\":\"\", \"f\":\"1,1,1\"}."
+    },
+    "coops_9439040_2026-01-01_2026-06-30_no_data.json": {
+      "sha256": "500bdf8b7540e3b178fa94711e95e7bd7633578dac4778da5faed9dc45cbfb0f",
+      "format": "coops_datagetter_json",
+      "extraction": "Complete parent response bytes, including the trailing newline. No row was dropped."
+    }
+  }
+}
