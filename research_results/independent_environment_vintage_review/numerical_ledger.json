@@ -25,6 +25,36 @@
     "exit_code": 1
   },
   "review_tests": 42,
+  "github_actions": {
+    "workflow": "Chrome AI research tests",
+    "run_id": "43801743611",
+    "url": "https://github.com/bezzantsam/chrome-ai/actions/runs/43801743611",
+    "head_sha": "2add91ce8738fc73e5cd6c8878b1621c4952ed18",
+    "conclusion": "success",
+    "jobs": [
+      {
+        "name": "tests (3.11)",
+        "conclusion": "success",
+        "passed": 385,
+        "skipped": 2,
+        "xfailed": 8,
+        "failed": 0,
+        "warnings": 0,
+        "duration_s": 15.49
+      },
+      {
+        "name": "tests (3.12)",
+        "conclusion": "success",
+        "passed": 385,
+        "skipped": 2,
+        "xfailed": 8,
+        "failed": 0,
+        "warnings": 1787,
+        "duration_s": 10.58
+      }
+    ],
+    "skip_interpretation": "The suite contains one pytest.skip. The two skipped tests are the gitignored week body and the sidecar clocks. 353 passed on d4c8abf plus 32 review tests that do not read those files equals 385."
+  },
   "defects": [
     {
       "id": 1,

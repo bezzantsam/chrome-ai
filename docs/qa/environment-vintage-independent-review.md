@@ -40,6 +40,15 @@ Result: `8 failed, 34 deselected` in 0.46s. Exit code 1. The mismatches are quot
 
 The review file contains 42 tests: 34 passing, 8 expected failures. On this machine the gitignored USGS week body and the recovery, estuary, and pinned sidecars were present, so the two dependency tests passed. A checkout without those files skips them and records that absence as a dependency limitation.
 
+GitHub Actions run [43801743611](https://github.com/bezzantsam/chrome-ai/actions/runs/43801743611) tested review commit `2add91ce8738fc73e5cd6c8878b1621c4952ed18`. The workflow is “Chrome AI research tests”, command `python -m pytest tests -q`.
+
+| Job | Result | Duration |
+| --- | --- | --- |
+| tests (3.11) | 385 passed, 2 skipped, 8 xfailed | 15.49s |
+| tests (3.12) | 385 passed, 2 skipped, 8 xfailed, 1787 warnings | 10.58s |
+
+Both jobs concluded success. The eight xfailed results are still expected failures. The log does not print skip names because the workflow omits `-ra`. This repository has one `pytest.skip`, and the prior commit `d4c8abf8736e66bbc025d5ff3b270a3bd53f43e2` reported 353 passed. 353 plus the 32 review tests that do not need gitignored files is 385. The two skips are the week-body test and the sidecar-clock test.
+
 ## Agreements
 
 These checks passed against the oracle or against bytes on disk.
