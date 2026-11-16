@@ -1,0 +1,38 @@
+name: Environmental input acceptance
+
+on:
+  pull_request:
+  push:
+    branches:
+      - agent/environment-input-acceptance
+
+permissions:
+  contents: read
+
+jobs:
+  acceptance:
+    name: environment input acceptance (${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: requirements-research.txt
+      - name: Install research dependencies
+        run: python -m pip install -r requirements-research.txt
+      - name: Required environmental input acceptance
+        run: >-
+          python -m pytest
+          tests/independent_environment_input_acceptance
+          -q -ra -m "not optional_real_archive"
+      - name: Optional original-archive comparison
+        run: >-
+          python -m pytest
+          tests/independent_environment_input_acceptance
+          -q -ra -m optional_real_archive
