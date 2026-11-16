@@ -1,0 +1,11 @@
+...............................xxxxxxxx...                               [100%]
+=========================== short test summary info ============================
+XFAIL tests/independent_environment_vintage_review/test_independent_environment_vintage_review.py::test_contradictory_archive_before_response_is_not_selected - A consistent capture id whose archive time is before response completion is selected.
+XFAIL tests/independent_environment_vintage_review/test_independent_environment_vintage_review.py::test_ineligible_newer_revision_is_not_a_silent_older_selection - A newer tampered revision falls back to the older value with reason selected.
+XFAIL tests/independent_environment_vintage_review/test_independent_environment_vintage_review.py::test_relabeled_unit_is_not_accepted_because_the_dates_match - Editing unit_name in seal.json, outside the capture hash, makes a mismatched series selected.
+XFAIL tests/independent_environment_vintage_review/test_independent_environment_vintage_review.py::test_relabeled_sensor_is_not_accepted_because_the_dates_match - Editing sensors in seal.json, outside the capture hash, makes a mismatched sensor selected.
+XFAIL tests/independent_environment_vintage_review/test_independent_environment_vintage_review.py::test_observation_end_edit_does_not_clear_staleness - Editing observation_end outside the capture hash clears staleness.
+XFAIL tests/independent_environment_vintage_review/test_independent_environment_vintage_review.py::test_quality_rewrite_with_a_new_derived_hash_stays_bound_to_the_body - Updating quality_state and derived_input_sha256 together selects rows that were not parsed from the body.
+XFAIL tests/independent_environment_vintage_review/test_independent_environment_vintage_review.py::test_body_changed_after_indexing_is_not_the_selected_bytes - select_inputs keeps the indexed body hash after the file bytes change.
+XFAIL tests/independent_environment_vintage_review/test_independent_environment_vintage_review.py::test_naive_and_future_agency_timestamps_have_explicit_outcomes - Naive and future agency timestamps are copied onto a selected row without an explicit outcome.
+34 passed, 8 xfailed in 2.28s
