@@ -46,6 +46,9 @@ from .environment_recovery import (
 
 SNAPSHOT_VERSION = "environment-vintage-snapshot/1"
 SEAL_SCHEMA = "environment-vintage-capture/1"
+# Scientific fields are bound to the captured bytes. Historical seals keep
+# schema environment-vintage-capture/1 and are not rewritten into this contract.
+BINDING_CONTRACT = "environment-vintage-capture-binding/2"
 MANIFEST_SCHEMA = "environment-vintage-snapshot-manifest/1"
 RUN_SEAL_SCHEMA = "environment-vintage-snapshot-seal/1"
 DEMONSTRATION_SCHEMA = "environment-vintage-snapshot-demonstration/1"
@@ -410,12 +413,200 @@ def _append(reasons: list[str], code: str) -> None:
         reasons.append(code)
 
 
-def _blocking_reasons(version: dict, request: InputRequest, cutoff: datetime) -> tuple[list[str], datetime | None, datetime | None]:
+def _verified_body(path: Path) -> tuple[bytes | None, str, bool]:
+    """Read one body twice and keep it only when both reads are the same bytes.
+
+    The returned buffer is the payload that may be parsed. A hash computed
+    separately from a later read is not a consistent snapshot.
+    """
+    try:
+        first = path.read_bytes()
+        second = path.read_bytes()
+    except OSError:
+        return None, "", False
+    if first != second:
+        return None, "", False
+    return first, sha256_bytes(first), True
+
+
+def _scientific_projection(record: dict) -> dict:
+    quality = record.get("quality_state") if isinstance(record.get("quality_state"), dict) else {}
+    rows = []
+    for row in quality.get("rows") or []:
+        if not isinstance(row, dict):
+            continue
+        rows.append({
+            "approval_status": "" if row.get("approval_status") is None else str(row.get("approval_status")),
+            "date": "" if row.get("date") is None else str(row.get("date")),
+            "exclusion_reason": "" if row.get("exclusion_reason") is None else str(row.get("exclusion_reason")),
+            "qualifier": "" if row.get("qualifier") is None else str(row.get("qualifier")),
+            "record_status": "" if row.get("record_status") is None else str(row.get("record_status")),
+            "time_series_id": "" if row.get("time_series_id") is None else str(row.get("time_series_id")),
+            "unit_name": "" if row.get("unit_name") is None else str(row.get("unit_name")),
+            "usgs_last_modified": "" if row.get("usgs_last_modified") is None else str(row.get("usgs_last_modified")),
+            "value": "" if row.get("value") is None else str(row.get("value")),
+        })
+    return {
+        "measured_dates": [str(item) for item in (record.get("measured_dates") or [])],
+        "observation_end": record.get("observation_end") or "",
+        "observation_start": record.get("observation_start") or "",
+        "parameter_code": record.get("parameter_code") or "",
+        "parameter_name": record.get("parameter_name") or "",
+        "parser_version": record.get("parser_version") or "",
+        "rows": rows,
+        "sensors": [str(item) for item in (record.get("sensors") or [])],
+        "station": record.get("station") or "",
+        "statistic_id": record.get("statistic_id") or "",
+        "timezone": record.get("timezone") or "",
+        "unit_name": record.get("unit_name") or "",
+    }
+
+
+def _binding_digest(record: dict) -> str:
+    return sha256_bytes(canonical(_scientific_projection(record)))
+
+
+def _row_signature(row: dict) -> dict:
+    keys = (
+        "approval_status", "date", "exclusion_reason", "qualifier", "record_status",
+        "time_series_id", "unit_name", "usgs_last_modified", "value",
+    )
+    return {key: "" if row.get(key) is None else str(row.get(key)) for key in keys}
+
+
+def _usgs_body_supports_seal(body: bytes, seal: dict) -> bool:
+    """True when the FeatureCollection itself carries the seal's scientific claims."""
+    try:
+        payload = json.loads(body)
+    except (UnicodeError, json.JSONDecodeError):
+        return False
+    features = payload.get("features") if isinstance(payload, dict) else None
+    if not isinstance(features, list) or not features:
+        return False
+    years = []
+    codes = set()
+    statistics = set()
+    stations = set()
+    for feature in features:
+        properties = feature.get("properties") if isinstance(feature, dict) else None
+        if not isinstance(properties, dict):
+            return False
+        day = str(properties.get("time") or "")[:4]
+        if day.isdigit():
+            years.append(int(day))
+        codes.add(str(properties.get("parameter_code") or ""))
+        statistics.add(str(properties.get("statistic_id") or ""))
+        stations.add(str(properties.get("monitoring_location_id") or ""))
+    if len(codes) != 1 or len(statistics) != 1 or len(stations) != 1 or not years:
+        return False
+    code = next(iter(codes))
+    statistic = next(iter(statistics))
+    station = next(iter(stations))
+    if code not in PARAMETER_SPECS or statistic not in STATISTIC_NAMES:
+        return False
+    try:
+        frame = parse_usgs_daily_response(
+            body,
+            site=station,
+            year_min=min(years),
+            year_max=max(years),
+            expected=((code, statistic),),
+            source_url=str(seal.get("source_url") or ""),
+            retrieved_utc=str(seal.get("response_completed_utc") or "2026-01-01T00:00:00+00:00"),
+        )
+        parsed = _quality_from_usgs(body, frame)
+    except (EnvironmentRecoveryError, SnapshotError, ValueError, TypeError):
+        return False
+    measured = list(parsed["measured_dates"])
+    seal_rows = [
+        _row_signature(row)
+        for row in ((seal.get("quality_state") or {}).get("rows") or [])
+        if isinstance(row, dict)
+    ]
+    parsed_rows = [_row_signature(row) for row in parsed["quality_state"]["rows"]]
+    if seal_rows != parsed_rows:
+        return False
+    if [str(item) for item in (seal.get("sensors") or [])] != [str(item) for item in parsed["sensors"]]:
+        return False
+    if [str(item) for item in (seal.get("measured_dates") or [])] != measured:
+        return False
+    if (seal.get("observation_start") or "") != (measured[0] if measured else ""):
+        return False
+    if (seal.get("observation_end") or "") != (measured[-1] if measured else ""):
+        return False
+    if seal.get("station") != station or seal.get("parameter_code") != code or seal.get("statistic_id") != statistic:
+        return False
+    if seal.get("unit_name") != _canonical_unit(code):
+        return False
+    if seal.get("parameter_name") != PARAMETER_SPECS[code]["name"]:
+        return False
+    if (seal.get("timezone") or "") != "none_daily_calendar_date":
+        return False
+    if (seal.get("parser_version") or "") != PARSER_VERSION:
+        return False
+    return True
+
+
+def _recognized_body_support(body: bytes, seal: dict) -> bool | None:
+    """Return True/False for a USGS FeatureCollection, or None for an opaque body."""
+    stripped = body.lstrip()
+    if not stripped.startswith(b"{") and not stripped.startswith(b"["):
+        return None
+    try:
+        payload = json.loads(body)
+    except (UnicodeError, json.JSONDecodeError):
+        return None
+    if isinstance(payload, dict) and payload.get("type") == "FeatureCollection":
+        return _usgs_body_supports_seal(body, seal)
+    return None
+
+
+def _payload_mismatch(seal: dict, body: bytes) -> bool:
+    """Edited metadata is not evidence. A recognized body must carry the claims."""
+    support = _recognized_body_support(body, seal)
+    if support is False:
+        return True
+    stored = seal.get("scientific_binding_sha256") or ""
+    if support is True:
+        if stored and stored != _binding_digest(seal):
+            return True
+        return False
+    # Opaque bytes have no parser output. The seal-time digest is the binding.
+    # Deleting it, or editing a bound field without the original digest, fails.
+    # A parseable body above still rejects a digest that was recomputed to match
+    # an edited value the body does not contain.
+    return stored != _binding_digest(seal)
+
+
+def _agency_reasons(publication, revision, cutoff: datetime) -> tuple[list[str], str]:
+    """Classify supplied agency clocks. An empty clock stays unproven."""
     reasons: list[str] = []
-    if version.get("incomplete"):
-        _append(reasons, "incomplete_capture")
-    if version.get("hash_mismatch"):
-        _append(reasons, "hash_mismatch")
+    outcome = "unproven"
+    saw_parsed = False
+    for label, raw in (("publication", publication), ("revision", revision)):
+        if raw in (None, ""):
+            continue
+        kind, instant = classify_timestamp(raw)
+        if kind != _PARSED or instant is None:
+            outcome = "ambiguous"
+            _append(reasons, "ambiguous_agency_timestamp")
+            continue
+        if instant > cutoff:
+            if outcome != "ambiguous":
+                outcome = "after_cutoff"
+            _append(
+                reasons,
+                "agency_publication_after_cutoff" if label == "publication" else "agency_revision_after_cutoff",
+            )
+            continue
+        saw_parsed = True
+    if outcome == "unproven" and saw_parsed:
+        outcome = "at_or_before_cutoff"
+    return reasons, outcome
+
+
+def _chronology_reasons(version: dict, cutoff: datetime) -> tuple[list[str], datetime | None, datetime | None, str]:
+    reasons: list[str] = []
     response_kind, response_dt = classify_timestamp(version.get("response_completed_utc"))
     if response_kind == _MISSING:
         _append(reasons, "missing_response_timestamp")
@@ -428,6 +619,14 @@ def _blocking_reasons(version: dict, request: InputRequest, cutoff: datetime) ->
         archive_kind, archive_dt = classify_timestamp(version.get("local_archive_available_utc"))
     else:
         archive_kind, archive_dt = _MISSING, None
+    if (
+        response_kind == _PARSED
+        and archive_kind == _PARSED
+        and response_dt is not None
+        and archive_dt is not None
+        and archive_dt < response_dt
+    ):
+        _append(reasons, "contradictory_timestamps")
     if not recorded or archive_kind == _MISSING:
         if recorded and archive_kind == _MISSING:
             _append(reasons, "incomplete_capture")
@@ -436,6 +635,25 @@ def _blocking_reasons(version: dict, request: InputRequest, cutoff: datetime) ->
         _append(reasons, "ambiguous_timestamp")
     elif archive_dt is not None and archive_dt > cutoff:
         _append(reasons, "local_archive_available_after_cutoff")
+    agency, outcome = _agency_reasons(
+        version.get("agency_publication_time"),
+        version.get("agency_revision_time"),
+        cutoff,
+    )
+    for code in agency:
+        _append(reasons, code)
+    return reasons, response_dt, archive_dt, outcome
+
+
+def _blocking_reasons(version: dict, request: InputRequest, cutoff: datetime) -> tuple[list[str], datetime | None, datetime | None, str]:
+    reasons: list[str] = []
+    if version.get("incomplete"):
+        _append(reasons, "incomplete_capture")
+    if version.get("hash_mismatch"):
+        _append(reasons, "hash_mismatch")
+    clock_reasons, response_dt, archive_dt, agency_outcome = _chronology_reasons(version, cutoff)
+    for code in clock_reasons:
+        _append(reasons, code)
     if version.get("hash_reverified") is False:
         _append(reasons, "source_hash_not_reverified")
     for item in version.get("structural_reasons") or []:
@@ -467,7 +685,7 @@ def _blocking_reasons(version: dict, request: InputRequest, cutoff: datetime) ->
             _append(reasons, "sensor_mismatch")
     if not version.get("observation_end"):
         _append(reasons, "missing_observation_time")
-    return reasons, response_dt, archive_dt
+    return reasons, response_dt, archive_dt, agency_outcome
 
 
 def _is_stale(version: dict, cutoff: datetime, max_age: int | None) -> bool:
@@ -544,14 +762,16 @@ def select_inputs(
     if cutoff.tzinfo is None or cutoff.utcoffset() is None:
         raise SnapshotError("cutoff_timestamp_missing_or_ambiguous")
     cutoff = cutoff.astimezone(timezone.utc)
+    versions = [_reverify_indexed_body(version) for version in versions]
     decisions = []
     for request in requests:
         evaluated = []
         for version in versions:
             if not _matches_request(version, request):
                 continue
-            reasons, response_dt, archive_dt = _blocking_reasons(version, request, cutoff)
+            reasons, response_dt, archive_dt, agency_outcome = _blocking_reasons(version, request, cutoff)
             evaluated.append({
+                "agency_outcome": agency_outcome,
                 "archive_dt": archive_dt,
                 "reasons": reasons,
                 "response_dt": response_dt,
@@ -565,6 +785,7 @@ def select_inputs(
         decision = {
             "agency_publication_time": None,
             "agency_publication_time_used": False,
+            "agency_timestamp_outcome": "unproven",
             "approved_for_training": False,
             "candidates": [_candidate_public(item["version"], item["reasons"]) for item in evaluated],
             "cutoff": cutoff.isoformat(),
@@ -600,7 +821,24 @@ def select_inputs(
                 decision["reasons"] = ["conflicted_duplicate"]
                 decisions.append(decision)
                 continue
-            chosen = winners[0]["version"]
+            newer_blocked = [
+                item for item in evaluated
+                if item["reasons"] and item["archive_dt"] is not None and latest < item["archive_dt"] <= cutoff
+            ]
+            if newer_blocked:
+                summary: list[str] = []
+                for item in sorted(newer_blocked, key=lambda row: row["archive_dt"]):
+                    for code in item["reasons"]:
+                        _append(summary, code)
+                _append(summary, "older_version_selected_newer_ineligible")
+                decision["status"] = "unavailable"
+                decision["reason"] = "older_version_selected_newer_ineligible"
+                decision["reasons"] = summary
+                decision["agency_timestamp_outcome"] = _explicit_agency_outcome(newer_blocked)
+                decisions.append(decision)
+                continue
+            chosen_row = winners[0]
+            chosen = chosen_row["version"]
             stale = _is_stale(chosen, cutoff, max_observation_age_days)
             quality = chosen.get("quality_state")
             decision["status"] = "stale" if stale else "selected"
@@ -609,16 +847,82 @@ def select_inputs(
             decision["legitimate_zero"] = _legitimate_zero(quality)
             decision["local_archive_availability_verified"] = True
             decision["agency_publication_time"] = chosen.get("agency_publication_time")
+            decision["agency_timestamp_outcome"] = chosen_row["agency_outcome"]
             decision["selected"] = _selected_public(chosen)
             decision["usable_for_forecast_input"] = not stale
+            if chosen.get("_body_path"):
+                decision["_body_path"] = chosen["_body_path"]
             decisions.append(decision)
             continue
         primary = min(evaluated, key=_candidate_rank)
         decision["status"] = "unavailable"
         decision["reason"] = primary["reasons"][0]
         decision["reasons"] = list(primary["reasons"])
+        decision["agency_timestamp_outcome"] = primary["agency_outcome"]
         decisions.append(decision)
     return decisions
+
+
+def _explicit_agency_outcome(items: list[dict]) -> str:
+    outcomes = [item.get("agency_outcome") or "unproven" for item in items]
+    if "ambiguous" in outcomes:
+        return "ambiguous"
+    if "after_cutoff" in outcomes:
+        return "after_cutoff"
+    if "at_or_before_cutoff" in outcomes:
+        return "at_or_before_cutoff"
+    return "unproven"
+
+
+def _clock_view(seal: dict) -> dict:
+    return {
+        "agency_publication_time": seal.get("agency_publication_time"),
+        "agency_revision_time": seal.get("agency_revision_time"),
+        "local_archive_availability_recorded": bool(seal.get("local_archive_availability_recorded")),
+        "local_archive_available_utc": seal.get("local_archive_available_utc"),
+        "response_completed_utc": seal.get("response_completed_utc") or "",
+    }
+
+
+def _refresh_clocks(version: dict, seal: dict) -> dict:
+    revised = dict(version)
+    revised.update(_clock_view(seal))
+    return revised
+
+
+def _reverify_indexed_body(version: dict) -> dict:
+    """Read the body again and drop the indexed payload if those bytes moved.
+
+    A second hash of a different read is not accepted as the indexed payload.
+    Clock fields are refreshed from the seal so a rewritten archive time is
+    judged again. Scientific values are not replaced from that rewrite.
+    """
+    path = version.get("_body_path")
+    if not path:
+        return version
+    body_path = Path(path)
+    payload, digest, consistent = _verified_body(body_path)
+    indexed = version.get("_verified_sha256") or ""
+    recorded = version.get("source_sha256") or ""
+    seal_path = body_path.parent / "seal.json"
+    seal = _load_json(seal_path) if seal_path.is_file() else None
+    revised = _refresh_clocks(version, seal) if seal is not None else dict(version)
+    body_ok = consistent and payload is not None and bool(indexed) and digest == indexed and (not recorded or digest == recorded)
+    binding_ok = (
+        seal is not None
+        and payload is not None
+        and not _payload_mismatch(seal, payload)
+        and _binding_digest(seal) == _binding_digest(version)
+    )
+    if not body_ok or not binding_ok:
+        revised["hash_mismatch"] = True
+        revised["hash_reverified"] = False
+        revised["quality_state"] = None
+        revised["_verified_sha256"] = digest or ""
+        return revised
+    revised["hash_reverified"] = True
+    revised["_verified_sha256"] = digest
+    return revised
 
 
 # Earlier entries fail sooner. The reported reason is the candidate that got
@@ -646,6 +950,10 @@ _REASON_DEPTH = {
     "sensor_mismatch": 18,
     "sensor_not_sealed": 19,
     "missing_observation_time": 20,
+    "contradictory_timestamps": 21,
+    "ambiguous_agency_timestamp": 22,
+    "agency_publication_after_cutoff": 23,
+    "agency_revision_after_cutoff": 24,
 }
 
 
@@ -770,6 +1078,43 @@ def index_staging(staging: Path) -> list[dict]:
     return versions
 
 
+def _ingestion_clock_reasons(seal: dict) -> list[str]:
+    """Reject impossible clocks before a cutoff is known.
+
+    An empty agency time stays unproven. A supplied agency time that is naive
+    or unreadable is ambiguous here. Whether an aware agency time is after the
+    cutoff is decided at selection, because this function has no cutoff.
+    """
+    reasons: list[str] = []
+    response_kind, response_dt = classify_timestamp(seal.get("response_completed_utc"))
+    if response_kind == _MISSING:
+        _append(reasons, "missing_response_timestamp")
+    elif response_kind == _AMBIGUOUS:
+        _append(reasons, "ambiguous_timestamp")
+    recorded = bool(seal.get("local_archive_availability_recorded"))
+    if recorded:
+        archive_kind, archive_dt = classify_timestamp(seal.get("local_archive_available_utc"))
+        if archive_kind == _AMBIGUOUS:
+            _append(reasons, "ambiguous_timestamp")
+        elif archive_kind == _MISSING:
+            _append(reasons, "incomplete_capture")
+        if (
+            response_kind == _PARSED
+            and archive_kind == _PARSED
+            and response_dt is not None
+            and archive_dt is not None
+            and archive_dt < response_dt
+        ):
+            _append(reasons, "contradictory_timestamps")
+    for raw in (seal.get("agency_publication_time"), seal.get("agency_revision_time")):
+        if raw in (None, ""):
+            continue
+        kind, _instant = classify_timestamp(raw)
+        if kind != _PARSED:
+            _append(reasons, "ambiguous_agency_timestamp")
+    return reasons
+
+
 def _version_from_capture_dir(directory: Path) -> dict:
     seal_path = directory / "seal.json"
     body_path = directory / "body.bin"
@@ -789,14 +1134,39 @@ def _version_from_capture_dir(directory: Path) -> dict:
             statistic_id=identified.get("statistic_id") or "",
             statistic_name=identified.get("statistic_name") or "",
         )
-    actual = sha256_file(body_path)
+    payload, actual, consistent = _verified_body(body_path)
+    if not consistent or payload is None:
+        return _empty_version(
+            domain=seal.get("domain") or "",
+            family=seal.get("family") or "",
+            hash_mismatch=True,
+            hash_reverified=False,
+            origin="sealed_synthetic" if seal.get("synthetic") else "sealed",
+            parameter_code=seal.get("parameter_code") or "",
+            parameter_name=seal.get("parameter_name") or "",
+            source_label=label,
+            source_sha256=seal.get("source_sha256") or "",
+            station=seal.get("station") or "",
+            statistic_id=seal.get("statistic_id") or "",
+            statistic_name=seal.get("statistic_name") or "",
+            structural_reasons=["source_hash_not_reverified"],
+            _body_path=str(body_path),
+            _verified_sha256="",
+        )
     quality = seal.get("quality_state")
     derived = sha256_bytes(canonical(quality)) if isinstance(quality, dict) else ""
     identity = _seal_identity(seal)
-    hash_mismatch = actual != seal.get("source_sha256") or derived != seal.get("derived_input_sha256")
+    hash_mismatch = (
+        actual != seal.get("source_sha256")
+        or derived != seal.get("derived_input_sha256")
+        or _payload_mismatch(seal, payload)
+    )
     identity_broken = seal.get("capture_id") != _capture_id(identity) or directory.name != seal.get("capture_id")
     sensors = seal.get("sensors") if isinstance(seal.get("sensors"), list) else []
     measured = seal.get("measured_dates") if isinstance(seal.get("measured_dates"), list) else []
+    structural: list[str] = ["statistic_not_sealed_separately"] if seal.get("multi_parameter") else []
+    for code in _ingestion_clock_reasons(seal):
+        _append(structural, code)
     return _empty_version(
         agency_publication_time=seal.get("agency_publication_time"),
         agency_revision_time=seal.get("agency_revision_time"),
@@ -804,6 +1174,7 @@ def _version_from_capture_dir(directory: Path) -> dict:
         domain=seal.get("domain") or "",
         family=seal.get("family") or "",
         hash_mismatch=hash_mismatch,
+        hash_reverified=True,
         header_date=seal.get("header_date") or "",
         header_last_modified=seal.get("header_last_modified") or "",
         incomplete=identity_broken,
@@ -826,11 +1197,13 @@ def _version_from_capture_dir(directory: Path) -> dict:
         station=seal.get("station") or "",
         statistic_id=seal.get("statistic_id") or "",
         statistic_name=seal.get("statistic_name") or "",
-        structural_reasons=["statistic_not_sealed_separately"] if seal.get("multi_parameter") else [],
+        structural_reasons=structural,
         synthetic=bool(seal.get("synthetic")),
         timezone=seal.get("timezone") or "",
         unit_name=seal.get("unit_name") or "",
         multi_parameter=bool(seal.get("multi_parameter")),
+        _body_path=str(body_path),
+        _verified_sha256=actual,
     )
 
 
@@ -944,6 +1317,8 @@ def seal_version(
         "unit_name": unit_name,
         "usgs_last_modified_is_agency_publication_time": False,
     }
+    seal["seal_contract"] = BINDING_CONTRACT
+    seal["scientific_binding_sha256"] = _binding_digest(seal)
     dest = Path(staging) / "captures" / capture_id
     # Body bytes use the shared no-replace helper inside the private partial
     # directory. Publication of the directory itself is the atomic rename.
@@ -1464,6 +1839,89 @@ def run_directory(
     return Path(output_root) / sha256_bytes(canonical(identity))
 
 
+def _without_private(decision: dict) -> dict:
+    return {key: value for key, value in decision.items() if not str(key).startswith("_")}
+
+
+def _selection_record(decision: dict) -> dict:
+    """Scientific fields the manifest would publish for this decision."""
+    selected = decision.get("selected") or {}
+    quality = selected.get("quality_state")
+    return {
+        "measured_dates": selected.get("measured_dates") or [],
+        "observation_end": selected.get("observation_end") or "",
+        "observation_start": selected.get("observation_start") or "",
+        "parameter_code": decision.get("parameter_code") or "",
+        "parameter_name": decision.get("parameter_name") or "",
+        "parser_version": selected.get("parser_version") or "",
+        "quality_state": quality if isinstance(quality, dict) else {},
+        "sensors": selected.get("sensors") or [],
+        "station": decision.get("station") or "",
+        "statistic_id": decision.get("statistic_id") or "",
+        "timezone": decision.get("timezone") or "",
+        "unit_name": decision.get("unit_name") or "",
+    }
+
+
+def _unavailable_publication(
+    decision: dict,
+    reason: str,
+    reasons: list[str] | None = None,
+    outcome: str | None = None,
+) -> dict:
+    public = _without_private(decision)
+    public["status"] = "unavailable"
+    public["reason"] = reason
+    public["reasons"] = list(reasons) if reasons is not None else [reason]
+    public["selected"] = None
+    public["usable_for_forecast_input"] = False
+    public["legitimate_zero"] = False
+    public["local_archive_availability_verified"] = False
+    if outcome:
+        public["agency_timestamp_outcome"] = outcome
+    return public
+
+
+def _prepare_publication(decisions: list[dict], cutoff: datetime) -> list[dict]:
+    """Publish the bytes that were just read, or publish no selected value.
+
+    The caller's decision objects are not modified. A body that changed since
+    selection is not described with the old hash or the old numeric value.
+    """
+    prepared = []
+    for decision in decisions:
+        if decision.get("selected") is None:
+            prepared.append(_without_private(decision))
+            continue
+        path_text = decision.get("_body_path")
+        if not path_text:
+            prepared.append(_unavailable_publication(decision, "source_hash_not_reverified"))
+            continue
+        body_path = Path(path_text)
+        payload, digest, consistent = _verified_body(body_path)
+        recorded = (decision.get("selected") or {}).get("source_sha256") or ""
+        seal = _load_json(body_path.parent / "seal.json")
+        body_ok = consistent and payload is not None and bool(recorded) and digest == recorded
+        seal_ok = (
+            body_ok
+            and seal is not None
+            and seal.get("source_sha256") == recorded
+            and not _payload_mismatch(seal, payload)
+            and _binding_digest(seal) == _binding_digest(_selection_record(decision))
+        )
+        if not body_ok or not seal_ok:
+            prepared.append(_unavailable_publication(decision, "hash_mismatch"))
+            continue
+        clock_reasons, _response_dt, _archive_dt, outcome = _chronology_reasons(_clock_view(seal), cutoff)
+        if clock_reasons:
+            prepared.append(_unavailable_publication(decision, clock_reasons[0], clock_reasons, outcome))
+            continue
+        public = _without_private(decision)
+        public["agency_timestamp_outcome"] = outcome or public.get("agency_timestamp_outcome") or "unproven"
+        prepared.append(public)
+    return prepared
+
+
 def publish_snapshot(
     output_root: Path,
     decisions: list[dict],
@@ -1474,8 +1932,12 @@ def publish_snapshot(
     max_observation_age_days: int | None = None,
     absence_markers: list[dict] | None = None,
 ) -> dict:
+    if cutoff.tzinfo is None or cutoff.utcoffset() is None:
+        raise SnapshotError("cutoff_timestamp_missing_or_ambiguous")
+    cutoff = cutoff.astimezone(timezone.utc)
+    visible = _prepare_publication(decisions, cutoff)
     manifest = build_manifest(
-        decisions,
+        visible,
         cutoff=cutoff,
         requests=requests,
         label=label,
@@ -1491,11 +1953,11 @@ def publish_snapshot(
     )
     result = publish_tree(dest, snapshot_files(manifest))
     result["run_id"] = dest.name
-    result["selected"] = sum(1 for item in decisions if item["status"] == "selected")
-    result["unavailable"] = sum(1 for item in decisions if item["status"] == "unavailable")
-    result["missing"] = sum(1 for item in decisions if item["status"] == "missing")
-    result["conflicted"] = sum(1 for item in decisions if item["status"] == "conflicted")
-    result["stale"] = sum(1 for item in decisions if item["status"] == "stale")
+    result["selected"] = sum(1 for item in visible if item["status"] == "selected")
+    result["unavailable"] = sum(1 for item in visible if item["status"] == "unavailable")
+    result["missing"] = sum(1 for item in visible if item["status"] == "missing")
+    result["conflicted"] = sum(1 for item in visible if item["status"] == "conflicted")
+    result["stale"] = sum(1 for item in visible if item["status"] == "stale")
     return result
 
 
@@ -1560,7 +2022,7 @@ def demonstrate(
             raise SnapshotError(published["action"])
         sections.append({
             "cutoff": cutoff.isoformat(),
-            "inputs": decisions,
+            "inputs": [_without_private(item) for item in decisions],
             "label": label,
             "run_id": published["run_id"],
         })
