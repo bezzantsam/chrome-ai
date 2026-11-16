@@ -1,0 +1,133 @@
+{
+  "agency_publication_time": null,
+  "agency_revision_time": null,
+  "approved_for_training": false,
+  "capture_id": "d0dfc99c97f29eb767fca9a1f106ebdc31ad14cc3786232a0bd94e23eb1c5beb",
+  "derived_input_sha256": "bac006544eefa0a277c944ab6cf8688c2de3811b915c67d1d0f5b092d7260184",
+  "domain": "river",
+  "family": "usgs",
+  "forecast_time_availability_verified": false,
+  "header_date": "Sun, 15 Nov 2026 20:16:57 GMT",
+  "header_last_modified": "",
+  "header_last_modified_is_agency_publication_time": false,
+  "local_archive_availability_recorded": true,
+  "local_archive_available_utc": "2026-11-15T20:16:57.388373+00:00",
+  "measured_dates": [
+    "2026-11-01",
+    "2026-11-02",
+    "2026-11-03",
+    "2026-11-04",
+    "2026-11-05",
+    "2026-11-06",
+    "2026-11-07"
+  ],
+  "multi_parameter": false,
+  "observation_end": "2026-11-07",
+  "observation_start": "2026-11-01",
+  "observation_time_basis": "usgs_daily_calendar_date",
+  "parameter_code": "00060",
+  "parameter_name": "discharge",
+  "parser_version": "environment-recovery/1",
+  "quality_state": {
+    "agency_publication_time": null,
+    "note": "usgs_last_modified_is_not_an_agency_publication_time",
+    "parser_version": "environment-recovery/1",
+    "rows": [
+      {
+        "approval_status": "Provisional",
+        "date": "2026-11-01",
+        "exclusion_reason": "",
+        "qualifier": "",
+        "record_status": "provisional",
+        "time_series_id": "8224e9a9fa514fa88b7099fd0633ec28",
+        "unit_name": "cubic_feet_per_second",
+        "usgs_last_modified": "2026-11-02T10:06:34.885312+00:00",
+        "value": "109000"
+      },
+      {
+        "approval_status": "Provisional",
+        "date": "2026-11-02",
+        "exclusion_reason": "",
+        "qualifier": "",
+        "record_status": "provisional",
+        "time_series_id": "8224e9a9fa514fa88b7099fd0633ec28",
+        "unit_name": "cubic_feet_per_second",
+        "usgs_last_modified": "2026-11-03T10:06:49.896863+00:00",
+        "value": "117000"
+      },
+      {
+        "approval_status": "Provisional",
+        "date": "2026-11-03",
+        "exclusion_reason": "",
+        "qualifier": "",
+        "record_status": "provisional",
+        "time_series_id": "8224e9a9fa514fa88b7099fd0633ec28",
+        "unit_name": "cubic_feet_per_second",
+        "usgs_last_modified": "2026-11-04T10:07:05.499930+00:00",
+        "value": "115000"
+      },
+      {
+        "approval_status": "Provisional",
+        "date": "2026-11-04",
+        "exclusion_reason": "",
+        "qualifier": "",
+        "record_status": "provisional",
+        "time_series_id": "8224e9a9fa514fa88b7099fd0633ec28",
+        "unit_name": "cubic_feet_per_second",
+        "usgs_last_modified": "2026-11-05T10:06:50.927332+00:00",
+        "value": "123000"
+      },
+      {
+        "approval_status": "Provisional",
+        "date": "2026-11-05",
+        "exclusion_reason": "",
+        "qualifier": "",
+        "record_status": "provisional",
+        "time_series_id": "8224e9a9fa514fa88b7099fd0633ec28",
+        "unit_name": "cubic_feet_per_second",
+        "usgs_last_modified": "2026-11-06T10:06:55.959377+00:00",
+        "value": "140000"
+      },
+      {
+        "approval_status": "Provisional",
+        "date": "2026-11-06",
+        "exclusion_reason": "",
+        "qualifier": "",
+        "record_status": "provisional",
+        "time_series_id": "8224e9a9fa514fa88b7099fd0633ec28",
+        "unit_name": "cubic_feet_per_second",
+        "usgs_last_modified": "2026-11-07T10:06:58.671246+00:00",
+        "value": "145000"
+      },
+      {
+        "approval_status": "Provisional",
+        "date": "2026-11-07",
+        "exclusion_reason": "",
+        "qualifier": "",
+        "record_status": "provisional",
+        "time_series_id": "8224e9a9fa514fa88b7099fd0633ec28",
+        "unit_name": "cubic_feet_per_second",
+        "usgs_last_modified": "2026-11-08T10:07:10.646009+00:00",
+        "value": "140000"
+      }
+    ]
+  },
+  "request_start_recorded": false,
+  "request_started_utc": null,
+  "response_completed_utc": "2026-11-15T20:16:57.377094+00:00",
+  "schema": "environment-vintage-capture/1",
+  "sensors": [
+    "8224e9a9fa514fa88b7099fd0633ec28"
+  ],
+  "snapshot_version": "environment-vintage-snapshot/1",
+  "source_bytes": 6308,
+  "source_sha256": "6ec2b6604de12519c0d108864977ad2038fa95212d1cba05911b7512c498366b",
+  "source_url": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/daily/items?monitoring_location_id=USGS-14246900&parameter_code=00060&statistic_id=00003&datetime=2026-11-01%2F2026-11-07&limit=10000&f=json",
+  "station": "USGS-14246900",
+  "statistic_id": "00003",
+  "statistic_name": "daily_mean",
+  "synthetic": false,
+  "timezone": "none_daily_calendar_date",
+  "unit_name": "cubic_feet_per_second",
+  "usgs_last_modified_is_agency_publication_time": false
+}

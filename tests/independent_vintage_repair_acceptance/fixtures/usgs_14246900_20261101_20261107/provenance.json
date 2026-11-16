@@ -1,0 +1,15 @@
+{
+  "body_file": "body.bin",
+  "body_sha256": "6ec2b6604de12519c0d108864977ad2038fa95212d1cba05911b7512c498366b",
+  "bytes_transformed": false,
+  "capture_id": "d0dfc99c97f29eb767fca9a1f106ebdc31ad14cc3786232a0bd94e23eb1c5beb",
+  "capture_times_altered": false,
+  "credentials_present": false,
+  "fields_removed": [],
+  "label": "test fixture copied from an earlier local capture; not a new live retrieval",
+  "machine_specific_paths_present": false,
+  "scientific_payload_altered": false,
+  "seal_file": "seal.json",
+  "seal_sha256": "23c44e9e0b4425dae82f370da3952f0f0d11328b0d00141b48222dd14b2cbefd",
+  "source_sha256": "6ec2b6604de12519c0d108864977ad2038fa95212d1cba05911b7512c498366b"
+}
