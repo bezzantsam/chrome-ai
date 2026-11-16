@@ -1,0 +1,106 @@
+{
+  "approved_for_modeling": false,
+  "approved_for_training": false,
+  "astoria_sensor": {
+    "dcp": 1,
+    "elevation_ft_relative_to_datum": -13.712947,
+    "message": "2026-10-08 23:00:00&Suspect Data - Data failed to meet QC standards - under review.",
+    "refdatum": "MLLW",
+    "sensor_id": "E1",
+    "station": "9439040",
+    "status": 0
+  },
+  "catch_correlation_used": false,
+  "current_disablement_does_not_reject_2014_through_august_2026": true,
+  "gap_does_not_authorize_another_station": "A CO-OPS response that contains no Astoria rows, and an Astoria hour rejected by the X,N,R flags, both stay null. Longview is upstream and its sensor depth is different. Those missing days are not filled from Longview, from the USGS river gauge, or from an offshore buoy.",
+  "historical_publication_availability": "unproven_historical_vintage",
+  "longview_sensor": {
+    "dcp": 1,
+    "elevation_ft_relative_to_datum": -7.844488,
+    "message": "",
+    "refdatum": "MLLW",
+    "sensor_id": "E1",
+    "station": "9440422",
+    "status": 1
+  },
+  "measurement": "estuary_water_temperature",
+  "rejected_periods": [
+    {
+      "end": "2014-05-14",
+      "reason_code": "documented_sensor_drift",
+      "start": "2007-11-01"
+    },
+    {
+      "end": "2017-02-08",
+      "reason_code": "documented_manual_qc_rejection",
+      "start": "2017-01-10"
+    },
+    {
+      "end": "2017-12-02",
+      "reason_code": "documented_manual_qc_rejection",
+      "start": "2017-12-01"
+    }
+  ],
+  "selected_name": "Astoria",
+  "selected_station": "9439040",
+  "selection": {
+    "box": {
+      "lat_max": 46.5,
+      "lat_min": 45.6,
+      "lon_max": -122.4,
+      "lon_min": -124.2,
+      "purpose": "Columbia mouth through Longview"
+    },
+    "compared_not_selected": [
+      {
+        "affiliations": "PORTS,NWLON,Hydro,NWLORTS",
+        "lat": 46.1061,
+        "lng": -122.9542,
+        "name": "Longview",
+        "portscode": "cr",
+        "state": "WA",
+        "station": "9440422"
+      }
+    ],
+    "longview_observations_downloaded": false,
+    "observations_downloaded_for": [
+      "9439040"
+    ],
+    "other_stations_inside_box": [],
+    "selected_station": {
+      "affiliations": "NWLORTS,NWLON",
+      "lat": 46.207306,
+      "lng": -123.7683,
+      "name": "Astoria",
+      "portscode": "cr",
+      "state": "OR",
+      "station": "9439040"
+    },
+    "selection_rule": "Official CO-OPS water-temperature stations inside the lower Columbia box. Astoria is the estuary tide station at the river mouth. Longview is upstream and is not spliced into the Astoria series. Catch is not used.",
+    "stations_inside_box": [
+      {
+        "affiliations": "NWLORTS,NWLON",
+        "lat": 46.207306,
+        "lng": -123.7683,
+        "name": "Astoria",
+        "portscode": "cr",
+        "state": "OR",
+        "station": "9439040"
+      },
+      {
+        "affiliations": "PORTS,NWLON,Hydro,NWLORTS",
+        "lat": 46.1061,
+        "lng": -122.9542,
+        "name": "Longview",
+        "portscode": "cr",
+        "state": "WA",
+        "station": "9440422"
+      }
+    ],
+    "stations_spliced": false
+  },
+  "table_version": "estuary-temperature-feature-table/1",
+  "why_astoria": "9439040 is the CO-OPS NWLON and Lower Columbia River PORTS tide station at 46.207306 N, 123.7683 W. Current metadata places water-temperature sensor E1 13.712947 ft below MLLW. That is estuary water at the river mouth.",
+  "why_not_a_third_station": "The CO-OPS water-temperature station list has two stations inside the lower Columbia box used here: Astoria and Longview. Offshore buoys and the USGS river gauge are different measurements and stay in their own series.",
+  "why_not_longview": "9440422 is an official CO-OPS water-temperature station at 46.1061 N, 122.9542 W. Its E1 sensor is 7.844488 ft below MLLW and its status was enabled at retrieval. It is upstream of Astoria. Its water is not the Astoria estuary series, so none of its observations were downloaded or spliced."
+}

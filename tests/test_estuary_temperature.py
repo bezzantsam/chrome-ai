@@ -202,11 +202,14 @@ def test_dissemination_disablement_does_not_fill_october_2026():
         requested_units="metric",
         provenance=PROVENANCE,
     ))
+    # Stored hours on 2026-10-09 are after both readings of the unzoned wall
+    # time, so the conservative policy nulls them. An empty calendar is different:
+    # no sample was rejected, and the unzoned notice does not prove the cause.
     assert daily.iloc[0]["reason_code"] == "dissemination_disabled"
     assert pd.isna(daily.iloc[0]["value"])
     target = date(2026, 10, 17)
     feature = features_from_daily(pd.DataFrame(columns=daily.columns), [target]).iloc[0]
-    assert feature["reason_code"] == "dissemination_disabled"
+    assert feature["reason_code"] == "internal_gap"
     assert pd.isna(feature["value"])
 
 
@@ -279,14 +282,18 @@ def test_api_no_data_message_stays_null_and_does_not_erase_stored_samples():
 
 
 def test_disable_day_with_short_accepted_hours_stays_null():
+    # The previous assertion expected dissemination_disabled. Those 16 hours
+    # end at 15:00 PDT, before both readings of the unzoned 23:00 message, so
+    # the null comes from the coverage rule.
     day = date(2026, 10, 8)
     daily = daily_from_samples(samples_from_payload(
         _payload(_complete_day(day, "17.0", hours=range(16))),
         requested_units="metric",
         provenance=PROVENANCE,
     ))
-    assert daily.iloc[0]["reason_code"] == "dissemination_disabled"
+    assert daily.iloc[0]["reason_code"] == "incomplete_day"
     assert pd.isna(daily.iloc[0]["value"])
+    assert int(daily.iloc[0]["distinct_local_hours"]) == 16
 
 
 def test_committed_estuary_audit_is_retrospective_and_has_no_cutoff_leakage():
@@ -414,9 +421,73 @@ def test_committed_estuary_audit_is_retrospective_and_has_no_cutoff_leakage():
     september = daily.loc[daily["observation_date"].eq("2026-09-04")].iloc[0]
     assert september["reason_code"] == "observed"
     assert september["quality_flag"] == "publication_unproven"
-    disabled = daily.loc[daily["observation_date"].eq("2026-10-08")].iloc[0]
-    assert disabled["reason_code"] == "dissemination_disabled"
-    assert pd.isna(disabled["value"])
+    # Predecessor 2026-10-08 is still labeled dissemination_disabled in the
+    # hash-locked baseline. That label is the defect. The repaired row is
+    # incomplete, and the value in both files stays null.
+    predecessor_october = daily.loc[daily["observation_date"].eq("2026-10-08")].iloc[0]
+    assert pd.isna(predecessor_october["value"])
+    revised = pd.read_csv(root / "estuary_temperature_quality_revision" / "2" / "estuary_temperature_daily.csv")
+    repaired = revised.loc[revised["observation_date"].eq("2026-10-08")].iloc[0]
+    assert repaired["reason_code"] == "incomplete_day"
+    assert pd.isna(repaired["value"])
+    assert int(repaired["distinct_local_hours"]) == 16
+
+
+def test_quality_revision_repairs_reasons_without_changing_august_features():
+    """The predecessor tables stay byte-for-byte. August equality is recomputed."""
+    root = Path(__file__).resolve().parents[1] / "research_results"
+    revision = root / "estuary_temperature_quality_revision" / "2"
+    manifest = json.loads((revision / "before_after.json").read_text())
+    assert manifest["august_feature_values_unchanged"] is True
+    assert manifest["august_feature_eligibility_unchanged"] is True
+    assert manifest["august_feature_reasons_unchanged"] is True
+    assert manifest["corrected_table_version"] == "estuary-temperature-feature-table/1"
+    before = pd.read_csv(root / "estuary_temperature_feature_table.csv")
+    after = pd.read_csv(revision / "estuary_temperature_feature_table.csv")
+    assert list(before["target_date"]) == list(after["target_date"])
+    value_changes = []
+    reason_changes = []
+    eligibility_changes = []
+    for old, new in zip(before.itertuples(index=False), after.itertuples(index=False)):
+        old_text = "" if pd.isna(old.value) else str(old.value)
+        new_text = "" if pd.isna(new.value) else str(new.value)
+        if old_text != new_text and not (
+            old_text and new_text and abs(float(old_text) - float(new_text)) <= 1e-9
+        ):
+            value_changes.append(old.target_date)
+        if old.reason_code != new.reason_code:
+            reason_changes.append(old.target_date)
+        old_eligible = str(old.eligible_for_retrospective_research).strip().lower() == "true"
+        new_eligible = str(new.eligible_for_retrospective_research).strip().lower() == "true"
+        if old_eligible != new_eligible:
+            eligibility_changes.append(old.target_date)
+    assert value_changes == []
+    assert reason_changes == []
+    assert eligibility_changes == []
+    def _eligible_count(frame: pd.DataFrame) -> int:
+        return int(frame["eligible_for_retrospective_research"].map(
+            lambda value: str(value).strip().lower() == "true"
+        ).sum())
+    assert _eligible_count(before) == 310
+    assert _eligible_count(after) == 310
+    revised_daily = pd.read_csv(revision / "estuary_temperature_daily.csv")
+    june = revised_daily.loc[revised_daily["observation_date"].eq("2026-06-30")].iloc[0]
+    assert june["reason_code"] == "qc_excluded_partial_day_inside_api_no_data_response"
+    assert "api_reported_no_data" in june["reason_detail"]
+    assert "qc_excluded" in june["reason_detail"]
+    assert pd.isna(june["value"])
+    october = revised_daily.loc[revised_daily["observation_date"].eq("2026-10-08")].iloc[0]
+    assert october["reason_code"] == "incomplete_day"
+    assert pd.isna(october["value"])
+    later = revised_daily.loc[revised_daily["observation_date"].eq("2026-10-09")].iloc[0]
+    assert later["reason_code"] == "internal_gap"
+    assert "unzoned_sensor_notice_does_not_establish_this_absence" in later["reason_detail"]
+    assert pd.isna(later["value"])
+    report = json.loads((revision / "estuary_temperature_eligibility.json").read_text())
+    assert report["table_version"] == "estuary-temperature-feature-table/1"
+    assert "dissemination_disabled_at_utc" not in report["schema"]
+    assert report["schema"]["notice_timezone_policy"]["status"] == "unproven"
+    assert report["schema"]["notice_timezone_policy"]["timestamp_has_explicit_offset"] is False
 
 
 def _span(start: date, end: date) -> dict:

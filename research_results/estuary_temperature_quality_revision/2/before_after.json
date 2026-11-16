@@ -1,0 +1,424 @@
+{
+  "archive_fingerprint_sha256": "376f2f985d69bcf6e111cda0078e5f4f187d981c8e38a90e9c8ae0af3d3ca4b4",
+  "august_feature_eligibility_changes": [],
+  "august_feature_eligibility_unchanged": true,
+  "august_feature_reason_changes": [],
+  "august_feature_reasons_unchanged": true,
+  "august_feature_value_changes": [],
+  "august_feature_values_unchanged": true,
+  "capture_file_count": 97,
+  "capture_fingerprint_sha256": "c08b8bcb7331ead448db33fd182f63badf7a7be6abd709522a634d071426aab2",
+  "corrected_outputs": {
+    "daily": {
+      "action": "created",
+      "bytes": 2387716,
+      "path": "/Users/sambezzant/chrome-ai-estuary-quality-repair/research_results/estuary_temperature_quality_revision/2/estuary_temperature_daily.csv",
+      "sha256": "ab6a96a50308108aeaef3ae20078d19f39e619ca9651783a197c6cc50240810d"
+    },
+    "report": {
+      "action": "created",
+      "bytes": 64667,
+      "path": "/Users/sambezzant/chrome-ai-estuary-quality-repair/research_results/estuary_temperature_quality_revision/2/estuary_temperature_eligibility.json",
+      "sha256": "0214d40c0ec01be9465ecaa79fe80cecea65fd44bde11a37ab4c0fd7bb764b1a"
+    },
+    "schema": {
+      "action": "created",
+      "bytes": 4716,
+      "path": "/Users/sambezzant/chrome-ai-estuary-quality-repair/research_results/estuary_temperature_quality_revision/2/estuary_temperature_schema.json",
+      "sha256": "1ef5dbce3d6f4a54c9aa9347019ec41b3a14dbe61d9a65d2dd86f29d669534a1"
+    },
+    "selection": {
+      "action": "created",
+      "bytes": 3975,
+      "path": "/Users/sambezzant/chrome-ai-estuary-quality-repair/research_results/estuary_temperature_quality_revision/2/estuary_temperature_source_selection.json",
+      "sha256": "79c5bc3c7652fe8763c695285935ffd41f1f9c0acaf5dcec890a8efde2a8816e"
+    },
+    "table": {
+      "action": "created",
+      "bytes": 474252,
+      "path": "/Users/sambezzant/chrome-ai-estuary-quality-repair/research_results/estuary_temperature_quality_revision/2/estuary_temperature_feature_table.csv",
+      "sha256": "2b4d2e676a9d23d622557e75535de6536e43ad98efc8440f69080e58af77e285"
+    }
+  },
+  "corrected_table_version": "estuary-temperature-feature-table/1",
+  "daily_classification_changes": [
+    {
+      "after_detail": "qc_excluded stored hours; api_reported_no_data covers GMT 2026-06-30",
+      "after_reason": "qc_excluded_partial_day_inside_api_no_data_response",
+      "after_value": "",
+      "before_detail": "qc_excluded",
+      "before_reason": "qc_excluded",
+      "before_value": "",
+      "observation_date": "2026-06-30"
+    },
+    {
+      "after_detail": "fewer_than_18_local_hours_or_shorter_than_17_hours",
+      "after_reason": "incomplete_day",
+      "after_value": "",
+      "before_detail": "notice_timestamp_falls_inside_the_pacific_day_and_accepted_hours_are_short",
+      "before_reason": "dissemination_disabled",
+      "before_value": "",
+      "observation_date": "2026-10-08"
+    },
+    {
+      "after_detail": "no_hourly_sample_inside_requested_span;unzoned_sensor_notice_does_not_establish_this_absence",
+      "after_reason": "internal_gap",
+      "after_value": "",
+      "before_detail": "no_samples_after_the_sensor_notice",
+      "before_reason": "dissemination_disabled",
+      "before_value": "",
+      "observation_date": "2026-10-09"
+    },
+    {
+      "after_detail": "no_hourly_sample_inside_requested_span;unzoned_sensor_notice_does_not_establish_this_absence",
+      "after_reason": "internal_gap",
+      "after_value": "",
+      "before_detail": "no_samples_after_the_sensor_notice",
+      "before_reason": "dissemination_disabled",
+      "before_value": "",
+      "observation_date": "2026-10-10"
+    },
+    {
+      "after_detail": "no_hourly_sample_inside_requested_span;unzoned_sensor_notice_does_not_establish_this_absence",
+      "after_reason": "internal_gap",
+      "after_value": "",
+      "before_detail": "no_samples_after_the_sensor_notice",
+      "before_reason": "dissemination_disabled",
+      "before_value": "",
+      "observation_date": "2026-10-11"
+    },
+    {
+      "after_detail": "no_hourly_sample_inside_requested_span;unzoned_sensor_notice_does_not_establish_this_absence",
+      "after_reason": "internal_gap",
+      "after_value": "",
+      "before_detail": "no_samples_after_the_sensor_notice",
+      "before_reason": "dissemination_disabled",
+      "before_value": "",
+      "observation_date": "2026-10-12"
+    },
+    {
+      "after_detail": "no_hourly_sample_inside_requested_span;unzoned_sensor_notice_does_not_establish_this_absence",
+      "after_reason": "internal_gap",
+      "after_value": "",
+      "before_detail": "no_samples_after_the_sensor_notice",
+      "before_reason": "dissemination_disabled",
+      "before_value": "",
+      "observation_date": "2026-10-13"
+    },
+    {
+      "after_detail": "no_hourly_sample_inside_requested_span;unzoned_sensor_notice_does_not_establish_this_absence",
+      "after_reason": "internal_gap",
+      "after_value": "",
+      "before_detail": "no_samples_after_the_sensor_notice",
+      "before_reason": "dissemination_disabled",
+      "before_value": "",
+      "observation_date": "2026-10-14"
+    },
+    {
+      "after_detail": "no_hourly_sample_inside_requested_span;unzoned_sensor_notice_does_not_establish_this_absence",
+      "after_reason": "internal_gap",
+      "after_value": "",
+      "before_detail": "no_samples_after_the_sensor_notice",
+      "before_reason": "dissemination_disabled",
+      "before_value": "",
+      "observation_date": "2026-10-15"
+    },
+    {
+      "after_detail": "no_hourly_sample_inside_requested_span;unzoned_sensor_notice_does_not_establish_this_absence",
+      "after_reason": "internal_gap",
+      "after_value": "",
+      "before_detail": "no_samples_after_the_sensor_notice",
+      "before_reason": "dissemination_disabled",
+      "before_value": "",
+      "observation_date": "2026-10-16"
+    },
+    {
+      "after_detail": "no_hourly_sample_inside_requested_span;unzoned_sensor_notice_does_not_establish_this_absence",
+      "after_reason": "internal_gap",
+      "after_value": "",
+      "before_detail": "no_samples_after_the_sensor_notice",
+      "before_reason": "dissemination_disabled",
+      "before_value": "",
+      "observation_date": "2026-10-17"
+    },
+    {
+      "after_detail": "no_hourly_sample_inside_requested_span;unzoned_sensor_notice_does_not_establish_this_absence",
+      "after_reason": "internal_gap",
+      "after_value": "",
+      "before_detail": "no_samples_after_the_sensor_notice",
+      "before_reason": "dissemination_disabled",
+      "before_value": "",
+      "observation_date": "2026-10-18"
+    },
+    {
+      "after_detail": "no_hourly_sample_inside_requested_span;unzoned_sensor_notice_does_not_establish_this_absence",
+      "after_reason": "internal_gap",
+      "after_value": "",
+      "before_detail": "no_samples_after_the_sensor_notice",
+      "before_reason": "dissemination_disabled",
+      "before_value": "",
+      "observation_date": "2026-10-19"
+    },
+    {
+      "after_detail": "no_hourly_sample_inside_requested_span;unzoned_sensor_notice_does_not_establish_this_absence",
+      "after_reason": "internal_gap",
+      "after_value": "",
+      "before_detail": "no_samples_after_the_sensor_notice",
+      "before_reason": "dissemination_disabled",
+      "before_value": "",
+      "observation_date": "2026-10-20"
+    },
+    {
+      "after_detail": "no_hourly_sample_inside_requested_span;unzoned_sensor_notice_does_not_establish_this_absence",
+      "after_reason": "internal_gap",
+      "after_value": "",
+      "before_detail": "no_samples_after_the_sensor_notice",
+      "before_reason": "dissemination_disabled",
+      "before_value": "",
+      "observation_date": "2026-10-21"
+    },
+    {
+      "after_detail": "no_hourly_sample_inside_requested_span;unzoned_sensor_notice_does_not_establish_this_absence",
+      "after_reason": "internal_gap",
+      "after_value": "",
+      "before_detail": "no_samples_after_the_sensor_notice",
+      "before_reason": "dissemination_disabled",
+      "before_value": "",
+      "observation_date": "2026-10-22"
+    },
+    {
+      "after_detail": "no_hourly_sample_inside_requested_span;unzoned_sensor_notice_does_not_establish_this_absence",
+      "after_reason": "internal_gap",
+      "after_value": "",
+      "before_detail": "no_samples_after_the_sensor_notice",
+      "before_reason": "dissemination_disabled",
+      "before_value": "",
+      "observation_date": "2026-10-23"
+    },
+    {
+      "after_detail": "no_hourly_sample_inside_requested_span;unzoned_sensor_notice_does_not_establish_this_absence",
+      "after_reason": "internal_gap",
+      "after_value": "",
+      "before_detail": "no_samples_after_the_sensor_notice",
+      "before_reason": "dissemination_disabled",
+      "before_value": "",
+      "observation_date": "2026-10-24"
+    },
+    {
+      "after_detail": "no_hourly_sample_inside_requested_span;unzoned_sensor_notice_does_not_establish_this_absence",
+      "after_reason": "internal_gap",
+      "after_value": "",
+      "before_detail": "no_samples_after_the_sensor_notice",
+      "before_reason": "dissemination_disabled",
+      "before_value": "",
+      "observation_date": "2026-10-25"
+    },
+    {
+      "after_detail": "no_hourly_sample_inside_requested_span;unzoned_sensor_notice_does_not_establish_this_absence",
+      "after_reason": "internal_gap",
+      "after_value": "",
+      "before_detail": "no_samples_after_the_sensor_notice",
+      "before_reason": "dissemination_disabled",
+      "before_value": "",
+      "observation_date": "2026-10-26"
+    },
+    {
+      "after_detail": "no_hourly_sample_inside_requested_span;unzoned_sensor_notice_does_not_establish_this_absence",
+      "after_reason": "internal_gap",
+      "after_value": "",
+      "before_detail": "no_samples_after_the_sensor_notice",
+      "before_reason": "dissemination_disabled",
+      "before_value": "",
+      "observation_date": "2026-10-27"
+    },
+    {
+      "after_detail": "no_hourly_sample_inside_requested_span;unzoned_sensor_notice_does_not_establish_this_absence",
+      "after_reason": "internal_gap",
+      "after_value": "",
+      "before_detail": "no_samples_after_the_sensor_notice",
+      "before_reason": "dissemination_disabled",
+      "before_value": "",
+      "observation_date": "2026-10-28"
+    },
+    {
+      "after_detail": "no_hourly_sample_inside_requested_span;unzoned_sensor_notice_does_not_establish_this_absence",
+      "after_reason": "internal_gap",
+      "after_value": "",
+      "before_detail": "no_samples_after_the_sensor_notice",
+      "before_reason": "dissemination_disabled",
+      "before_value": "",
+      "observation_date": "2026-10-29"
+    },
+    {
+      "after_detail": "no_hourly_sample_inside_requested_span;unzoned_sensor_notice_does_not_establish_this_absence",
+      "after_reason": "internal_gap",
+      "after_value": "",
+      "before_detail": "no_samples_after_the_sensor_notice",
+      "before_reason": "dissemination_disabled",
+      "before_value": "",
+      "observation_date": "2026-10-30"
+    },
+    {
+      "after_detail": "no_hourly_sample_inside_requested_span;unzoned_sensor_notice_does_not_establish_this_absence",
+      "after_reason": "internal_gap",
+      "after_value": "",
+      "before_detail": "no_samples_after_the_sensor_notice",
+      "before_reason": "dissemination_disabled",
+      "before_value": "",
+      "observation_date": "2026-10-31"
+    },
+    {
+      "after_detail": "no_hourly_sample_inside_requested_span;unzoned_sensor_notice_does_not_establish_this_absence",
+      "after_reason": "internal_gap",
+      "after_value": "",
+      "before_detail": "no_samples_after_the_sensor_notice",
+      "before_reason": "dissemination_disabled",
+      "before_value": "",
+      "observation_date": "2026-11-01"
+    },
+    {
+      "after_detail": "no_hourly_sample_inside_requested_span;unzoned_sensor_notice_does_not_establish_this_absence",
+      "after_reason": "internal_gap",
+      "after_value": "",
+      "before_detail": "no_samples_after_the_sensor_notice",
+      "before_reason": "dissemination_disabled",
+      "before_value": "",
+      "observation_date": "2026-11-02"
+    },
+    {
+      "after_detail": "no_hourly_sample_inside_requested_span;unzoned_sensor_notice_does_not_establish_this_absence",
+      "after_reason": "internal_gap",
+      "after_value": "",
+      "before_detail": "no_samples_after_the_sensor_notice",
+      "before_reason": "dissemination_disabled",
+      "before_value": "",
+      "observation_date": "2026-11-03"
+    },
+    {
+      "after_detail": "no_hourly_sample_inside_requested_span;unzoned_sensor_notice_does_not_establish_this_absence",
+      "after_reason": "internal_gap",
+      "after_value": "",
+      "before_detail": "no_samples_after_the_sensor_notice",
+      "before_reason": "dissemination_disabled",
+      "before_value": "",
+      "observation_date": "2026-11-04"
+    },
+    {
+      "after_detail": "no_hourly_sample_inside_requested_span;unzoned_sensor_notice_does_not_establish_this_absence",
+      "after_reason": "internal_gap",
+      "after_value": "",
+      "before_detail": "no_samples_after_the_sensor_notice",
+      "before_reason": "dissemination_disabled",
+      "before_value": "",
+      "observation_date": "2026-11-05"
+    },
+    {
+      "after_detail": "no_hourly_sample_inside_requested_span;unzoned_sensor_notice_does_not_establish_this_absence",
+      "after_reason": "internal_gap",
+      "after_value": "",
+      "before_detail": "no_samples_after_the_sensor_notice",
+      "before_reason": "dissemination_disabled",
+      "before_value": "",
+      "observation_date": "2026-11-06"
+    },
+    {
+      "after_detail": "no_hourly_sample_inside_requested_span;unzoned_sensor_notice_does_not_establish_this_absence",
+      "after_reason": "internal_gap",
+      "after_value": "",
+      "before_detail": "no_samples_after_the_sensor_notice",
+      "before_reason": "dissemination_disabled",
+      "before_value": "",
+      "observation_date": "2026-11-07"
+    },
+    {
+      "after_detail": "no_hourly_sample_inside_requested_span;unzoned_sensor_notice_does_not_establish_this_absence",
+      "after_reason": "internal_gap",
+      "after_value": "",
+      "before_detail": "no_samples_after_the_sensor_notice",
+      "before_reason": "dissemination_disabled",
+      "before_value": "",
+      "observation_date": "2026-11-08"
+    },
+    {
+      "after_detail": "no_hourly_sample_inside_requested_span;unzoned_sensor_notice_does_not_establish_this_absence",
+      "after_reason": "internal_gap",
+      "after_value": "",
+      "before_detail": "no_samples_after_the_sensor_notice",
+      "before_reason": "dissemination_disabled",
+      "before_value": "",
+      "observation_date": "2026-11-09"
+    },
+    {
+      "after_detail": "no_hourly_sample_inside_requested_span;unzoned_sensor_notice_does_not_establish_this_absence",
+      "after_reason": "internal_gap",
+      "after_value": "",
+      "before_detail": "no_samples_after_the_sensor_notice",
+      "before_reason": "dissemination_disabled",
+      "before_value": "",
+      "observation_date": "2026-11-10"
+    },
+    {
+      "after_detail": "no_hourly_sample_inside_requested_span;unzoned_sensor_notice_does_not_establish_this_absence",
+      "after_reason": "internal_gap",
+      "after_value": "",
+      "before_detail": "no_samples_after_the_sensor_notice",
+      "before_reason": "dissemination_disabled",
+      "before_value": "",
+      "observation_date": "2026-11-11"
+    },
+    {
+      "after_detail": "no_hourly_sample_inside_requested_span;unzoned_sensor_notice_does_not_establish_this_absence",
+      "after_reason": "internal_gap",
+      "after_value": "",
+      "before_detail": "no_samples_after_the_sensor_notice",
+      "before_reason": "dissemination_disabled",
+      "before_value": "",
+      "observation_date": "2026-11-12"
+    },
+    {
+      "after_detail": "no_hourly_sample_inside_requested_span;unzoned_sensor_notice_does_not_establish_this_absence",
+      "after_reason": "internal_gap",
+      "after_value": "",
+      "before_detail": "no_samples_after_the_sensor_notice",
+      "before_reason": "dissemination_disabled",
+      "before_value": "",
+      "observation_date": "2026-11-13"
+    },
+    {
+      "after_detail": "no_hourly_sample_inside_requested_span;unzoned_sensor_notice_does_not_establish_this_absence",
+      "after_reason": "internal_gap",
+      "after_value": "",
+      "before_detail": "no_samples_after_the_sensor_notice",
+      "before_reason": "dissemination_disabled",
+      "before_value": "",
+      "observation_date": "2026-11-14"
+    },
+    {
+      "after_detail": "no_hourly_sample_inside_requested_span;unzoned_sensor_notice_does_not_establish_this_absence",
+      "after_reason": "internal_gap",
+      "after_value": "",
+      "before_detail": "no_samples_after_the_sensor_notice",
+      "before_reason": "dissemination_disabled",
+      "before_value": "",
+      "observation_date": "2026-11-15"
+    }
+  ],
+  "daily_value_changes": [],
+  "eligible_august_dates_after": 310,
+  "eligible_august_dates_before": 310,
+  "frozen_ridge_sha256": "7450d0115e4e2209c30e288045fc78ff766644e89b33cde048b211a97f077cdd",
+  "independent_review": "e3482ff73da9a09f51ab93b503d07beec0b00243",
+  "inputs_unchanged": true,
+  "predecessor": {
+    "daily_sha256": "010e2b88791c10cc1e754fa48087ebd5f954f20d381c10385d5cb5b810d5058e",
+    "eligibility_sha256": "42528ef003b8052c50d822eeafcbcb069b8e046ba253d29c03645d682e7cbb51",
+    "environment_feature_table_sha256": "0e235610a1450257d889a2d1d36ae786a38f9ddea52d1f4524cdb9d685bc4821",
+    "feature_table_sha256": "2b4d2e676a9d23d622557e75535de6536e43ad98efc8440f69080e58af77e285",
+    "schema_sha256": "bf6169914fb253e294637479e4403d5d61f9830b2e2cdf85cd1ba8ed632adf8f",
+    "source_selection_sha256": "79c5bc3c7652fe8763c695285935ffd41f1f9c0acaf5dcec890a8efde2a8816e"
+  },
+  "recovery_fingerprint_sha256": "b9b94089677d3d4c157b036499c8885c057e3b74d794379bb62001ca995449c1",
+  "reviewed_application": "036c7b43e1facbc719c7b9ffb75a7c4923621979",
+  "revision": "estuary-temperature-quality-revision/2",
+  "table_version": "estuary-temperature-feature-table/1"
+}

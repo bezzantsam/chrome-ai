@@ -3,8 +3,8 @@
 The expected values in this file are computed here. They do not call the
 production window aggregator and then treat that result as the oracle.
 
-Three tests are marked xfail(strict=True). They state the repaired behavior
-and fail on this checkpoint. They are expected failures, not passing tests.
+Three tests state the repaired contract. They were expected failures against
+036c7b43. On the quality-repair branch they are ordinary passing tests.
 """
 from __future__ import annotations
 
@@ -412,17 +412,6 @@ def test_ndbc_dst_mean_uses_elapsed_time_and_weights_both_repeated_hours():
     assert float(frame.iloc[0]["value"]) == pytest.approx(expected)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "CONFIRMED DEFECT: the E1 sensor message is '2026-10-08 23:00:00' with no "
-        "timezone. feature_schema() publishes that wall time as "
-        "dissemination_disabled_at_utc, and a 16-hour Pacific day whose last "
-        "accepted sample is 15:00 PDT is relabeled dissemination_disabled. Both "
-        "the UTC and America/Los_Angeles readings of 23:00 are after every "
-        "stored sample, so the coverage rule already makes the day incomplete."
-    ),
-)
 def test_unzoned_sensor_message_stays_unresolved_when_samples_precede_both_candidates():
     day = date(2026, 10, 8)
     rows = [
@@ -443,31 +432,16 @@ def test_unzoned_sensor_message_stays_unresolved_when_samples_precede_both_candi
     assert policy.get("status") == "unproven"
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "CONFIRMED DEFECT: research_results/estuary_temperature_eligibility.json "
-        "top-level table_version is environment-feature-table/1. The estuary "
-        "rows and nested schema use estuary-temperature-feature-table/1. "
-        "summarize_eligibility() writes the environment constant, and "
-        "run_estuary_audit() copies it without replacement."
-    ),
-)
 def test_estuary_eligibility_report_names_the_estuary_table_version():
-    report = json.loads((RESULTS / "estuary_temperature_eligibility.json").read_text())
+    # The predecessor eligibility file stays byte-for-byte. This assertion
+    # checks the corrected revision envelope, not a rewritten baseline.
+    report = json.loads(
+        (RESULTS / "estuary_temperature_quality_revision" / "2" / "estuary_temperature_eligibility.json").read_text()
+    )
     assert report["schema"]["table_version"] == "estuary-temperature-feature-table/1"
     assert report["table_version"] == "estuary-temperature-feature-table/1"
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "CONFIRMED DEFECT: Pacific 2026-06-30 contains six QC-flagged empty "
-        "hours from the July response and no rows for the earlier hours that "
-        "fall inside the January-June no-data response. The daily reason is "
-        "only qc_excluded, so the API no-data evidence is dropped."
-    ),
-)
 def test_boundary_day_keeps_api_no_data_distinct_from_qc_exclusion():
     day = date(2026, 6, 30)
     rows = [
