@@ -1,0 +1,48 @@
+FFFFFFFF                                                                 [100%]
+=================================== FAILURES ===================================
+E   AssertionError: status=selected reason=selected value=10 usable=True reasons=['selected']
+    assert ('selected' == 'unavailable'
+      
+      - unavailable
+      + selected)
+/Users/sambezzant/chrome-ai-worktrees/environment-vintage-independent-review/tests/independent_environment_vintage_review/test_independent_environment_vintage_review.py:1319: AssertionError: status=selected reason=selected value=10 usable=True reasons=['selected']
+E   AssertionError: status=selected reason=selected value=10 usable=True reasons=['selected']
+    assert not ('selected' == 'selected'
+      
+        selected and 'selected' == 'selected'
+      
+        selected)
+/Users/sambezzant/chrome-ai-worktrees/environment-vintage-independent-review/tests/independent_environment_vintage_review/test_independent_environment_vintage_review.py:1354: AssertionError: status=selected reason=selected value=10 usable=True reasons=['selected']
+E   AssertionError: status=selected reason=selected value=32 usable=True reasons=['selected']
+    assert ({'agency_publication_time': None, 'agency_revision_time': None, 'derived_input_sha256': '920ba0be5dddd552481fe456777c0d81e3d35b02c512f4b41f6a06d51cc76286', 'header_date': '', ...} is None)
+/Users/sambezzant/chrome-ai-worktrees/environment-vintage-independent-review/tests/independent_environment_vintage_review/test_independent_environment_vintage_review.py:1382: AssertionError: status=selected reason=selected value=32 usable=True reasons=['selected']
+E   AssertionError: status=selected reason=selected value=12 usable=True reasons=['selected']
+    assert ({'agency_publication_time': None, 'agency_revision_time': None, 'derived_input_sha256': '97d1720a637eeee827e06655b42fba6041683b6343f7c71d83685ddd500ab6f0', 'header_date': '', ...} is None)
+/Users/sambezzant/chrome-ai-worktrees/environment-vintage-independent-review/tests/independent_environment_vintage_review/test_independent_environment_vintage_review.py:1424: AssertionError: status=selected reason=selected value=12 usable=True reasons=['selected']
+E   AssertionError: status=selected reason=selected value=10 usable=True reasons=['selected']
+    assert ('selected' in {'stale', 'unavailable'})
+/Users/sambezzant/chrome-ai-worktrees/environment-vintage-independent-review/tests/independent_environment_vintage_review/test_independent_environment_vintage_review.py:1451: AssertionError: status=selected reason=selected value=10 usable=True reasons=['selected']
+E   AssertionError: status=selected reason=selected value=999 usable=True reasons=['selected']
+    assert ({'agency_publication_time': None, 'agency_revision_time': None, 'derived_input_sha256': '7593fbcafc44132ab90aeb2c667e88c76d0ccbe2c6d75d76ef54191f9b6c8364', 'header_date': '', ...} is None)
+/Users/sambezzant/chrome-ai-worktrees/environment-vintage-independent-review/tests/independent_environment_vintage_review/test_independent_environment_vintage_review.py:1485: AssertionError: status=selected reason=selected value=999 usable=True reasons=['selected']
+E   AssertionError: status=selected reason=selected value=10 usable=True reasons=['selected'] recorded=adfffc11e9d52b18372ca8e9b69c2078d82a3a17541a80e18fdac7896a55f079 body=2b4769676e289a42ec6c8470d5b177d723e5fb427f285c47262ce5222dce9356
+    assert ({'agency_publication_time': None, 'agency_revision_time': None, 'derived_input_sha256': '3c7f4688ebc935019652342de31c2fc9b86ddc341f831266f4142283c2da7a4e', 'header_date': '', ...} is None or 'adfffc11e9d5...ac7896a55f079' == '2b4769676e28...ce5222dce9356'
+      
+      - 2b4769676e289a42ec6c8470d5b177d723e5fb427f285c47262ce5222dce9356
+      + adfffc11e9d52b18372ca8e9b69c2078d82a3a17541a80e18fdac7896a55f079)
+/Users/sambezzant/chrome-ai-worktrees/environment-vintage-independent-review/tests/independent_environment_vintage_review/test_independent_environment_vintage_review.py:1519: AssertionError: status=selected reason=selected value=10 usable=True reasons=['selected'] recorded=adfffc11e9d52b18372ca8e9b69c2078d82a3a17541a80e18fdac7896a55f079 body=2b4769676e289a42ec6c8470d5b177d723e5fb427f285c47262ce5222dce9356
+E   assert ["naive statu... usable=True"] == []
+      
+      Left contains 2 more items, first extra item: "naive status=selected reasons=['selected'] agency='2026-03-01 00:00:00'"
+      Use -v to get more diff
+/Users/sambezzant/chrome-ai-worktrees/environment-vintage-independent-review/tests/independent_environment_vintage_review/test_independent_environment_vintage_review.py:1566: assert ["naive statu... usable=True"] == []
+=========================== short test summary info ============================
+FAILED tests/independent_environment_vintage_review/test_independent_environment_vintage_review.py::test_contradictory_archive_before_response_is_not_selected
+FAILED tests/independent_environment_vintage_review/test_independent_environment_vintage_review.py::test_ineligible_newer_revision_is_not_a_silent_older_selection
+FAILED tests/independent_environment_vintage_review/test_independent_environment_vintage_review.py::test_relabeled_unit_is_not_accepted_because_the_dates_match
+FAILED tests/independent_environment_vintage_review/test_independent_environment_vintage_review.py::test_relabeled_sensor_is_not_accepted_because_the_dates_match
+FAILED tests/independent_environment_vintage_review/test_independent_environment_vintage_review.py::test_observation_end_edit_does_not_clear_staleness
+FAILED tests/independent_environment_vintage_review/test_independent_environment_vintage_review.py::test_quality_rewrite_with_a_new_derived_hash_stays_bound_to_the_body
+FAILED tests/independent_environment_vintage_review/test_independent_environment_vintage_review.py::test_body_changed_after_indexing_is_not_the_selected_bytes
+FAILED tests/independent_environment_vintage_review/test_independent_environment_vintage_review.py::test_naive_and_future_agency_timestamps_have_explicit_outcomes
+8 failed, 34 deselected in 0.46s

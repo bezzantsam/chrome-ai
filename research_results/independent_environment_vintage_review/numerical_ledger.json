@@ -1,0 +1,162 @@
+{
+  "reviewed_sha": "d4c8abf8736e66bbc025d5ff3b270a3bd53f43e2",
+  "branch": "agent/environment-vintage-independent-review",
+  "base": "agent/environment-vintage-snapshots",
+  "implementation_module_edited": false,
+  "oracle_imports_select_inputs": false,
+  "local_pytest": {
+    "interpreter": "/tmp/chrome-ai-vintage-independent-review/venv/bin/python",
+    "python": "3.14.7",
+    "command": "python -m pytest tests/independent_environment_vintage_review -q --tb=line -ra",
+    "passed": 34,
+    "xfailed": 8,
+    "failed": 0,
+    "skipped": 0,
+    "duration_s": 2.28,
+    "exit_code": 0,
+    "note": "xfailed tests are expected failures. Exit code 0 does not count them as passing."
+  },
+  "runxfail": {
+    "command": "python -m pytest tests/independent_environment_vintage_review -q --runxfail --tb=line -ra -k \"contradictory or ineligible_newer or relabeled or observation_end_edit or quality_rewrite or body_changed_after or naive_and_future\"",
+    "failed": 8,
+    "passed": 0,
+    "deselected": 34,
+    "duration_s": 0.46,
+    "exit_code": 1
+  },
+  "review_tests": 42,
+  "defects": [
+    {
+      "id": 1,
+      "test": "test_contradictory_archive_before_response_is_not_selected",
+      "assertion_line": 1319,
+      "expected": "unavailable / contradictory_timestamps / selected empty",
+      "actual": "status=selected reason=selected value=10 usable=True reasons=['selected']"
+    },
+    {
+      "id": 2,
+      "test": "test_ineligible_newer_revision_is_not_a_silent_older_selection",
+      "assertion_line": 1354,
+      "expected": "selected empty, or reason older_version_selected_newer_ineligible",
+      "actual": "status=selected reason=selected value=10 usable=True reasons=['selected']",
+      "before_tamper_value": "9"
+    },
+    {
+      "id": 3,
+      "test": "test_relabeled_unit_is_not_accepted_because_the_dates_match",
+      "assertion_line": 1382,
+      "expected": "selected empty",
+      "actual": "status=selected reason=selected value=32 usable=True reasons=['selected']"
+    },
+    {
+      "id": 4,
+      "test": "test_relabeled_sensor_is_not_accepted_because_the_dates_match",
+      "assertion_line": 1424,
+      "expected": "selected empty",
+      "actual": "status=selected reason=selected value=12 usable=True reasons=['selected']"
+    },
+    {
+      "id": 5,
+      "test": "test_observation_end_edit_does_not_clear_staleness",
+      "assertion_line": 1451,
+      "expected": "status stale or unavailable, usable false",
+      "actual": "status=selected reason=selected value=10 usable=True reasons=['selected']"
+    },
+    {
+      "id": 6,
+      "test": "test_quality_rewrite_with_a_new_derived_hash_stays_bound_to_the_body",
+      "assertion_line": 1485,
+      "expected": "selected empty and value is not 999",
+      "actual": "status=selected reason=selected value=999 usable=True reasons=['selected']"
+    },
+    {
+      "id": 7,
+      "test": "test_body_changed_after_indexing_is_not_the_selected_bytes",
+      "assertion_line": 1519,
+      "expected": "selected empty, or published source_sha256 equals the current body hash",
+      "actual": "status=selected reason=selected value=10 usable=True",
+      "recorded_source_sha256": "adfffc11e9d52b18372ca8e9b69c2078d82a3a17541a80e18fdac7896a55f079",
+      "current_body_sha256": "2b4769676e289a42ec6c8470d5b177d723e5fb427f285c47262ce5222dce9356"
+    },
+    {
+      "id": 8,
+      "test": "test_naive_and_future_agency_timestamps_have_explicit_outcomes",
+      "assertion_line": 1566,
+      "expected": "naive outcome ambiguous; future outcome after_cutoff",
+      "actual": [
+        "naive status=selected reasons=['selected'] agency='2026-03-01 00:00:00'",
+        "future status=selected reasons=['selected'] agency='2027-01-01T00:00:00+00:00' usable=True"
+      ]
+    }
+  ],
+  "demonstration": {
+    "path": "research_results/environment_vintage_snapshot_demonstration.json",
+    "schema": "environment-vintage-snapshot-demonstration/1",
+    "bytes": 670748,
+    "sha256": "3bbb119446f5e8d706498dc8751c88393d9f49f435ce9760ae5f71ad5a51cb96",
+    "synthetic_report_sha256": "073897de15d55c1deda42eb0a5504a336409a1f4d144b77fc806faa4320cfd0b",
+    "synthetic_report_bytes": 2824,
+    "report_test_recomputes_body": false,
+    "cutoffs": {
+      "before_retrieval": {
+        "cutoff": "2026-01-01T00:00:00+00:00",
+        "selected": 0,
+        "response_completed_after_cutoff": 13
+      },
+      "after_legacy_retrieval_before_seal": {
+        "cutoff": "2026-11-10T00:00:00+00:00",
+        "selected": 0,
+        "local_archive_availability_unproven": 9,
+        "response_completed_after_cutoff": 4
+      },
+      "at_new_seal": {
+        "cutoff": "2026-11-15T20:16:57.388373+00:00",
+        "selected": 1,
+        "local_archive_availability_unproven": 12
+      }
+    }
+  },
+  "sealed_usgs_week": {
+    "present_locally": true,
+    "capture_id": "d0dfc99c97f29eb767fca9a1f106ebdc31ad14cc3786232a0bd94e23eb1c5beb",
+    "body_bytes": 6308,
+    "body_sha256": "6ec2b6604de12519c0d108864977ad2038fa95212d1cba05911b7512c498366b",
+    "seal_bytes": 4810,
+    "seal_sha256": "23c44e9e0b4425dae82f370da3952f0f0d11328b0d00141b48222dd14b2cbefd",
+    "derived_input_sha256": "bac006544eefa0a277c944ab6cf8688c2de3811b915c67d1d0f5b092d7260184",
+    "synthetic": false,
+    "agency_publication_time": null,
+    "response_completed_utc": "2026-11-15T20:16:57.377094+00:00",
+    "local_archive_available_utc": "2026-11-15T20:16:57.388373+00:00",
+    "body_unit_of_measure": "ft^3/s",
+    "seal_unit_name": "cubic_feet_per_second",
+    "station": "USGS-14246900",
+    "parameter_code": "00060",
+    "statistic_id": "00003",
+    "rows": [
+      {"date": "2026-11-01", "value": "109000", "approval_status": "Provisional"},
+      {"date": "2026-11-02", "value": "117000", "approval_status": "Provisional"},
+      {"date": "2026-11-03", "value": "115000", "approval_status": "Provisional"},
+      {"date": "2026-11-04", "value": "123000", "approval_status": "Provisional"},
+      {"date": "2026-11-05", "value": "140000", "approval_status": "Provisional"},
+      {"date": "2026-11-06", "value": "145000", "approval_status": "Provisional"},
+      {"date": "2026-11-07", "value": "140000", "approval_status": "Provisional"}
+    ],
+    "body_matches_demonstration": true,
+    "hashes_unchanged_by_the_read": true
+  },
+  "sidecar_reads": {
+    "files_hashed_before_and_after_by_the_test": 78,
+    "before_equaled_after": true,
+    "later_readonly_manifest_sha256": "7fb74cadbaa4bd0e2159092599c784f1a9fe3ca03c82ffab67740c3e8d5c4f01",
+    "pinned_audits": 12,
+    "recovery_metadata": 30,
+    "recovery_body_bytes": 209639,
+    "recovery_body_sha256": "9ef392a5053b81a2ff4390b2cb524493c7d8913dbca9c361388a32942d922e8b",
+    "recovery_retrieved_utc": "2026-11-15T17:46:29.109293+00:00",
+    "markers": 8,
+    "estuary_hourly_metadata": 26,
+    "captures_rewritten": false,
+    "sources_redownloaded": false
+  }
+}
