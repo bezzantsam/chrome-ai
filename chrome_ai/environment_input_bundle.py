@@ -20,6 +20,13 @@ from pathlib import Path
 import pandas as pd
 
 from .environment_archive import USGS_SITE
+from .environment_source_binding import (
+    BINDING_REASONS,
+    COOPS_PARSER_VERSION,
+    recognize_format,
+    project_supported_body,
+    with_derived_hash,
+)
 from .environment_feature_table import (
     HORIZON_DAYS,
     PUBLICATION_VINTAGE,
@@ -57,6 +64,7 @@ from .environment_vintage_snapshot import (
     InputRequest,
     SnapshotError,
     _UtcClock,
+    _binding_digest,
     _quality_from_usgs,
     _verified_body,
     canonical,
@@ -66,6 +74,16 @@ from .environment_vintage_snapshot import (
     publish_tree,
     seal_version,
     select_inputs,
+)
+from .estuary_temperature import (
+    FEATURE_ID,
+    SENSOR_ID,
+    STATISTIC_ID,
+    EstuaryTemperatureError,
+    api_no_data_message,
+    daily_from_samples,
+    data_url,
+    samples_from_payload,
 )
 from .ndbc_history import SENSOR_NAMES, NdbcFormatError
 
@@ -120,7 +138,14 @@ _SELECTOR_CLASS = {
     "sensor_not_sealed": "unsupported_series",
     "statistic_not_sealed_separately": "unsupported_series",
     "mixed_sensor_generation": "unsupported_series",
+    "opaque_body_is_not_a_verified_source": "unsupported_series",
+    "api_reported_no_data": "missing_data",
+    "source_body_has_no_observations": "missing_data",
 }
+for _binding_code in BINDING_REASONS:
+    _SELECTOR_CLASS.setdefault(_binding_code, "integrity_failure")
+_SELECTOR_CLASS["api_reported_no_data"] = "missing_data"
+_SELECTOR_CLASS["source_body_has_no_observations"] = "missing_data"
 _WINDOW_CLASS = {
     "sentinel_not_a_measurement": "rejected_qc",
     "incomplete_day": "incomplete_window",
@@ -359,6 +384,77 @@ def _feature_from_ndbc(body: bytes, request: InputRequest, selected: dict, targe
     return table.iloc[0].to_dict()
 
 
+def _feature_from_coops(body: bytes, request: InputRequest, selected: dict, target: date) -> dict:
+    """Seven-day mean of CO-OPS daily means. This does not call features_from_daily."""
+    if (selected.get("parser_version") or "") != COOPS_PARSER_VERSION:
+        raise InputBundleError("parser_version_mismatch")
+    if request.sensor != SENSOR_ID:
+        raise InputBundleError("sensor_not_supported_by_body")
+    payload = json.loads(body)
+    if api_no_data_message(payload):
+        raise InputBundleError("api_reported_no_data")
+    samples = samples_from_payload(
+        payload,
+        requested_units="metric",
+        provenance={
+            "retrieved_utc": selected.get("response_completed_utc") or "",
+            "source_sha256": selected.get("source_sha256") or "",
+            "source_url": selected.get("source_url") or "",
+        },
+    )
+    daily = daily_from_samples(samples)
+    start, end = observation_window(target)
+    days = [start + timedelta(days=offset) for offset in range(WINDOW_DAYS)]
+    indexed = {}
+    if not daily.empty:
+        for record in daily.to_dict(orient="records"):
+            indexed[str(record["observation_date"])[:10]] = record
+    reasons = []
+    usable = []
+    generations = set()
+    for day in days:
+        record = indexed.get(day.isoformat())
+        if record is None:
+            reasons.append("internal_gap")
+            continue
+        reason = str(record.get("reason_code") or "")
+        reasons.append(reason)
+        generation = str(record.get("sensor_generation") or "")
+        if generation:
+            generations.add(generation)
+        if reason == "observed" and record.get("value") is not None and not pd.isna(record.get("value")):
+            usable.append(float(record["value"]))
+    counts = {}
+    for reason in reasons:
+        counts[reason] = counts.get(reason, 0) + 1
+    reason_counts = ";".join(f"{key}={counts[key]}" for key in sorted(counts))
+    value = None
+    quality = "not_applicable"
+    detail = ""
+    reason = next((item for item in reasons if item != "observed"), "internal_gap")
+    if len(usable) == WINDOW_DAYS and set(reasons) == {"observed"}:
+        if len(generations) > 1:
+            reason = "mixed_sensor_generation"
+            detail = "mixed_sensor_generation"
+        else:
+            value = float(sum(usable) / WINDOW_DAYS)
+            reason = "observed"
+            quality = "publication_unproven"
+            detail = "qc_accepted_hourly_mean"
+    return {
+        "complete_day_count": len(usable) if reason != "mixed_sensor_generation" else 0,
+        "day_reason_counts": reason_counts,
+        "eligible_as_approved_observations": False,
+        "feature_id": FEATURE_ID,
+        "quality_flag": quality,
+        "reason_code": reason,
+        "reason_detail": detail,
+        "sensor_generation": ",".join(sorted(generations)),
+        "statistic_id": STATISTIC_ID,
+        "value": value,
+    }
+
+
 def _is_feature_collection(body: bytes) -> bool:
     stripped = body.lstrip()
     if not stripped.startswith(b"{") and not stripped.startswith(b"["):
@@ -438,7 +534,9 @@ def _unavailable_series(
         "window_start": start.isoformat(),
         "window_statistic_id": feature.get("statistic_id") if feature else "",
     }
-    if request.family == "coops":
+    # The corrected daily table has no seal. A sealed CO-OPS capture keeps the
+    # selector reason, including a response that completed after the cutoff.
+    if request.family == "coops" and decision.get("status") != "selected" and not sealed:
         record["estuary_dependency"] = estuary_dependency_pin()
         record["selector_reason"] = decision.get("reason") or ""
         record["unavailable_class"] = "estuary_dependency"
@@ -484,6 +582,12 @@ def _usable_series(request: InputRequest, decision: dict, feature: dict, cutoff:
         "window_end": end.isoformat(),
         "window_start": start.isoformat(),
     })
+    if request.family in {"ndbc", "coops"}:
+        record["historical_archive_time_observed"] = False
+        record["local_body_hash_proves_historical_availability"] = False
+        record["local_body_hash_proves_remote_authenticity"] = False
+        record["observations_are_not_the_window_value"] = True
+        record["value_kind"] = "complete_7d_mean_of_daily_means"
     return record
 
 
@@ -509,7 +613,7 @@ def _series_record(
             if version.get("statistic_id") != request.statistic_id:
                 continue
             evidence.extend(_measurement_evidence(version, start, end))
-    if request.family == "coops" or decision.get("status") != "selected":
+    if decision.get("status") != "selected":
         reason = decision.get("reason") or "missing_capture"
         return _unavailable_series(
             request,
@@ -535,12 +639,16 @@ def _series_record(
             unavailable_class="integrity_failure", cutoff=cutoff, target=target, evidence=evidence,
         )
     try:
+        if request.family in {"ndbc", "coops"} and recognize_format(payload) is None:
+            raise InputBundleError("opaque_body_is_not_a_verified_source")
         if request.family == "usgs":
             if not _is_feature_collection(payload):
                 raise InputBundleError("selected_body_is_not_a_usgs_feature_collection")
             feature = _feature_from_usgs(payload, request, selected, target)
         elif request.family == "ndbc":
             feature = _feature_from_ndbc(payload, request, selected, target)
+        elif request.family == "coops":
+            feature = _feature_from_coops(payload, request, selected, target)
         else:
             raise InputBundleError("unsupported_series")
     except InputBundleError as exc:
@@ -549,12 +657,25 @@ def _series_record(
             "unsupported_series",
             "selected_body_is_not_a_usgs_feature_collection",
             "ndbc_window_crosses_parser_year",
+            "opaque_body_is_not_a_verified_source",
+            "sensor_not_in_forecast_contract",
+            "unit_not_supported_by_body",
+        } else "missing_data" if code in {
+            "api_reported_no_data",
+            "source_body_has_no_observations",
         } else "integrity_failure"
         return _unavailable_series(
             request, decision, reason=code, unavailable_class=unavailable_class,
             cutoff=cutoff, target=target, evidence=evidence,
         )
-    except (EnvironmentFeatureError, EnvironmentRecoveryError, NdbcFormatError, SnapshotError) as exc:
+    except (
+        EnvironmentFeatureError,
+        EnvironmentRecoveryError,
+        EstuaryTemperatureError,
+        NdbcFormatError,
+        SnapshotError,
+        json.JSONDecodeError,
+    ) as exc:
         text = str(exc)
         unavailable_class = "rejected_qc" if ("rejected" in text or "sentinel" in text) else "integrity_failure"
         return _unavailable_series(
@@ -569,9 +690,9 @@ def _series_record(
             unavailable_class=_WINDOW_CLASS.get(reason, "incomplete_window"),
             cutoff=cutoff, target=target, evidence=evidence, feature=feature,
         )
-    if request.family == "ndbc" and feature.get("quality_flag") != "publication_unproven":
+    if request.family in {"ndbc", "coops"} and feature.get("quality_flag") != "publication_unproven":
         return _unavailable_series(
-            request, decision, reason="ndbc_quality_was_relabeled",
+            request, decision, reason="ndbc_quality_was_relabeled" if request.family == "ndbc" else "coops_quality_was_relabeled",
             unavailable_class="integrity_failure", cutoff=cutoff, target=target, evidence=evidence,
         )
     return _usable_series(request, decision, feature, cutoff, target)
@@ -605,11 +726,22 @@ def _capture_urls(
                 "url": f"https://www.ndbc.noaa.gov/data/realtime2/{request.station}.txt",
                 "station_body": True,
             })
+        elif request.family == "coops":
+            try:
+                url = data_url(start, end)
+            except EstuaryTemperatureError as exc:
+                planned.append({
+                    "request": request,
+                    "skipped": str(exc),
+                    "url": "",
+                })
+            else:
+                planned.append({"request": request, "url": url})
         else:
             planned.append({
                 "request": request,
                 "url": "",
-                "skipped": "estuary_dependency_is_not_a_vintage_seal" if request.family == "coops" else "no_bounded_official_adapter",
+                "skipped": "no_bounded_official_adapter",
             })
     return planned
 
@@ -666,6 +798,76 @@ def _seal_fetched_usgs(staging: Path, request: InputRequest, result: FetchResult
     )
 
 
+def _claim_from_request(request: InputRequest, url: str) -> dict:
+    return {
+        "family": request.family,
+        "parameter_code": request.parameter_code,
+        "parameter_name": request.parameter_name,
+        "sensors": [request.sensor] if request.sensor else [],
+        "source_url": url,
+        "station": request.station,
+        "statistic_id": request.statistic_id,
+        "statistic_name": request.statistic_name,
+        "timezone": request.timezone,
+        "unit_name": request.unit_name,
+    }
+
+
+def _seal_projected_body(
+    staging: Path,
+    request: InputRequest,
+    result: FetchResult,
+    clock: _UtcClock,
+    *,
+    synthetic: bool,
+) -> dict:
+    projected, failure = project_supported_body(result.body, _claim_from_request(request, result.url))
+    if failure:
+        raise InputBundleError(failure)
+    if projected is None:
+        raise InputBundleError("opaque_body_is_not_a_verified_source")
+    if projected["station"] != request.station:
+        raise InputBundleError("station_request_disagrees_with_url")
+    if projected["parameter_code"] != request.parameter_code:
+        raise InputBundleError("sensor_not_in_forecast_contract")
+    if projected["parameter_name"] != request.parameter_name:
+        raise InputBundleError("parameter_name_not_in_source_contract")
+    if projected["unit_name"] != request.unit_name:
+        raise InputBundleError("unit_not_supported_by_body")
+    if projected["timezone"] != request.timezone:
+        raise InputBundleError("parameter_name_not_in_source_contract")
+    if request.sensor and projected["sensors"] != [request.sensor]:
+        raise InputBundleError("sensor_not_supported_by_body")
+    projected = with_derived_hash(projected, _binding_digest)
+    return seal_version(
+        staging,
+        body=result.body,
+        family=request.family,
+        domain=request.domain,
+        station=request.station,
+        parameter_code=request.parameter_code,
+        parameter_name=request.parameter_name,
+        statistic_id=request.statistic_id,
+        statistic_name=request.statistic_name,
+        unit_name=projected["unit_name"],
+        timezone_name=projected["timezone"],
+        sensors=list(projected["sensors"]),
+        quality_state=projected["quality_state"],
+        response_completed_utc=result.retrieved_utc,
+        source_url=result.url,
+        observation_start=projected["observation_start"],
+        observation_end=projected["observation_end"],
+        measured_dates=list(projected["measured_dates"]),
+        observation_time_basis=projected["observation_time_basis"],
+        parser_version=projected["parser_version"],
+        clock=clock,
+        synthetic=synthetic,
+        header_date=result.header_date,
+        header_last_modified=result.header_last_modified,
+        source_binding=projected["source_binding"],
+    )
+
+
 def _seal_fetched_ndbc(
     staging: Path,
     requests: list[InputRequest],
@@ -675,53 +877,22 @@ def _seal_fetched_ndbc(
     synthetic: bool,
     year: int,
 ) -> list[dict]:
-    frame, _audit = parse_ndbc_payload(result.body, station=requests[0].station, year=year)
-    stamps = list(frame["timestamp_utc"])
-    if not stamps:
-        raise InputBundleError("ndbc_capture_has_no_measurements")
-    start = min(stamps)
-    end = max(stamps)
-    if isinstance(start, datetime):
-        start_text = start.astimezone(timezone.utc).isoformat()
-        end_text = end.astimezone(timezone.utc).isoformat()
-    else:
-        start_text = str(start)
-        end_text = str(end)
-    sealed = []
-    quality = {
-        "agency_publication_time": None,
-        "note": "ndbc_values_come_from_reparsed_body",
-        "parser_version": PARSER_VERSION,
-        "rows": [],
-    }
-    for request in requests:
-        sealed.append(seal_version(
-            staging,
-            body=result.body,
-            family=request.family,
-            domain=request.domain,
-            station=request.station,
-            parameter_code=request.parameter_code,
-            parameter_name=request.parameter_name,
-            statistic_id=request.statistic_id,
-            statistic_name=request.statistic_name,
-            unit_name=request.unit_name,
-            timezone_name=request.timezone,
-            sensors=[],
-            quality_state=quality,
-            response_completed_utc=result.retrieved_utc,
-            source_url=result.url,
-            observation_start=start_text,
-            observation_end=end_text,
-            measured_dates=[],
-            observation_time_basis="ndbc_observation_timestamp_utc",
-            parser_version=PARSER_VERSION,
-            clock=clock,
-            synthetic=synthetic,
-            header_date=result.header_date,
-            header_last_modified=result.header_last_modified,
-        ))
-    return sealed
+    del year
+    return [
+        _seal_projected_body(staging, request, result, clock, synthetic=synthetic)
+        for request in requests
+    ]
+
+
+def _seal_fetched_coops(
+    staging: Path,
+    request: InputRequest,
+    result: FetchResult,
+    clock: _UtcClock,
+    *,
+    synthetic: bool,
+) -> dict:
+    return _seal_projected_body(staging, request, result, clock, synthetic=synthetic)
 
 
 def bounded_capture(
@@ -840,7 +1011,29 @@ def bounded_capture(
                         "statistic_id": sealed.get("statistic_id"),
                         "synthetic": sealed.get("synthetic"),
                     })
-        except (InputBundleError, EnvironmentRecoveryError, SnapshotError, SourceRequestError, NdbcFormatError, ValueError) as exc:
+            elif request.family == "coops":
+                sealed = _seal_fetched_coops(staging, request, result, clock, synthetic=synthetic)
+                outcomes.append({
+                    "archive_utc": sealed.get("local_archive_available_utc"),
+                    "capture_id": sealed.get("capture_id"),
+                    "family": request.family,
+                    "parameter_code": request.parameter_code,
+                    "reason": "sealed",
+                    "response_completed_utc": sealed.get("response_completed_utc"),
+                    "sealed": True,
+                    "station": request.station,
+                    "statistic_id": request.statistic_id,
+                    "synthetic": sealed.get("synthetic"),
+                })
+        except (
+            InputBundleError,
+            EnvironmentRecoveryError,
+            EstuaryTemperatureError,
+            SnapshotError,
+            SourceRequestError,
+            NdbcFormatError,
+            ValueError,
+        ) as exc:
             outcomes.append({
                 "family": request.family,
                 "parameter_code": request.parameter_code,

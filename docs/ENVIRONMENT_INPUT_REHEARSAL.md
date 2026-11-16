@@ -37,7 +37,7 @@ python -m chrome_ai.environment_input_bundle capture \
   --label bounded-capture
 ```
 
-This is a manual opt-in. It uses `public_fetch` for USGS daily values and NDBC realtime2, with at most 3 attempts, a 45 second timeout, a 2_000_000 byte cap, and a pause between requests. Fresh seals keep the retrieval clock. The estuary series is not fetched: the accepted revision is pinned and is not a vintage seal. This rehearsal did not execute the network command. Tests inject the reader.
+This is a manual opt-in. It uses `public_fetch` for USGS daily values, NDBC realtime2, and a CO-OPS datagetter water-temperature request, with at most 3 attempts, a 45 second timeout, a 2_000_000 byte cap, and a pause between requests. Fresh seals keep the retrieval clock. A CO-OPS datagetter body can be sealed when capture is invoked. The corrected estuary table stays pinned when no CO-OPS body is selected, and it is still not a vintage seal. This rehearsal did not execute the network command. Tests inject the reader. Source-byte binding for the NOAA bodies is described in `ENVIRONMENT_SOURCE_BINDING.md`.
 
 ## Measured real run
 
