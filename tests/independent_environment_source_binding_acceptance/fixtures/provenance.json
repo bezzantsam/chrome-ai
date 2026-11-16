@@ -1,0 +1,44 @@
+{
+  "copied_from_real_capture": false,
+  "files": {
+    "coops_9439040_complete_20260801.json": "9c0ec43d819738b48eb69367957b881cb8e0fd0fc55881dc1503da5b7867e55a",
+    "coops_9439040_drift_20140514.json": "d047defab65e126f1c43bd3ba97f829b52599bcf8f507800f0fdd54351f43ebd",
+    "coops_9439040_english_20260806.json": "f9a8737a0e1d9cf7e85864845898dda051c9bdd5e6c4c626026755fdee6a81a3",
+    "coops_9439040_flags_20260803.json": "dad75d119b7023625f41e43ed854812e8dd4b7c98b6f35cff9da98460b2f480d",
+    "coops_9439040_manual_20170110.json": "2183421651f4d3d183f4cbc5ab99a650adb88a834b077d97e7a5076706aa4e3b",
+    "coops_9439040_nodata.json": "4cebaba4bb8e8a85c30995c388670d89b41c245a4bac11eba63846fc4c2410f9",
+    "coops_9439040_notice_20261008.json": "cb2d06d3a1b5e73b5ba5232e06dbd3e75331bf5f47b615ee61ee0bc133eeb011",
+    "coops_9439040_replacement_20140515.json": "a64adc04f4e27c496c21c0230d61a0d8d027e950984b3997668e38407ab0554a",
+    "coops_9439040_sentinel_20260804.json": "1a4b20d632a5fb7715a9b81f29487d9e3d178a16da8f642b5f11ad41815509b3",
+    "coops_9439040_week_20260801_20260807.json": "883062a51bbcb042a21f609d659b5d1147f4b836801d5e0842bb1cf399f97ee5",
+    "coops_9439040_zero_20260805.json": "0a4f771bb22b6bd1fbf270fec70ab70cb78490de1472c51eca0107e181849395",
+    "coops_9440422_longview.json": "34f6a3d08f5bf5a3a9079b936ad98aca0a9312a4d0544835696bdec4e7265228",
+    "ndbc_46029_boundary_2014.txt": "c3859b8df5cca421959d013e03b510087abd8ce5f1c4a1943d6a45db130d6955",
+    "ndbc_46029_complete_20260801.txt": "edf38808ae758b97e1d882d7f493a721ad791c99942b523ea678960c44cf6b5c",
+    "ndbc_46029_dst_20260308.txt": "2251b3aae4a72b51235e97895614d4a720995f786e9317bc9575cb7d17724005",
+    "ndbc_46029_incomplete_20260802.txt": "ae7bdeb57788d5173f36d1a9fecab248c00d6d39aac8205b6c9f7aa4399fd15f",
+    "ndbc_46029_week_20260801_20260807.txt": "f8ac170a2afa3a79fa147335c6990750e943182931ccd2cd397e2d7afa3526b4"
+  },
+  "kind": "explicit_synthetic_fixture",
+  "limitation": "unsigned_local_capture_is_not_remotely_authenticated_history",
+  "network_download": false,
+  "remote_authentication": false,
+  "request_identity_not_read_from_the_body": {
+    "coops": [
+      "product",
+      "sensor",
+      "interval",
+      "time_zone",
+      "requested units",
+      "parser version",
+      "sensor generation",
+      "manual-flag calendar"
+    ],
+    "ndbc": [
+      "station",
+      "contract unit string",
+      "parser version",
+      "pacific day statistic"
+    ]
+  }
+}
