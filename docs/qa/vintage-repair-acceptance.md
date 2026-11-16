@@ -111,3 +111,31 @@ Those skips are dependency limitations of the ignored archives. They are not pas
 `.github/workflows/vintage-repair-acceptance.yml` installs `requirements-research.txt` and runs the required marker, then the optional marker, on Python 3.11 and 3.12. It uses `actions/checkout@v4` with `contents: read`. The required step has no archive skip. The optional step skips on a clean checkout. A green optional step whose log says skipped is not an executed comparison with the original archive.
 
 The repository research workflow still runs the full suite with `requirements-cloud.txt` on pull requests. This acceptance run does not start a database.
+
+## Measured checks on the acceptance commit
+
+Head `d7ec032628d2dbb5d2a0021f5b458b66a6da6bc6`. Checkout succeeded. No database was started.
+
+Pull-request run [43819147865](https://github.com/bezzantsam/chrome-ai/actions/runs/43819147865), Vintage repair acceptance:
+
+| Job | Required step | Optional step |
+| --- | --- | --- |
+| vintage acceptance (3.11) | 17 passed, 1 deselected in 1.11s | 1 skipped, 17 deselected in 0.26s |
+| vintage acceptance (3.12) | 17 passed, 1 deselected in 1.23s | 1 skipped, 17 deselected in 0.34s |
+
+Both optional steps printed:
+
+```text
+SKIPPED [1] tests/independent_vintage_repair_acceptance/test_optional_original_archive.py:33: dependency limitation: the original gitignored USGS week archive is not in this checkout
+```
+
+That skip is the comparison with the original archive. It is not an executed reproduction and it is not a pass. The required step did not skip. The same split is on push run [43819130563](https://github.com/bezzantsam/chrome-ai/actions/runs/43819130563): required 17 passed and 1 deselected on both Python versions; optional 1 skipped with the same reason.
+
+Pull-request run [43819148015](https://github.com/bezzantsam/chrome-ai/actions/runs/43819148015), Chrome AI research tests, runs `python -m pytest tests -q` and does not print skip reasons:
+
+| Job | Result |
+| --- | --- |
+| tests (3.11) | 418 passed, 4 skipped in 14.28s |
+| tests (3.12) | 418 passed, 4 skipped, 1787 warnings in 21.78s |
+
+The four skip call sites in this checkout are the two review-module archive tests, `test_real_discharge_week_selects_and_a_relabeled_copy_does_not`, and the optional fixture comparison above. Each skips when a gitignored archive is absent. The draft remains a draft.
