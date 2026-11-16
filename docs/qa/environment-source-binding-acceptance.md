@@ -96,6 +96,21 @@ Pytest 9.2.0 in each dedicated virtualenv. A skip would not count as a pass. Thi
 
 The socket `connect` hook in this package's `conftest.py` refuses network connections during the suite.
 
+## GitHub Actions on fa8ca628
+
+Checkout is depth 1, so commit `89ff3f80c9cf8bf665b82c7ce797c654c7f643b6` was not present as a git object. `test_source_binding_module_is_the_pinned_commit` failed before it could compare the module. The checkpoint and the other acceptance tests passed. This was a harness failure. The scientific results above came from the local runs, which have the full commit.
+
+| Run | Workflow | Python | Passed | Failed | Skipped | Expected failures |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| 43857186867 pull_request | source-binding acceptance | 3.11 | 27 | 1 | 0 | 0 |
+| 43857186867 pull_request | source-binding acceptance | 3.12 | 27 | 1 | 0 | 0 |
+| 43857177674 push | source-binding acceptance | 3.11 | 27 | 1 | 0 | 0 |
+| 43857177674 push | source-binding acceptance | 3.12 | 27 | 1 | 0 | 0 |
+| 43857186915 pull_request | research tests | 3.11 | 460 | 1 | 4 | 0 |
+| 43857186915 pull_request | research tests | 3.12 | 460 | 1 | 4 | 0 |
+
+The one failure in every job is the pin test. The module blob recorded from the pinned commit is `64e69367424025e1f9960a362045983d05e1b473`. A later checkout compares the working file with that blob. When the commit object is present, the test also checks that the commit is an ancestor and that its stored blob matches.
+
 ## Remaining untested assumptions
 
 The production scientific digest covers the seal's rows, dates, units, sensors, station, and parser version. It does not cover the derived daily or week mean. The bundle recomputes that mean from the body. This suite did not find a sealed daily-mean field that could be rewritten while leaving the rows unchanged.

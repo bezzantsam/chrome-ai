@@ -36,6 +36,7 @@ from tests.independent_environment_source_binding_acceptance.oracle import (
 )
 
 PINNED = "89ff3f80c9cf8bf665b82c7ce797c654c7f643b6"
+PINNED_BINDING_BLOB = "64e69367424025e1f9960a362045983d05e1b473"
 CLOCKS = {
     "cutoff": "2026-08-20T00:00:00+00:00",
     "local_archive_available_utc": "2026-08-09T00:00:01+00:00",
@@ -457,29 +458,36 @@ def test_freshness_and_unsigned_capture_are_not_parser_defects():
     assert drift_decision.limitation not in drift_decision.defects
 
 
-def test_source_binding_module_is_the_pinned_commit():
-    root = FIXTURES.parents[2]
-    ancestor = subprocess.run(
-        ["git", "merge-base", "--is-ancestor", PINNED, "HEAD"],
+def _git(root, *args: str, check: bool = True) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        ["git", *args],
         cwd=root,
-        check=False,
+        check=check,
+        capture_output=True,
+        text=True,
     )
-    assert ancestor.returncode == 0
-    committed = subprocess.run(
-        ["git", "rev-parse", f"{PINNED}:chrome_ai/environment_source_binding.py"],
-        cwd=root,
-        check=True,
-        capture_output=True,
-        text=True,
-    ).stdout.strip()
-    working = subprocess.run(
-        ["git", "hash-object", "chrome_ai/environment_source_binding.py"],
-        cwd=root,
-        check=True,
-        capture_output=True,
-        text=True,
-    ).stdout.strip()
-    assert working == committed
+
+
+def test_source_binding_module_is_the_pinned_commit():
+    """The adapter bytes must match the pinned commit.
+
+    A depth-1 checkout does not contain that commit object. The blob below is
+    ``89ff3f80:chrome_ai/environment_source_binding.py``. When the commit object
+    is present, the test also checks ancestry and the blob stored in it.
+    """
+    root = FIXTURES.parents[2]
+    working = _git(root, "hash-object", "chrome_ai/environment_source_binding.py").stdout.strip()
+    assert working == PINNED_BINDING_BLOB
+    present = _git(root, "cat-file", "-e", f"{PINNED}^{{commit}}", check=False)
+    if present.returncode == 0:
+        committed = _git(
+            root,
+            "rev-parse",
+            f"{PINNED}:chrome_ai/environment_source_binding.py",
+        ).stdout.strip()
+        assert committed == PINNED_BINDING_BLOB
+        ancestor = _git(root, "merge-base", "--is-ancestor", PINNED, "HEAD", check=False)
+        assert ancestor.returncode == 0
     spec = importlib.util.find_spec("chrome_ai.environment_source_binding")
     assert spec is not None and spec.origin is not None
     assert spec.origin.startswith(str(root))
