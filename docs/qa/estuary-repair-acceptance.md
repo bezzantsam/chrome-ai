@@ -115,3 +115,33 @@ Test steps did not run. The run was still failed when this acceptance started. I
 | tests (3.12) | 344 passed, 1787 warnings in 19.00s |
 
 Those 344 tests are the repair commit. They do not include this acceptance file. The focused workflow `.github/workflows/estuary-repair-acceptance.yml` installs `requirements-research.txt` and runs the estuary acceptance, estuary module tests, and the independent environment review. It uses `actions/checkout@v4` with `contents: read` and does not change repository visibility or checkout safeguards.
+
+## Measured checks on the acceptance commit
+
+Head `f764365b61aeb98440da2ddcd2c892f4a473435a`. Checkout succeeded on every job below. No database was started.
+
+Pull-request run [43815337900](https://github.com/bezzantsam/chrome-ai/actions/runs/43815337900), Estuary repair acceptance:
+
+| Job | Result |
+| --- | --- |
+| estuary acceptance (3.11) | 33 passed, 1 skipped in 3.07s |
+| estuary acceptance (3.12) | 33 passed, 1 skipped in 2.11s |
+
+Both jobs printed the same skip:
+
+```text
+SKIPPED [1] tests/independent_estuary_repair_acceptance/test_independent_estuary_repair_acceptance.py:472: dependency limitation: raw capture inputs are not in this checkout: estuary_temperature, model_views, quality_audit, historical, chinook_ridge_2027_v1.json, environment, environment_recovery, issuance_manifest.json, issued_shadow_predictions.jsonl, noaa_issued_predicted_tides.csv
+```
+
+That test is `test_rebuild_from_read_only_captures_matches_corrected_products`. The skip is the raw-capture rebuild. It is not an executed reproduction, and it is not a pass. The local research environment, where those gitignored inputs exist, ran the same command as 34 passed and 0 skipped, including the network-refused rebuild.
+
+The branch push of the same commit, run [43815329251](https://github.com/bezzantsam/chrome-ai/actions/runs/43815329251), completed success with the same skip: estuary acceptance (3.11) 33 passed, 1 skipped in 1.91s; estuary acceptance (3.12) 33 passed, 1 skipped in 2.42s.
+
+Pull-request run [43815337877](https://github.com/bezzantsam/chrome-ai/actions/runs/43815337877), Chrome AI research tests, installs `requirements-cloud.txt` and runs `python -m pytest tests -q`:
+
+| Job | Result |
+| --- | --- |
+| tests (3.11) | 351 passed, 1 skipped in 15.60s |
+| tests (3.12) | 351 passed, 1 skipped, 1787 warnings in 13.28s |
+
+That command does not print the skip reason. The local run of the same suite with the captures present was 352 passed and 0 skipped. The one CI skip matches the rebuild test named by the acceptance workflow. The draft remains a draft.
