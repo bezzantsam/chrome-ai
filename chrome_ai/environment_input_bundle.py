@@ -2,7 +2,9 @@
 
 The command selects captures with the repaired vintage reader, then applies the
 existing T-14 through T-8 window. It writes inputs and readiness evidence.
-It does not call a model, attach catch outcomes, or issue a public forecast.
+Every series in the request is required. A partial result stays inspectable
+and is not a ready bundle. The command does not call a model, attach catch
+outcomes, or issue a public forecast.
 
 Offline replay is the default. An existing sealed run is returned without
 reading newer captures. ``--capture`` is a separate manual command with capped
@@ -159,6 +161,54 @@ _WINDOW_CLASS = {
 
 class InputBundleError(ValueError):
     """The input run cannot be sealed without hiding a gap or a clock."""
+
+
+_KNOWN_REQUEST_FAMILIES = frozenset({"coops", "ndbc", "usgs"})
+
+
+def _request_identity_key(request: InputRequest) -> tuple:
+    return tuple(sorted(request.identity().items()))
+
+
+def _series_declaration_key(request: InputRequest) -> tuple:
+    return (request.family, request.station, request.parameter_code, request.statistic_id)
+
+
+def _require_request_contract(
+    requests: tuple[InputRequest, ...] | list[InputRequest],
+) -> tuple[InputRequest, ...]:
+    """Require a nonempty request in which every series is required.
+
+    This contract has no optional-series setting. An empty request, a repeated
+    identity, two declarations of one series that disagree, or a family other
+    than usgs, ndbc, or coops is refused before a bundle is published.
+    """
+    if not isinstance(requests, (tuple, list)):
+        raise InputBundleError("unknown_request_requirement")
+    if len(requests) == 0:
+        raise InputBundleError("empty_request")
+    seen_identities: set[tuple] = set()
+    seen_series: set[tuple] = set()
+    for request in requests:
+        if not isinstance(request, InputRequest) or request.family not in _KNOWN_REQUEST_FAMILIES:
+            raise InputBundleError("unknown_request_requirement")
+        identity = _request_identity_key(request)
+        if identity in seen_identities:
+            raise InputBundleError("duplicate_request_identity")
+        series_key = _series_declaration_key(request)
+        if series_key in seen_series:
+            raise InputBundleError("conflicting_request_declaration")
+        seen_identities.add(identity)
+        seen_series.add(series_key)
+    return tuple(requests)
+
+
+def _bundle_readiness(counts: dict) -> str:
+    """Ready only when every requested series satisfies the usability rules."""
+    series_count = counts["series"]
+    if series_count > 0 and counts["usable"] == series_count:
+        return "research_inputs_ready_for_inspection"
+    return "inputs_not_ready"
 
 
 def estuary_dependency_pin() -> dict:
@@ -1089,9 +1139,12 @@ def run_input_bundle(
     """Select eligible captures and publish one run-owned input bundle.
 
     A sealed directory is replayed as-is. Newer files in ``staging`` are not
-    read on that path, and the earlier manifest is not replaced.
+    read on that path, and the earlier manifest is not replaced. Readiness is
+    ``research_inputs_ready_for_inspection`` only when the request is nonempty
+    and every requested series is usable. Partial series stay in the manifest.
     """
     cutoff, cutoff_day, start = _require_window(target, cutoff)
+    requests = _require_request_contract(requests)
     end = observation_window(target)[1]
     dest = bundle_directory(
         output_dir,
@@ -1194,7 +1247,7 @@ def run_input_bundle(
         "model_inference_called": False,
         "publication_vintage": PUBLICATION_VINTAGE,
         "public_forecast_issued": False,
-        "readiness": "research_inputs_ready_for_inspection" if counts["usable"] else "inputs_not_ready",
+        "readiness": _bundle_readiness(counts),
         "requests": [item.identity() for item in requests],
         "schema": BUNDLE_SCHEMA,
         "series": series,

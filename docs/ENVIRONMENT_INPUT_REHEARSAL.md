@@ -39,6 +39,12 @@ python -m chrome_ai.environment_input_bundle capture \
 
 This is a manual opt-in. It uses `public_fetch` for USGS daily values, NDBC realtime2, and a CO-OPS datagetter water-temperature request, with at most 3 attempts, a 45 second timeout, a 2_000_000 byte cap, and a pause between requests. Fresh seals keep the retrieval clock. A CO-OPS datagetter body can be sealed when capture is invoked. The corrected estuary table stays pinned when no CO-OPS body is selected, and it is still not a vintage seal. This rehearsal did not execute the network command. Tests inject the reader. Source-byte binding for the NOAA bodies is described in `ENVIRONMENT_SOURCE_BINDING.md`.
 
+## Request readiness
+
+Every series in a request is required. This contract has no optional-series setting. `research_inputs_ready_for_inspection` requires a nonempty request and every requested series to satisfy the existing usability rules. A partial result remains in the bundle with each series value and reason, and the bundle readiness is `inputs_not_ready`. Missing values stay null. `success_declared` stays false. Training, modeling, and public-forecast approvals stay false. A ready research-input bundle is evidence that the requested series were usable for inspection. It is not a measure of forecast accuracy and it is not permission to publish.
+
+An empty request, a repeated identity, two declarations of one series that disagree, or a family other than `usgs`, `ndbc`, or `coops` is refused before publication. Replay of a sealed run returns that run's readiness decision and input hashes.
+
 ## Measured real run
 
 Target `2026-11-15`, cutoff `2026-11-08T16:00:00+00:00`. 13 required series: 0 usable, 13 unavailable.
