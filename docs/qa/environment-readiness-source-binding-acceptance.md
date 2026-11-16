@@ -92,4 +92,25 @@ The optional archive comparison found both parent trees on this machine, so it p
 
 One optional test compares the committed USGS week fixture with the gitignored original capture. The other reads the gitignored NDBC realtime and 2016 historical parents and checks the bytes described above. A skip of either test is a missing local file. It is not a pass.
 
-GitHub Actions counts are recorded after the jobs for this acceptance commit finish.
+## GitHub Actions
+
+Acceptance workflow on `87489ca3d21f56c0c2788f5909031b8dda6e208d`, Python 3.11 and 3.12, both pull_request run `43869614539` and push run `43869607304`:
+
+| Step | Result |
+| --- | --- |
+| Required environmental input acceptance | 22 passed, 0 failed, 0 skipped, 0 xfailed, 2 deselected |
+| Required source-binding acceptance | 28 passed, 0 failed, 0 skipped, 0 xfailed |
+| Optional original-archive comparison | 2 skipped, 0 failed, 22 deselected |
+
+The two skips are the gitignored USGS week archive and the gitignored NDBC parent captures. Each skip reason is `dependency limitation`. A skip is not a pass.
+
+Research workflow pull_request run `43869614809`, Python 3.11 and 3.12: 493 passed, 0 failed, 6 skipped, 0 xfailed. The six skips are archive-dependent files absent from the checkout:
+
+- `test_optional_original_archive`: gitignored USGS week archive
+- `test_optional_ndbc_parent_bytes`: gitignored NDBC realtime and 2016 historical parents
+- `test_readable_seal_body_matches_the_demonstration_rows`: gitignored USGS week body
+- `test_demonstration_candidates_match_readable_sidecar_clocks`: gitignored recovery captures
+- `test_real_discharge_week_selects_and_a_relabeled_copy_does_not`: gitignored USGS week capture
+- `test_real_demonstration_replays_without_changing_protected_bytes`: gitignored seal and protected research files
+
+Those skips are not passes. Python 3.12 also reported 1787 warnings.
