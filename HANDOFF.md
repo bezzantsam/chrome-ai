@@ -2,6 +2,32 @@
 
 ## 2026-11-17 sustained-operations continuation
 
+Final implementation candidate: local `a8180f02f2fba558a5da2871d708566f8e3f049e`,
+published remote `40e4d040b078600dcec2ff6621298feb72fa6cfd`, identical tree
+`878aea7d299ba1d71e241ad753a395a2456e84b8`. The two commit identities differ
+because the connector created a descendant of the published branch; their Git
+trees were verified equal. 05 has been asked to independently review the new
+operations changes. This paragraph is a documentation-only successor.
+
+Full suite on that exact implementation tree, with the command below and no
+network, returned **570 passed, 2 failed**; the two unchanged failures are the
+historical bundle identity assertions. Log: `/private/tmp/chrome-20261117-final-suite.log`.
+To verify those assertions at their actual historical scope, the same unmodified
+acceptance tests were copied to a separate detached worktree at historical
+commit `bd36ee86daa6db1850781822818b7529b801d35d` and both passed. No expected
+value was changed. 05 independently reviewed the exact published `f8d77db`:
+`/Users/sambezzant/release-qa/20261117-chrome-f8d77/REPORT-20261117-1441-PST.md`.
+It found 68 acceptance cases plus seven changed-behavior tests passed and
+supports a **separate bounded offline checkpoint**, not retrospective pin
+approval, live readiness or predictive performance. Its P2 smoke finding was
+subsequently closed only for the exercised mocked paths at `4580346`, per the
+separate QA report below. The complete candidate still fails the historical
+assertions when the entire suite is run on its changed working bundle.
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 /private/tmp/chrome-ai-integration-venv/bin/python -m pytest -q -p no:cacheprovider
+```
+
 Current candidate: use `git rev-parse HEAD` and `git rev-parse HEAD^{tree}`. The
 latest separate QA report is `/Users/sambezzant/release-qa/20261117-chrome-4580346/REPORT-20261117-1431-PST.md`.
 It independently closed the exercised HTTP error-body read/write finding on
