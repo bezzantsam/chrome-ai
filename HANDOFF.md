@@ -93,3 +93,43 @@ Inspect `$smoke_parent/raw/manifest.json`, raw file SHA-256 values and provider 
 ### Publication identity and review scope
 
 The GitHub connector published local candidate `4e7e4d7fba9b2cb5ab43bcbd9cc89928ad31760b` as remote commit `7b1dced70609a859562f03bdf62179b0af292d1c` on `codex/research-pipeline-integration-20261117`. Both had identical Git tree `707251e1829007fa011a585a00edb201d0a18249`; the connector commit is a single tree-equivalent commit based on `0cb85d7`, so its commit identity and intermediate ancestry differ from the local cherry-pick history. This handoff update follows that pair; compare the current remote and local `^{tree}` before QA. Never assume matching trees imply independent acceptance. The full suite on local `4e7e4d7` repeated the same result: 546 passed and the two original pin failures (`/private/tmp/chrome-ai-02-final-full.log`).
+
+## 02 retained-source collection-to-bundle rehearsal — 2026-11-17
+
+**Status: offline-only, inputs not ready, awaiting new independent QA.** Code commit exercised: `47a85b8929df0947e05c83b894622079af1a9cc8`, tree `881f0d370602cff7a03e5f3bc87495fc031778c6`. This section is committed after that code. The later 05 review `/Users/sambezzant/release-qa/20261117-followup/CHROME-REPORT-20261117-1322.md` applies to `9798db4`, not this changed candidate. The current 06 handoff `/Users/sambezzant/environment-qa/20261117/HANDOFF.md` establishes an offline execution path only; it explicitly reports no supported network-enabled runtime. We did not retry known-denied requests or bypass managed policy. A live source capture, TLS handshake, and prospective input readiness remain unverified.
+
+Run the new rehearsal from this worktree with a **new, private, nonexistent output directory** and the explicitly dated retained files still present:
+
+```sh
+umask 077
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=. /private/tmp/chrome-ai-integration-venv/bin/python scripts/rehearse_retained_inputs.py \
+  --recovery-dir /Users/sambezzant/chrome-ai-worktrees/source-coverage-matrix/artifacts/environment_recovery \
+  --estuary-dir /Users/sambezzant/chrome-ai-worktrees/source-coverage-matrix/artifacts/estuary_temperature \
+  --output /Users/sambezzant/chrome-ai-private/research-rehearsals/NEW-UNUSED-DIRECTORY
+```
+
+It checks the original URL, source identity, HTTP status, sidecar hash/length and retrieval timestamp; copies nine retained bodies and their unchanged sidecars to private storage; normalizes applicable sources; and records new archive times from the real current clock. It runs the existing 13-series bundle after archive completion. Every run selects its current Pacific issue day and will have a different cutoff, archive times and content hashes; it must not reuse or backdate another run's capture seals. Source SHA-256 values do not prove remote authenticity or historical availability. The manifest records source/sidecar hashes, source URL, timestamp meaning, seal IDs/hashes, derived-input hashes, code commit/tree, bundle hash, and each series outcome. Historical response data and cutoffs are never relabeled live or prospectively eligible.
+
+The actual run is `/Users/sambezzant/chrome-ai-private/research-rehearsals/20261117-offline-03/candidate-manifest.json`, SHA-256 `956d8a6e05eb436347a31346478e61df478cdeb88c7f9427fbd0ffbd20a11c29`. Its bundle manifest SHA-256 is `113fe07263a3c154d18bf0d4fd3c3763e6fbc2be253d65fb48dad6e80913b68f`. Target `2026-11-24`; cutoff `2026-11-17T21:26:46.541664+00:00`; seven-day window November 10–16. Original USGS/NDBC retrievals date to November 15; new local archive seals are timestamped November 17 before the cutoff. Ten retained seals and their body, seal and derived-hash links were checked. The capture is offline-only, explicitly not live, and does not approve modeling or a forecast.
+
+Reproduce the **same bundle** from those already-created private seals, retaining the original cutoff (no source retrieval or resealing):
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 /private/tmp/chrome-ai-integration-venv/bin/python -m chrome_ai.environment_input_bundle replay \
+  --target 2026-11-24 --cutoff 2026-11-17T21:26:46.541664+00:00 \
+  --staging /Users/sambezzant/chrome-ai-private/research-rehearsals/20261117-offline-03/staging \
+  --output /Users/sambezzant/chrome-ai-private/research-rehearsals/20261117-offline-03/replay-check \
+  --label retained-offline-not-live
+```
+
+The result is `inputs_not_ready`, 0/13 usable. The candidate manifest lists each identity separately:
+
+- USGS-14246900 `00060/00003`, `63680/00001`, `63680/00002`, `63680/00008`: `beyond_capture`; `00010/00003` and `63680/00003`: `missing_capture` after the retained response had no dated rows.
+- CO-OPS 9439040 E1 hourly temperature: `corrected_daily_table_has_no_capture_seal`; selector `missing_capture`. The retained sidecar's `retrieved_utc` was the legacy batch-start timestamp; its response-completion time is unproven and it is held. Its retained body is not promoted.
+- NDBC 46029 WTMP, WSPD and WVHT, and 46243 WTMP and WVHT: `beyond_capture`; 46243 WSPD: `absent_series`.
+
+The preliminary offline run exposed `outside_requested_year` rows in multi-year USGS bodies incorrectly invalidating a later year's target window. The fix discards only rows the identity-validating parser explicitly marks outside the requested years; invalid rows in the requested year still fail. The actual mean/max/min source histories, cutoff and missingness are unchanged. We also fixed future legacy CO-OPS captures to record response completion **after each fetch**, mark the timestamp's meaning, and preserve all existing bytes and sidecars untouched. Neither repair changes the old historical acceptance pins.
+
+Regression on code commit `47a85b8`: `pytest tests/test_retained_rehearsal.py tests/test_estuary_live_capture_bounds.py tests/test_research_capture_safety.py -q -p no:cacheprovider` passed 13; full `pytest tests -q -ra -p no:cacheprovider` reported **550 passed, 2 failed**, the unchanged old bundle blob-pin tests. Full log `/private/tmp/chrome-ai-02-retained-full.log`. The pin failures are not a new independent acceptance; 05 must review the new code and manifest. No predictive evaluation was run.
+
+The replay-check command above was executed and produced the identical bundle SHA-256 `113fe07263a3c154d18bf0d4fd3c3763e6fbc2be253d65fb48dad6e80913b68f`.

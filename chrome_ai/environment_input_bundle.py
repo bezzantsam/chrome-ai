@@ -382,6 +382,11 @@ def _feature_from_usgs(body: bytes, request: InputRequest, selected: dict, targe
         source_url=selected.get("source_url") or "",
         retrieved_utc=selected.get("response_completed_utc") or "",
     )
+    # A retained response can cover many years. The parser validates each
+    # row's identity and explicitly rejects dates outside the requested years;
+    # those rows cannot contribute to this window or invalidate its QC.
+    outside_year = frame["exclusion_reason"].eq("outside_requested_year")
+    frame = frame.loc[~outside_year].copy()
     daily = usgs_daily_from_rows(frame)
     captured = _calendar_text(str(selected.get("observation_end") or "")) or end
     meta = meta_from_daily(

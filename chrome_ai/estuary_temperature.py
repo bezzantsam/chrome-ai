@@ -1103,6 +1103,7 @@ def _write_retrieved(
     status: int,
     headers: dict,
     interval: str = "h",
+    timestamp_kind: str | None = None,
 ) -> dict:
     path.parent.mkdir(parents=True, exist_ok=True)
     if path.exists() and path.read_bytes() != body:
@@ -1122,6 +1123,8 @@ def _write_retrieved(
         "time_zone": "gmt",
         "interval": interval,
     }
+    if timestamp_kind is not None:
+        sidecar["retrieval_timestamp_kind"] = timestamp_kind
     side_path = path.with_suffix(path.suffix + ".meta.json")
     side_bytes = _dumps(sidecar)
     if side_path.exists() and side_path.read_bytes() != side_bytes:
@@ -1146,10 +1149,14 @@ def capture_temperature(
     output_dir = Path(output_dir)
     metadata = output_dir / "metadata"
     hourly = output_dir / "hourly"
-    now = clock() if clock else datetime.now(timezone.utc)
-    if now.tzinfo is None:
-        now = now.replace(tzinfo=timezone.utc)
-    retrieved = now.isoformat()
+    def capture_time() -> str:
+        now = clock() if clock else datetime.now(timezone.utc)
+        if now.tzinfo is None:
+            now = now.replace(tzinfo=timezone.utc)
+        return now.isoformat()
+
+    # Preserve this return field's historical meaning as the batch start.
+    retrieved = capture_time()
     stored = []
     metadata_urls = {
         "station_9439040.json": f"{MDAPI}/stations/9439040.json",
@@ -1170,7 +1177,7 @@ def capture_temperature(
         status, headers, body = fetch(url)
         if status != 200:
             raise EstuaryTemperatureError(f"metadata_request_failed: {name} {status}")
-        sidecar = _write_retrieved(path, body, url=url, retrieved_utc=retrieved, status=status, headers=headers)
+        sidecar = _write_retrieved(path, body, url=url, retrieved_utc=capture_time(), status=status, headers=headers, timestamp_kind="response_completed_utc")
         stored.append({**sidecar, "path": str(path), "reused": False})
         pause(min_interval)
     qc_csv = metadata / QC_MEMBER_SUFFIX
@@ -1186,14 +1193,14 @@ def capture_temperature(
         status, headers, body = fetch(url)
         if status != 200:
             raise EstuaryTemperatureError(f"hourly_request_failed: {name} {status}")
-        sidecar = _write_retrieved(path, body, url=url, retrieved_utc=retrieved, status=status, headers=headers)
+        sidecar = _write_retrieved(path, body, url=url, retrieved_utc=capture_time(), status=status, headers=headers, timestamp_kind="response_completed_utc")
         stored.append({**sidecar, "path": str(path), "reused": False})
         pause(min_interval)
-    probes = _capture_gap_probes(output_dir, fetch=fetch, pause=pause, retrieved=retrieved)
+    probes = _capture_gap_probes(output_dir, fetch=fetch, pause=pause, capture_time=capture_time)
     return {"files": stored, "probes": probes, "retrieved_utc": retrieved}
 
 
-def _capture_gap_probes(output_dir: Path, *, fetch, pause, retrieved: str) -> list[dict]:
+def _capture_gap_probes(output_dir: Path, *, fetch, pause, capture_time) -> list[dict]:
     """Store short confirmatory responses beside the half-year feature capture."""
     probe_dir = output_dir / "probes"
     stored = []
@@ -1215,7 +1222,8 @@ def _capture_gap_probes(output_dir: Path, *, fetch, pause, retrieved: str) -> li
         if status != 200:
             raise EstuaryTemperatureError(f"probe_request_failed: {name} {status}")
         sidecar = _write_retrieved(
-            path, body, url=url, retrieved_utc=retrieved, status=status, headers=headers, interval=interval,
+            path, body, url=url, retrieved_utc=capture_time(), status=status, headers=headers, interval=interval,
+            timestamp_kind="response_completed_utc",
         )
         stored.append({**sidecar, "path": str(path), "reused": False, "purpose": purpose})
         pause(1.0)
