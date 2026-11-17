@@ -6,8 +6,15 @@ Final implementation candidate: local `a8180f02f2fba558a5da2871d708566f8e3f049e`
 published remote `40e4d040b078600dcec2ff6621298feb72fa6cfd`, identical tree
 `878aea7d299ba1d71e241ad753a395a2456e84b8`. The two commit identities differ
 because the connector created a descendant of the published branch; their Git
-trees were verified equal. 05 has been asked to independently review the new
-operations changes. This paragraph is a documentation-only successor.
+trees were verified equal. Independent 05 review of the operations changes
+**passed its exercised synthetic offline scope**: 28 existing changed-area
+tests plus seasonal and future timestamp boundaries, warning propagation,
+private POSIX modes, no-overwrite, content verification and injected failures.
+Failed copies leave a private partial directory and cannot be retried at the
+same destination. Real ACLs, restore, offsite durability and scheduler changes
+were not validated. Report:
+`/Users/sambezzant/release-qa/20261117-chrome-a8180f/REPORT-20261117-1451-PST.md`.
+This paragraph is a documentation-only successor.
 
 Full suite on that exact implementation tree, with the command below and no
 network, returned **570 passed, 2 failed**; the two unchanged failures are the
