@@ -103,14 +103,32 @@ def main():
                              response_completed_utc=datetime.now(timezone.utc).isoformat())
                 if isinstance(exc, HTTPError):
                     entry['status'] = exc.code
-                    error_body = exc.read(args.max_bytes + 1)
+                    try:
+                        error_body = exc.read(args.max_bytes + 1)
+                    except Exception:
+                        # Error streams are untrusted and can fail while being read.
+                        # Never put their exception text in a manifest or traceback.
+                        error_body = None
+                        entry['body_retained'] = False
+                        entry['body_reason'] = 'error_response_read_failed'
                     entry['response_completed_utc'] = datetime.now(timezone.utc).isoformat()
-                    if error_body and len(error_body) <= args.max_bytes:
+                    if error_body is not None and not isinstance(error_body, bytes):
+                        entry['body_retained'] = False
+                        entry['body_reason'] = 'error_response_invalid_body_type'
+                    elif error_body and len(error_body) <= args.max_bytes:
                         raw_name = f'{index:02d}-{request.family}-{request.station}-{request.parameter_code}-http-error.bin'
-                        private_write(args.output / raw_name, error_body)
-                        entry.update(outcome='http_error_response_retained', body_file=raw_name,
-                                     bytes=len(error_body), sha256=hashlib.sha256(error_body).hexdigest())
-                    elif len(error_body) > args.max_bytes:
+                        try:
+                            private_write(args.output / raw_name, error_body)
+                        except Exception:
+                            entry['body_retained'] = False
+                            entry['body_reason'] = 'error_response_store_failed'
+                            # A failed write may have left a private partial file.
+                            if (args.output / raw_name).exists():
+                                entry['partial_body_file'] = raw_name
+                        else:
+                            entry.update(outcome='http_error_response_retained', body_file=raw_name,
+                                         bytes=len(error_body), sha256=hashlib.sha256(error_body).hexdigest())
+                    elif error_body is not None and len(error_body) > args.max_bytes:
                         entry['body_retained'] = False
                         entry['body_reason'] = 'source_response_exceeds_size_limit'
                 elif reason == 'dns_resolution_failed':

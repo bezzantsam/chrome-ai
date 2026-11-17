@@ -9,6 +9,7 @@ import json
 import pytest
 
 from chrome_ai import private_cloud_backup as backup
+from chrome_ai import retain_private_backup as retention
 
 
 def test_typed_fields_round_trip():
@@ -160,6 +161,42 @@ def test_existing_backup_is_not_overwritten(fake_cloud, tmp_path):
     backup.write_backup(fake_cloud, dest, now=datetime.now(timezone.utc))
     with pytest.raises(FileExistsError, match="already exists"):
         backup.write_backup(fake_cloud, dest, now=datetime.now(timezone.utc))
+
+
+def test_private_retention_copy_is_verified_and_never_overwritten(fake_cloud, tmp_path):
+    source, copy = tmp_path / "source", tmp_path / "copy"
+    backup.write_backup(fake_cloud, source, now=datetime.now(timezone.utc))
+    result = retention.retain(source, copy)
+    assert result["status"] == "local_copy_verified"
+    assert result["independent_durability"] == "not_verified"
+    assert result["tables_verified"] == 9
+    assert copy.stat().st_mode & 0o077 == 0
+    for path in source.iterdir():
+        assert (copy / path.name).read_bytes() == path.read_bytes()
+        assert (copy / path.name).stat().st_mode & 0o077 == 0
+    with pytest.raises(FileExistsError):
+        retention.retain(source, copy)
+
+
+def test_private_retention_refuses_bad_or_nested_source(fake_cloud, tmp_path):
+    source = tmp_path / "source"
+    backup.write_backup(fake_cloud, source, now=datetime.now(timezone.utc))
+    with pytest.raises(ValueError, match="outside"):
+        retention.retain(source, source / "nested")
+    (source / "schema.json").write_text("tampered")
+    with pytest.raises(ValueError, match="digest mismatch"):
+        retention.retain(source, tmp_path / "copy")
+    assert not (tmp_path / "copy").exists()
+
+
+def test_private_retention_rejects_symlinked_manifest(fake_cloud, tmp_path):
+    source = tmp_path / "source"
+    backup.write_backup(fake_cloud, source, now=datetime.now(timezone.utc))
+    manifest = source / "manifest.json"
+    manifest.rename(source / "original-manifest.json")
+    manifest.symlink_to("original-manifest.json")
+    with pytest.raises(ValueError, match="symlinked"):
+        retention.retain(source, tmp_path / "copy")
 
 
 def test_unexpected_new_table_refused_during_metadata_capture():

@@ -83,6 +83,31 @@ def test_source_absence_and_staleness_warn_without_fake_zero_metrics(stubbed):
     assert report["sources"]["providers"][1]["last_accepted_utc"] is None
 
 
+@pytest.mark.parametrize("now, age, expected, limit", [
+    (datetime(2027, 8, 20, tzinfo=timezone.utc), timedelta(days=3), "current", 3),
+    (datetime(2027, 8, 20, tzinfo=timezone.utc), timedelta(days=3, seconds=1), "stale", 3),
+    (datetime(2027, 11, 20, tzinfo=timezone.utc), timedelta(days=16), "current", 16),
+    (datetime(2027, 11, 20, tzinfo=timezone.utc), timedelta(days=16, seconds=1), "stale", 16),
+    (datetime(2027, 9, 20, tzinfo=timezone.utc), timedelta(seconds=-1), "future_timestamp", 3),
+    (datetime(2027, 8, 1, tzinfo=timezone.utc), timedelta(days=6), "current", 16),
+    (datetime(2027, 8, 4, tzinfo=timezone.utc), timedelta(days=4), "stale", 3),
+])
+def test_capture_freshness_uses_archive_cadence_and_rejects_future_timestamps(now, age, expected, limit):
+    assert h.capture_freshness(now - age, now=now) == (expected, limit)
+
+
+def test_capture_freshness_does_not_claim_observation_eligibility(stubbed):
+    now = datetime(2027, 8, 20, tzinfo=timezone.utc)
+    report = h.build_report(FakeConn(sources=[
+        ("wdfw_buoy10_index", 1, 1, now + timedelta(seconds=1)),
+    ]), now=now)
+    sources = report["sources"]
+    assert sources["providers"][0]["capture_freshness"] == "future_timestamp"
+    assert sources["providers"][1]["capture_freshness"] == "missing"
+    assert "not observation freshness or model eligibility" in sources["freshness_scope"]
+    assert any("future timestamp" in warning for warning in report["warnings"])
+
+
 def test_precise_seven_day_coverage_not_original_november_forecast(stubbed):
     day = date(2027, 8, 1)
     valid = (day, .3, .2, "jul25-run",

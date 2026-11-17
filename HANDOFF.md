@@ -1,5 +1,73 @@
 # Chrome.ai research pipeline integration handoff
 
+## 2026-11-17 sustained-operations continuation
+
+Current candidate: use `git rev-parse HEAD` and `git rev-parse HEAD^{tree}`. The
+latest separate QA report is `/Users/sambezzant/release-qa/20261117-chrome-4580346/REPORT-20261117-1431-PST.md`.
+It independently closed the exercised HTTP error-body read/write finding on
+`4580346b53db9f8fa5116dc7a310ef6eb8ded536`, with 68 other acceptance checks
+passing and two historical pin assertions failing. The older reviewed bundle
+blob `4538e7a3455d4ad8747fc1e5f5fa60ccc33fdf24` and current blob
+`a477412a32ca2a8dda77d0cb86b556d48f79b3f5` differ; the historical commit is
+an ancestor, and the binding blob is unchanged. The difference includes CO-OPS
+local-day request windows and USGS year and malformed-response handling. The
+old review remains valid for its original commit, not automatically for this
+bundle. 05 was asked for a separate evidence-based acceptance of the changed
+bundle; do not change historical assertions or call the two failures passing.
+
+Cloud is not wholly blocked: on main, the Nov 16 source archive run
+`43974563699` successfully captured four official source families with zero
+approved observations and no forecast changes; Nov 15 backup `43762861652`
+verified nine app tables, seven captures and 31 original forecasts; Nov 13
+restore drill `43502864323` verified a disposable restore. GitHub artifacts
+expire after 90 days; this is not a full PostgreSQL/PITR restore. Nov 17 shadow
+run `44148126938` passed read-only preflight and skipped issuance; Nov 13 WDFW
+evaluation `43382742042` passed preflight with no eligible forecast vintages
+or approved scoring rows and skipped scoring. Nov 14 alert run `43647460890`
+checked workflow recency; its alert-delivery path did not execute. A successful
+workflow does not establish fresh, eligible observations or predictive skill.
+
+New **unactivated** candidate operational changes: `portfolio_health` marks
+missing, future and stale capture timestamps separately; daily-season recency
+uses three days after a three-day August transition, versus sixteen days in the
+weekly season. It is capture-age monitoring, not observation or model-input
+eligibility. The main workflow pins an older revision, so this change is not
+running in the cloud until a reviewed workflow revision is integrated. The
+local retention helper can preserve an existing downloaded backup without DB
+access or overwrites; its result explicitly does not certify independent
+durability. A failed copy may leave a private partial directory for inspection.
+
+```sh
+python -m chrome_ai.retain_private_backup --source /PRIVATE/VERIFIED-BACKUP \
+  --destination /EXISTING/PRIVATE/VOLUME/NEW-UNUSED-BACKUP-DIR
+PYTHONDONTWRITEBYTECODE=1 /private/tmp/chrome-ai-integration-venv/bin/python -m pytest -q -p no:cacheprovider \
+  tests/test_portfolio_health.py tests/test_private_cloud_backup.py tests/test_research_capture_safety.py \
+  tests/test_retained_rehearsal.py tests/test_estuary_live_capture_bounds.py
+```
+
+An operator must choose and verify a separate durable private destination and
+its retention policy. The helper alone does not supply offsite storage, a full
+database restore, backup automation, or a retention guarantee. Do not publish
+the backup, captures, private dashboard or forecasts.
+
+The existing private `bezzantsam/chrome-ai-web` main was reconstructed as tree
+`03dffc54bb5ccf4b16cc917567275f391e22ff92` in
+`/Users/sambezzant/chrome-ai-worktrees/web-research-preview`. Its existing
+exporter produced a one-commit local public-review tree
+`297becd43b2a18be795a5aeadfa2df47de6c946b` at
+`/Users/sambezzant/chrome-ai-worktrees/chrome-ai-web-public-preview`. The
+export and independent tree/history scan passed; production data validation
+confirmed `APPROVED_RELEASE=null` and did not open a candidate. These offline
+checks used supplemental non-lockfile dependencies, not a production build.
+Private candidate fingerprint markers were unavailable, so the clean export
+has NOT completed the required real-candidate marker scan. Nothing was deployed
+or published. Follow that repository's `docs/PUBLIC-EXPORT.md`: obtain a
+network-enabled Node environment for `npm ci` and `npm run check`, rerun the
+export and independent scanner on the authorized private machine with the
+actual candidate markers, obtain independent review and the required principal
+approval, and only then create/deploy the clean export. The preview has no
+approved data or unvalidated forecasts.
+
 Status: **inputs not ready; independent review of the integration is outstanding**. This branch is a research-only candidate, not a forecast, deployment, model-accuracy result, or permission to train. Worktree: `/Users/sambezzant/chrome-ai-worktrees/research-pipeline-integration`; branch: `codex/research-pipeline-integration-20261117`. Implementation commit: `bc1b68fb8c50b53c616dcdb01f359c0dd550cfba`. This file is committed on top; use `git rev-parse HEAD` for the complete candidate.
 
 ## Integration and contracts

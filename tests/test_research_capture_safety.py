@@ -200,3 +200,69 @@ def test_smoke_preserves_http_error_body_privately_without_exception_text(tmp_pa
     assert row['outcome'] == 'http_error_response_retained'
     assert (output / row['body_file']).read_bytes() == b'public synthetic response'
     assert ((output / row['body_file']).stat().st_mode & 0o777) == 0o600
+
+
+def test_smoke_records_unreadable_http_error_body_and_preserves_prior_success(tmp_path, monkeypatch, capsys):
+    from datetime import datetime, timedelta, timezone
+    import sys
+    from urllib.error import HTTPError
+    from chrome_ai.environment_feature_table import pacific_calendar_date
+    from scripts import research_source_smoke as smoke
+
+    canary = 'SYNTHETIC_BODY_READ_SECRET'
+    requests = [r for r in DEFAULT_REQUESTS if r.family == 'usgs'][:2]
+    monkeypatch.setattr(smoke, '_capture_urls', lambda *a, **k: [
+        {'request': req, 'url': URL + '?parameter_code=' + req.parameter_code} for req in requests
+    ])
+    monkeypatch.setattr(smoke.time, 'sleep', lambda _: None)
+    class BrokenBody:
+        def read(self, *args): raise OSError(canary)
+        def close(self): pass
+    def fetch(url, **kwargs):
+        if '00010' in url:
+            raise HTTPError(url, 429, 'rate limit', {}, BrokenBody())
+        return recovery.FetchResult(url=url, http_status=200, body=BODY.read_bytes(), retrieved_utc='')
+    monkeypatch.setattr(smoke, '_read_official', fetch)
+    target = pacific_calendar_date(datetime.now(timezone.utc)) + timedelta(days=7)
+    output = tmp_path / 'broken-body'
+    monkeypatch.setattr(sys, 'argv', ['smoke', '--target', target.isoformat(), '--output', str(output)])
+    smoke.main()
+    text = (output / 'manifest.json').read_text()
+    captured = capsys.readouterr()
+    assert canary not in text + captured.out + captured.err
+    first, second = json.loads(text)['outcomes']
+    assert (output / first['body_file']).read_bytes() == BODY.read_bytes()
+    assert second['outcome'] == 'request_failed' and second['status'] == 429
+    assert second['reason'] == 'http_429' and second['body_reason'] == 'error_response_read_failed'
+    assert second['body_retained'] is False
+
+
+def test_smoke_records_error_body_storage_failure_without_exception_text(tmp_path, monkeypatch, capsys):
+    from datetime import datetime, timedelta, timezone
+    from io import BytesIO
+    import sys
+    from urllib.error import HTTPError
+    from chrome_ai.environment_feature_table import pacific_calendar_date
+    from scripts import research_source_smoke as smoke
+
+    canary = 'SYNTHETIC_BODY_WRITE_SECRET'
+    req = next(r for r in DEFAULT_REQUESTS if r.family == 'usgs')
+    monkeypatch.setattr(smoke, '_capture_urls', lambda *a, **k: [{'request': req, 'url': URL}])
+    def fetch(url, **kwargs):
+        raise HTTPError(url, 503, 'busy', {}, BytesIO(b'error response'))
+    monkeypatch.setattr(smoke, '_read_official', fetch)
+    original_write = smoke.private_write
+    def write(path, data):
+        if path.name.endswith('-http-error.bin'): raise OSError(canary)
+        return original_write(path, data)
+    monkeypatch.setattr(smoke, 'private_write', write)
+    target = pacific_calendar_date(datetime.now(timezone.utc)) + timedelta(days=7)
+    output = tmp_path / 'write-failure'
+    monkeypatch.setattr(sys, 'argv', ['smoke', '--target', target.isoformat(), '--output', str(output)])
+    smoke.main()
+    text = (output / 'manifest.json').read_text()
+    captured = capsys.readouterr()
+    assert canary not in text + captured.out + captured.err
+    row = json.loads(text)['outcomes'][0]
+    assert row['reason'] == 'http_503' and row['body_reason'] == 'error_response_store_failed'
+    assert row['body_retained'] is False
