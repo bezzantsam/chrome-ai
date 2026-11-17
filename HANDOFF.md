@@ -89,3 +89,7 @@ PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=. /private/tmp/chrome-ai-integration-venv/b
 ```
 
 Inspect `$smoke_parent/raw/manifest.json`, raw file SHA-256 values and provider response shapes. If the raw smoke shows valid sources, run the existing bounded `environment_input_bundle capture` and then `replay` with real clocks on the same Pacific issue day as described above; the smoke's raw files themselves are **not** vintage seals. Missing fields, sentinel-only series, source errors and cutoffs still fail closed. 05 QA should review `1690a50` and its ancestry, the final branch tree, both input manifest hashes, the retained raw fixture mutations and the unchanged historical pin assertions; do not repin them as a substitute for independent review.
+
+### Publication identity and review scope
+
+The GitHub connector published local candidate `4e7e4d7fba9b2cb5ab43bcbd9cc89928ad31760b` as remote commit `7b1dced70609a859562f03bdf62179b0af292d1c` on `codex/research-pipeline-integration-20261117`. Both had identical Git tree `707251e1829007fa011a585a00edb201d0a18249`; the connector commit is a single tree-equivalent commit based on `0cb85d7`, so its commit identity and intermediate ancestry differ from the local cherry-pick history. This handoff update follows that pair; compare the current remote and local `^{tree}` before QA. Never assume matching trees imply independent acceptance. The full suite on local `4e7e4d7` repeated the same result: 546 passed and the two original pin failures (`/private/tmp/chrome-ai-02-final-full.log`).
