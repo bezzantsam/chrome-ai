@@ -1,0 +1,91 @@
+# Chrome.ai research pipeline integration handoff
+
+Status: **inputs not ready; independent review of the integration is outstanding**. This branch is a research-only candidate, not a forecast, deployment, model-accuracy result, or permission to train. Worktree: `/Users/sambezzant/chrome-ai-worktrees/research-pipeline-integration`; branch: `codex/research-pipeline-integration-20261117`. Implementation commit: `bc1b68fb8c50b53c616dcdb01f359c0dd550cfba`. This file is committed on top; use `git rev-parse HEAD` for the complete candidate.
+
+## Integration and contracts
+
+The candidate starts at `0cb85d7`, which already contains the repaired vintage selector, input bundle, source binding, readiness repair and independent acceptance through PRs #41–#46. Do not add those overlapping stacks again. It incorporates the focused estuary repair `c82358a` and its independent acceptance (`f764365`, `fa6745d`), plus the vintage repair acceptance (`d7ec032`, `ffe97b8`); the original independent review evidence and historical ledgers were preserved. See `git log` for the resulting cherry-pick commits. The repaired vintage selector itself was already in the base.
+
+The owned fix corrects the CO-OPS live-capture URL: the archived snapshot's fixed November 15, 2026 limit previously rejected a later *completed* day, and GMT date-only endpoints failed to span a full Pacific day. Capture now requests the full local window expressed in UTC, handles both DST transitions, and refuses future/incomplete windows using the capture clock. The historical archive's `data_url` and its fixed capture boundary remain fixed. The focused tests use controlled, synthetic clocks and source fixtures; they do not demonstrate live NOAA availability. `tests/independent_vintage_repair_acceptance/__init__.py` prevents pytest's duplicate test module name from breaking suite collection.
+
+No feature has been removed or zero-filled. Preserve station, parameter, statistic, units, source-byte identity and capture-seal checks; seven complete Pacific days and availability by the issue cutoff are mandatory. No newly retrieved historical body proves availability before its actual capture. WDFW and ODFW targets, river/estuary/offshore sensors, and distinct turbidity statistics remain separate. The existing fixed baseline and historical evaluation artifacts were not modified. The fixed-ridge SHA-256 checked during integration was `7450d0115e4e2209c30e288045fc78ff766644e89b33cde048b211a97f077cdd` and the preserved feature-table SHA-256 was `0e235610a1450257d889a2d1d36ae786a38f9ddea52d1f4524cdb9d685bc4821`.
+
+## Validation
+
+With `/private/tmp/chrome-ai-integration-venv/bin/python`, `PYTHONDONTWRITEBYTECODE=1` and pytest cache disabled, the full suite on the integrated implementation produced **542 passed, 2 failed** (1,788 warnings). Both failures are the unchanged independent tests `test_reviewed_sha_is_the_pinned_checkpoint` and `test_source_binding_module_is_the_pinned_commit`: they require the working input-bundle blob to equal the earlier independently reviewed `4538e7a3455d4ad8747fc1e5f5fa60ccc33fdf24`; this implementation has `bf0c6144d70d7a4c1aa072c2d57123f596983923`. These are legitimate review-boundary failures, not evidence of a parser failure. The original reviewer pins and assertions were not rewritten; obtain fresh independent review of the new diff before accepting a new checkpoint. Before the new capture fix, the integrated stack passed **539 tests**, and the four independent acceptance groups passed **78 tests**. The new capture-bound and neighboring focused pipeline tests passed **38**. Synthetic fixture/test success does not establish predictive utility.
+
+Run the exact full-suite command from this worktree:
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 /private/tmp/chrome-ai-integration-venv/bin/python -m pytest tests -q -ra -p no:cacheprovider
+```
+
+The logs from this session are `/private/tmp/chrome-ai-research-full-before-commit.log` and `/private/tmp/chrome-ai-research-focused.log`. If the private temporary environment no longer exists, create a separate venv and install `requirements-research.txt`; formal reproducibility requires a locked environment, since that requirements file specifies ranges.
+
+## Real-data replay and representative output
+
+The following uses the existing CLI, an isolated scratch staging directory and the already sealed **real USGS capture**, without modifying the original. Run from this worktree:
+
+```bash
+scratch_dir=$(mktemp -d /private/tmp/chrome-ai-replay.XXXXXX)
+mkdir -p "$scratch_dir/staging/captures"
+cp -R /Users/sambezzant/chrome-ai-worktrees/environment-vintage-snapshots/artifacts/environment_vintage_snapshots/captures/d0dfc99c97f29eb767fca9a1f106ebdc31ad14cc3786232a0bd94e23eb1c5beb "$scratch_dir/staging/captures/"
+PYTHONDONTWRITEBYTECODE=1 /private/tmp/chrome-ai-integration-venv/bin/python -m chrome_ai.environment_input_bundle replay \
+  --target 2026-11-15 --cutoff 2026-11-08T16:00:00+00:00 \
+  --staging "$scratch_dir/staging" --output "$scratch_dir/runs" \
+  --recovery-dir /Users/sambezzant/chrome-ai-worktrees/source-coverage-matrix/artifacts/environment_recovery \
+  --estuary-dir /Users/sambezzant/chrome-ai-worktrees/source-coverage-matrix/artifacts/estuary_temperature \
+  --pinned-dir /Users/sambezzant/chrome-ai/artifacts/environment \
+  --label integrated-candidate
+```
+
+Inspect the resulting `runs/<run-id>/manifest.json` and companion files. On the integrated implementation the existing copy is `/private/tmp/chrome-ai-research-rehearsal-NM19uT/candidate-runs/ff89a9a39bea066e4c7a0fdc9374057f6619e447a1b78ec5b47d9a6a7a732ddf/manifest.json`. Representative result: `inputs_not_ready`, target 2026-11-15, cutoff 2026-11-08 16:00 UTC, window November 1–7, **0/13 usable**. USGS-14246900 discharge `00060`/daily mean `00003` has `value: null`, units `cubic_feet_per_second`, reason `response_completed_after_cutoff`; actual response and archive times were November 15, after the historical cutoff. The CO-OPS corrected daily table has no capture seal. The other 12 non-estuary series are unavailable at cutoff. The real source body hash is `6ec2b6604de12519c0d108864977ad2038fa95212d1cba05911b7512c498366b`. This is a historical replay, not a current observation.
+
+A separate bounded real-source attempt for target 2026-11-24 and window November 10–16, with one attempt, four-second timeouts, a one-second interval and a 2 MB limit, occurred **before the capture URL fix**. USGS and NDBC DNS lookups failed in this environment; CO-OPS was blocked by the now-repaired stale bound. The subsequent offline replay had 0/13 usable. Its capture and replay manifests remain under `/private/tmp/chrome-ai-current-rehearsal-1y7dYd/`. No NOAA live request was verified after the fix. No paid API was called.
+
+## Exact blockers and resume steps
+
+1. Have an independent reviewer assess commit `bc1b68f` against `0cb85d7`, including the original estuary/vintage repair ancestry and the new CO-OPS request interval, and issue a new acceptance/checkpoint without changing historical review claims. The two original pin assertions intentionally fail on the modified working bundle.
+2. From an environment with DNS access to the official free sources, follow `docs/ENVIRONMENT_INPUT_REHEARSAL.md` and `docs/ENVIRONMENT_SOURCE_BINDING.md` to run one appropriately bounded capture using the real current clock. Use a fresh staging/output directory, a target whose issue day is the current Pacific date, and replay with a real cutoff later than sealed capture completion on that same issue day. Do not backdate either clock. Verify source identity, units, complete days, QC, timestamps and the individual reason codes. No assumption is made that the sources supply every required measurement.
+3. Required coverage is six USGS-14246900 series: discharge `00060/00003`, water temperature `00010/00003`, and turbidity `63680` statistics `00001`, `00002`, `00003`, `00008`; Astoria CO-OPS 9439040 E1 water temperature; and NDBC 46029 and 46243 each for WTMP, WSPD and WVHT. A fresh valid seal, complete observations and local availability at or before the relevant cutoff are needed for each. The current replay's corrected CO-OPS daily table alone is not such a seal. If any source is missing or fails QC, retain `inputs_not_ready`; do not omit it or substitute a different domain.
+4. Only if all inputs are eligible, consult the existing baseline/evaluation documentation and actual authorization before any approved research evaluation; do not change approval flags. Report predictive metrics only for an evaluation actually run, with target and period. None was run here because input eligibility failed; no model-inference, training or public-forecast approval was granted.
+
+## Continuation check — 2026-11-17 20:11 UTC
+
+A new DNS check from the integration environment returned `gaierror` for all three required official hosts: `api.waterdata.usgs.gov`, `api.tidesandcurrents.noaa.gov`, and `www.ndbc.noaa.gov`. No new source body was obtained, so the prior eligibility result remains a historical replay; DNS failure is not evidence that the agencies lack the observations. Once connectivity is restored, follow the bounded capture procedure above with the actual clocks and inspect the resulting seals before replaying.
+
+The documented replay was independently repeated from a fresh scratch copy of the real sealed capture and again returned 0/13 usable. The focused capture, bundle, and source-binding tests were rerun: 38 passed. Both historical checkpoint tests were rerun separately and still failed on the old bundle-blob pin, as described above. The prior full-suite result applies to implementation `bc1b68f`; this continuation changes documentation only. A full diff against `0cb85d7` also reports trailing whitespace in the preserved historical `research_results/independent_environment_review/pytest_runxfail.txt`; its SHA-256 matches the original independent-review branch, and the later implementation/handoff diff passes `git diff --check`. Do not rewrite the historical log to remove it.
+
+## 02 Chrome.ai candidate — source outcomes and capture hardening
+
+Implementation commit `1690a502c1c155cb20259e9dbe467f93d25d60a7`; the final local candidate includes the documentation commit after it. The machine-readable file `docs/qa/research-input-outcomes-20261117.json` records all 13 requested identities, units, timezone, historical and later attempt decisions, selector reasons, candidate provenance, and capture outcomes. Its SHA-256 is `0c6bf8585f48004259a23605e005f175d8299a496e22a75f2edca82fc10d776a`. Regenerate it from the original manifests:
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 /private/tmp/chrome-ai-integration-venv/bin/python scripts/research_input_outcomes.py \
+  --historical /private/tmp/chrome-ai-research-rehearsal-NM19uT/candidate-runs/ff89a9a39bea066e4c7a0fdc9374057f6619e447a1b78ec5b47d9a6a7a732ddf/manifest.json \
+  --current-capture /private/tmp/chrome-ai-current-rehearsal-1y7dYd/capture-runs/2fa2820636d359c5322cd613af5a69b0d52d8c157281511c846da3d6767f74cd/manifest.json
+```
+
+The historical input manifest SHA-256 is `05fe1f2918b654de17eb92b51c7ebd8a1598240e17f4acfcfdc5f269a978fad1`; rerunning the actual candidate produced that exact hash under `/private/tmp/chrome-ai-02-candidate.zWPmgp/runs/ff89a9a39bea066e4c7a0fdc9374057f6619e447a1b78ec5b47d9a6a7a732ddf/manifest.json`. The earlier current-capture manifest hash is `42725acb084131b304e1e746f18e02c858379d68dd9b9c2119c383adf5f0199f`. These represent different targets and cutoffs; do not merge them or infer 13 source data absences from a DNS failure. The prior current capture encountered 12 missing non-estuary inputs and an unsealed estuary dependency; the historical replay had 12 unavailable-at-cutoff non-estuary inputs plus an unsealed estuary dependency. In both cases the CO-OPS selector's underlying reason is also recorded. These attempts did not receive a malformed HTTP body; malformed-response behavior below was verified offline.
+
+The capture layer now rejects HTTP redirects rather than attributing a redirected response to the original allowlisted URL. Official HTTPS, certificate and hostname checks remain in force; an agency redirect is a visible failure for review, not silently followed. A malformed USGS JSON top-level shape is now `usgs_malformed_feature_collection` and no longer aborts attempts for the remaining series; a structurally valid empty FeatureCollection remains `usgs_capture_has_no_dated_rows`. Tests use a retained USGS body and synthetic mutations/clocks, not fabricated observations.
+
+A separate **synthetic-clock diagnostic** replayed the existing real NDBC realtime2 bodies into isolated scratch storage for the November 8–14 window. It marked five of six buoy series usable under the synthetic test clock and kept station 46243 `WSPD` null as `absent_series` for all seven days. The input bodies' original SHA-256 values were `2827ce1a403f88c4c44a9ef17ab2493aa6d91bcb87fa0d4652a753025d153358` (46029) and `8365f759068ab0252a4548d1c90151c1c933076e7a1fe6a98a895784fb0bd278` (46243); diagnostic manifest SHA-256 is `9f03949b0c906fb83f908f0a5c3578e46c70054eac708d185dcc1376436a599e`. This is a parser and missingness check, **not** evidence that all requested values were available by any historical cutoff. It has only the six diagnostic requests, not the 13-series readiness contract.
+
+The complete test run on the implementation reported **546 passed, 2 failed**, with the same two unmodified independent blob-pin tests failing because they pin the earlier bundle. Log: `/private/tmp/chrome-ai-02-full.log`. The focused repair tests passed 4. These results do not establish model skill or independent acceptance of this candidate.
+
+### Private live-source smoke for 06 Environment
+
+The source-side [CO-OPS API documentation](https://api.tidesandcurrents.noaa.gov/api/prod/) specifies `yyyyMMdd HH:mm` begin/end times, GMT, metric Celsius, and hourly `water_temperature`, consistent with the repaired request's syntax and 7-day span. DST-boundary checks pass offline. A live response from the repaired URL was not obtained: the last local DNS check could not resolve the three official hosts; a later GitHub DNS lookup also failed, and the web-access tool could read NOAA documentation but could not fetch the data API URL. No claim is made that the repaired query succeeds live. No 06 Environment thread was present in the available thread list; **route this DNS/TLS runtime blocker to 06** rather than repeating the same requests.
+
+In a permitted environment with working DNS and the existing research venv, from the worktree run the following once. It requests each planned official URL at most once, verifies TLS certificates and hostnames, refuses redirects, caps bytes and time, stops after a shared DNS failure, and writes raw responses and an outcome manifest into a new `0700` directory with `0600` files. HTTP error bodies, when present and within the cap, are retained privately. It does not create eligibility seals or run a model.
+
+```bash
+umask 077
+smoke_parent=$(mktemp -d /private/tmp/chrome-ai-smoke.XXXXXX)
+smoke_target=$(PYTHONDONTWRITEBYTECODE=1 /private/tmp/chrome-ai-integration-venv/bin/python -c 'from datetime import datetime, timezone, timedelta; from chrome_ai.environment_feature_table import pacific_calendar_date; print((pacific_calendar_date(datetime.now(timezone.utc))+timedelta(days=7)).isoformat())')
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=. /private/tmp/chrome-ai-integration-venv/bin/python scripts/research_source_smoke.py \
+  --target "$smoke_target" --output "$smoke_parent/raw" --timeout 4 --max-bytes 2000000 --min-interval 1
+```
+
+Inspect `$smoke_parent/raw/manifest.json`, raw file SHA-256 values and provider response shapes. If the raw smoke shows valid sources, run the existing bounded `environment_input_bundle capture` and then `replay` with real clocks on the same Pacific issue day as described above; the smoke's raw files themselves are **not** vintage seals. Missing fields, sentinel-only series, source errors and cutoffs still fail closed. 05 QA should review `1690a50` and its ancestry, the final branch tree, both input manifest hashes, the retained raw fixture mutations and the unchanged historical pin assertions; do not repin them as a substitute for independent review.

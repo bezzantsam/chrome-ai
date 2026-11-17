@@ -1,0 +1,820 @@
+{
+  "current_attempt": {
+    "counts": {
+      "by_class": {
+        "estuary_dependency": 1,
+        "missing_data": 12
+      },
+      "series": 13,
+      "unavailable": 13,
+      "usable": 0
+    },
+    "cutoff": "2026-11-17T19:58:29.536415+00:00",
+    "manifest_sha256": "42725acb084131b304e1e746f18e02c858379d68dd9b9c2119c383adf5f0199f",
+    "target": "2026-11-24",
+    "window_end": "2026-11-16",
+    "window_start": "2026-11-10"
+  },
+  "evidence_type": "preserved_real_capture_and_rehearsal_manifests",
+  "historical": {
+    "counts": {
+      "by_class": {
+        "estuary_dependency": 1,
+        "unavailable_at_cutoff": 12
+      },
+      "series": 13,
+      "unavailable": 13,
+      "usable": 0
+    },
+    "cutoff": "2026-11-08T16:00:00+00:00",
+    "manifest_sha256": "05fe1f2918b654de17eb92b51c7ebd8a1598240e17f4acfcfdc5f269a978fad1",
+    "target": "2026-11-15",
+    "window_end": "2026-11-07",
+    "window_start": "2026-11-01"
+  },
+  "interpretation": {
+    "coops_prior_implementation_defect": "The current-attempt manifest predates the fix for the stale CO-OPS capture end bound; no CO-OPS response was received in that attempt.",
+    "current_missing": "DNS failures produced no source response; they do not establish that an agency has no observations.",
+    "historical_unavailable": "Candidate evidence after the cutoff does not establish earlier availability; unsealed audit candidates are not selected source bytes.",
+    "malformed_limit": "The attempted network requests failed before responses, so response validity was not observed.",
+    "malformed_responses_in_these_manifests": 0,
+    "no_forecast_or_model_evaluation": true
+  },
+  "rows": [
+    {
+      "current_attempt": {
+        "capture_outcome": {
+          "family": "usgs",
+          "parameter_code": "00060",
+          "reason": "URLError: <urlopen error [Errno 8] nodename nor servname provided, or not known>",
+          "sealed": false,
+          "station": "USGS-14246900",
+          "statistic_id": "00003",
+          "url": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/daily/items?monitoring_location_id=USGS-14246900&parameter_code=00060&statistic_id=00003&datetime=2026-11-10%2F2026-11-16&limit=10000&f=json"
+        },
+        "class": "missing_data",
+        "ndbc_station_response_shared": false,
+        "reason": "missing_capture",
+        "selector_reason": "missing_capture",
+        "value": null
+      },
+      "historical": {
+        "candidate_reason_counts": {
+          "local_archive_availability_unproven": 13,
+          "local_archive_available_after_cutoff": 1,
+          "missing_observation_time": 13,
+          "parameter_name_not_sealed": 12,
+          "response_completed_after_cutoff": 14,
+          "source_hash_not_reverified": 12,
+          "statistic_not_sealed_separately": 12,
+          "timezone_not_sealed": 13,
+          "unit_not_sealed": 13
+        },
+        "class": "unavailable_at_cutoff",
+        "reason": "response_completed_after_cutoff",
+        "representative_candidate": {
+          "local_archive_availability_recorded": true,
+          "local_archive_available_utc": "2026-11-15T20:16:57.388373+00:00",
+          "origin": "sealed",
+          "reasons": [
+            "response_completed_after_cutoff",
+            "local_archive_available_after_cutoff"
+          ],
+          "response_completed_utc": "2026-11-15T20:16:57.377094+00:00",
+          "source_sha256": "6ec2b6604de12519c0d108864977ad2038fa95212d1cba05911b7512c498366b",
+          "synthetic": false
+        },
+        "sealed_candidate_count": 1,
+        "selector_reason": "response_completed_after_cutoff",
+        "value": null
+      },
+      "source": {
+        "family": "usgs",
+        "parameter_code": "00060",
+        "requested_url": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/daily/items?monitoring_location_id=USGS-14246900&parameter_code=00060&statistic_id=00003&datetime=2026-11-10%2F2026-11-16&limit=10000&f=json",
+        "station": "USGS-14246900",
+        "statistic_id": "00003",
+        "timezone": "none_daily_calendar_date",
+        "units": "cubic_feet_per_second"
+      }
+    },
+    {
+      "current_attempt": {
+        "capture_outcome": {
+          "family": "usgs",
+          "parameter_code": "00010",
+          "reason": "URLError: <urlopen error [Errno 8] nodename nor servname provided, or not known>",
+          "sealed": false,
+          "station": "USGS-14246900",
+          "statistic_id": "00003",
+          "url": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/daily/items?monitoring_location_id=USGS-14246900&parameter_code=00010&statistic_id=00003&datetime=2026-11-10%2F2026-11-16&limit=10000&f=json"
+        },
+        "class": "missing_data",
+        "ndbc_station_response_shared": false,
+        "reason": "missing_capture",
+        "selector_reason": "missing_capture",
+        "value": null
+      },
+      "historical": {
+        "candidate_reason_counts": {
+          "local_archive_availability_unproven": 13,
+          "missing_observation_time": 13,
+          "parameter_name_not_sealed": 12,
+          "response_completed_after_cutoff": 13,
+          "source_hash_not_reverified": 12,
+          "statistic_not_sealed_separately": 12,
+          "timezone_not_sealed": 13,
+          "unit_not_sealed": 13
+        },
+        "class": "unavailable_at_cutoff",
+        "reason": "response_completed_after_cutoff",
+        "representative_candidate": {
+          "local_archive_availability_recorded": false,
+          "local_archive_available_utc": null,
+          "origin": "pinned_audit",
+          "reasons": [
+            "response_completed_after_cutoff",
+            "local_archive_availability_unproven",
+            "source_hash_not_reverified",
+            "statistic_not_sealed_separately",
+            "unit_not_sealed",
+            "timezone_not_sealed",
+            "parameter_name_not_sealed",
+            "missing_observation_time"
+          ],
+          "response_completed_utc": "2026-11-09T12:02:04.316562+00:00",
+          "source_sha256": "ce3c81df64462ef39f6403479b039b539e6d1cb6abc974119d019089b180a8c3",
+          "synthetic": false
+        },
+        "sealed_candidate_count": 0,
+        "selector_reason": "response_completed_after_cutoff",
+        "value": null
+      },
+      "source": {
+        "family": "usgs",
+        "parameter_code": "00010",
+        "requested_url": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/daily/items?monitoring_location_id=USGS-14246900&parameter_code=00010&statistic_id=00003&datetime=2026-11-10%2F2026-11-16&limit=10000&f=json",
+        "station": "USGS-14246900",
+        "statistic_id": "00003",
+        "timezone": "none_daily_calendar_date",
+        "units": "degrees_celsius"
+      }
+    },
+    {
+      "current_attempt": {
+        "capture_outcome": {
+          "family": "usgs",
+          "parameter_code": "63680",
+          "reason": "URLError: <urlopen error [Errno 8] nodename nor servname provided, or not known>",
+          "sealed": false,
+          "station": "USGS-14246900",
+          "statistic_id": "00001",
+          "url": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/daily/items?monitoring_location_id=USGS-14246900&parameter_code=63680&statistic_id=00001&datetime=2026-11-10%2F2026-11-16&limit=10000&f=json"
+        },
+        "class": "missing_data",
+        "ndbc_station_response_shared": false,
+        "reason": "missing_capture",
+        "selector_reason": "missing_capture",
+        "value": null
+      },
+      "historical": {
+        "candidate_reason_counts": {
+          "local_archive_availability_unproven": 2,
+          "missing_observation_time": 2,
+          "response_completed_after_cutoff": 2,
+          "timezone_not_sealed": 2,
+          "unit_not_sealed": 2
+        },
+        "class": "unavailable_at_cutoff",
+        "reason": "response_completed_after_cutoff",
+        "representative_candidate": {
+          "local_archive_availability_recorded": false,
+          "local_archive_available_utc": null,
+          "origin": "recovery_sidecar",
+          "reasons": [
+            "response_completed_after_cutoff",
+            "local_archive_availability_unproven",
+            "unit_not_sealed",
+            "timezone_not_sealed",
+            "missing_observation_time"
+          ],
+          "response_completed_utc": "2026-11-15T17:46:21.017633+00:00",
+          "source_sha256": "3bcd27db09a4ac4309caf15cb16c9ee4623ff093d3dd4a14c731caa6d792ea6e",
+          "synthetic": false
+        },
+        "sealed_candidate_count": 0,
+        "selector_reason": "response_completed_after_cutoff",
+        "value": null
+      },
+      "source": {
+        "family": "usgs",
+        "parameter_code": "63680",
+        "requested_url": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/daily/items?monitoring_location_id=USGS-14246900&parameter_code=63680&statistic_id=00001&datetime=2026-11-10%2F2026-11-16&limit=10000&f=json",
+        "station": "USGS-14246900",
+        "statistic_id": "00001",
+        "timezone": "none_daily_calendar_date",
+        "units": "FNU"
+      }
+    },
+    {
+      "current_attempt": {
+        "capture_outcome": {
+          "family": "usgs",
+          "parameter_code": "63680",
+          "reason": "URLError: <urlopen error [Errno 8] nodename nor servname provided, or not known>",
+          "sealed": false,
+          "station": "USGS-14246900",
+          "statistic_id": "00002",
+          "url": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/daily/items?monitoring_location_id=USGS-14246900&parameter_code=63680&statistic_id=00002&datetime=2026-11-10%2F2026-11-16&limit=10000&f=json"
+        },
+        "class": "missing_data",
+        "ndbc_station_response_shared": false,
+        "reason": "missing_capture",
+        "selector_reason": "missing_capture",
+        "value": null
+      },
+      "historical": {
+        "candidate_reason_counts": {
+          "local_archive_availability_unproven": 2,
+          "missing_observation_time": 2,
+          "response_completed_after_cutoff": 2,
+          "timezone_not_sealed": 2,
+          "unit_not_sealed": 2
+        },
+        "class": "unavailable_at_cutoff",
+        "reason": "response_completed_after_cutoff",
+        "representative_candidate": {
+          "local_archive_availability_recorded": false,
+          "local_archive_available_utc": null,
+          "origin": "recovery_sidecar",
+          "reasons": [
+            "response_completed_after_cutoff",
+            "local_archive_availability_unproven",
+            "unit_not_sealed",
+            "timezone_not_sealed",
+            "missing_observation_time"
+          ],
+          "response_completed_utc": "2026-11-15T17:46:24.125316+00:00",
+          "source_sha256": "bda7526d342d028518c90104e5e107a246a2099abc00c641752375b5f7a69f2b",
+          "synthetic": false
+        },
+        "sealed_candidate_count": 0,
+        "selector_reason": "response_completed_after_cutoff",
+        "value": null
+      },
+      "source": {
+        "family": "usgs",
+        "parameter_code": "63680",
+        "requested_url": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/daily/items?monitoring_location_id=USGS-14246900&parameter_code=63680&statistic_id=00002&datetime=2026-11-10%2F2026-11-16&limit=10000&f=json",
+        "station": "USGS-14246900",
+        "statistic_id": "00002",
+        "timezone": "none_daily_calendar_date",
+        "units": "FNU"
+      }
+    },
+    {
+      "current_attempt": {
+        "capture_outcome": {
+          "family": "usgs",
+          "parameter_code": "63680",
+          "reason": "URLError: <urlopen error [Errno 8] nodename nor servname provided, or not known>",
+          "sealed": false,
+          "station": "USGS-14246900",
+          "statistic_id": "00003",
+          "url": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/daily/items?monitoring_location_id=USGS-14246900&parameter_code=63680&statistic_id=00003&datetime=2026-11-10%2F2026-11-16&limit=10000&f=json"
+        },
+        "class": "missing_data",
+        "ndbc_station_response_shared": false,
+        "reason": "missing_capture",
+        "selector_reason": "missing_capture",
+        "value": null
+      },
+      "historical": {
+        "candidate_reason_counts": {
+          "local_archive_availability_unproven": 13,
+          "missing_observation_time": 13,
+          "parameter_name_not_sealed": 12,
+          "response_completed_after_cutoff": 13,
+          "source_hash_not_reverified": 12,
+          "statistic_not_sealed_separately": 12,
+          "timezone_not_sealed": 13,
+          "unit_not_sealed": 13
+        },
+        "class": "unavailable_at_cutoff",
+        "reason": "response_completed_after_cutoff",
+        "representative_candidate": {
+          "local_archive_availability_recorded": false,
+          "local_archive_available_utc": null,
+          "origin": "pinned_audit",
+          "reasons": [
+            "response_completed_after_cutoff",
+            "local_archive_availability_unproven",
+            "source_hash_not_reverified",
+            "statistic_not_sealed_separately",
+            "unit_not_sealed",
+            "timezone_not_sealed",
+            "parameter_name_not_sealed",
+            "missing_observation_time"
+          ],
+          "response_completed_utc": "2026-11-09T12:02:04.316562+00:00",
+          "source_sha256": "ce3c81df64462ef39f6403479b039b539e6d1cb6abc974119d019089b180a8c3",
+          "synthetic": false
+        },
+        "sealed_candidate_count": 0,
+        "selector_reason": "response_completed_after_cutoff",
+        "value": null
+      },
+      "source": {
+        "family": "usgs",
+        "parameter_code": "63680",
+        "requested_url": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/daily/items?monitoring_location_id=USGS-14246900&parameter_code=63680&statistic_id=00003&datetime=2026-11-10%2F2026-11-16&limit=10000&f=json",
+        "station": "USGS-14246900",
+        "statistic_id": "00003",
+        "timezone": "none_daily_calendar_date",
+        "units": "FNU"
+      }
+    },
+    {
+      "current_attempt": {
+        "capture_outcome": {
+          "family": "usgs",
+          "parameter_code": "63680",
+          "reason": "URLError: <urlopen error [Errno 8] nodename nor servname provided, or not known>",
+          "sealed": false,
+          "station": "USGS-14246900",
+          "statistic_id": "00008",
+          "url": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/daily/items?monitoring_location_id=USGS-14246900&parameter_code=63680&statistic_id=00008&datetime=2026-11-10%2F2026-11-16&limit=10000&f=json"
+        },
+        "class": "missing_data",
+        "ndbc_station_response_shared": false,
+        "reason": "missing_capture",
+        "selector_reason": "missing_capture",
+        "value": null
+      },
+      "historical": {
+        "candidate_reason_counts": {
+          "local_archive_availability_unproven": 2,
+          "missing_observation_time": 2,
+          "response_completed_after_cutoff": 2,
+          "timezone_not_sealed": 2,
+          "unit_not_sealed": 2
+        },
+        "class": "unavailable_at_cutoff",
+        "reason": "response_completed_after_cutoff",
+        "representative_candidate": {
+          "local_archive_availability_recorded": false,
+          "local_archive_available_utc": null,
+          "origin": "recovery_sidecar",
+          "reasons": [
+            "response_completed_after_cutoff",
+            "local_archive_availability_unproven",
+            "unit_not_sealed",
+            "timezone_not_sealed",
+            "missing_observation_time"
+          ],
+          "response_completed_utc": "2026-11-15T17:46:26.256519+00:00",
+          "source_sha256": "ed37448912c0d189ba5d2352d54b3e6d15bf70ac07e00fd7dba87dd75efbb1fe",
+          "synthetic": false
+        },
+        "sealed_candidate_count": 0,
+        "selector_reason": "response_completed_after_cutoff",
+        "value": null
+      },
+      "source": {
+        "family": "usgs",
+        "parameter_code": "63680",
+        "requested_url": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/daily/items?monitoring_location_id=USGS-14246900&parameter_code=63680&statistic_id=00008&datetime=2026-11-10%2F2026-11-16&limit=10000&f=json",
+        "station": "USGS-14246900",
+        "statistic_id": "00008",
+        "timezone": "none_daily_calendar_date",
+        "units": "FNU"
+      }
+    },
+    {
+      "current_attempt": {
+        "capture_outcome": {
+          "family": "coops",
+          "parameter_code": "water_temperature",
+          "reason": "refusing_future_temperature_request",
+          "sealed": false,
+          "station": "9439040",
+          "statistic_id": "hourly"
+        },
+        "class": "estuary_dependency",
+        "ndbc_station_response_shared": false,
+        "reason": "corrected_daily_table_has_no_capture_seal",
+        "selector_reason": "missing_capture",
+        "value": null
+      },
+      "historical": {
+        "candidate_reason_counts": {
+          "local_archive_availability_unproven": 26,
+          "missing_observation_time": 26,
+          "response_completed_after_cutoff": 26,
+          "sensor_not_sealed": 26
+        },
+        "class": "estuary_dependency",
+        "reason": "corrected_daily_table_has_no_capture_seal",
+        "representative_candidate": {
+          "local_archive_availability_recorded": false,
+          "local_archive_available_utc": null,
+          "origin": "estuary_sidecar",
+          "reasons": [
+            "response_completed_after_cutoff",
+            "local_archive_availability_unproven",
+            "sensor_not_sealed",
+            "missing_observation_time"
+          ],
+          "response_completed_utc": "2026-11-15T19:10:39.336646+00:00",
+          "source_sha256": "64e8f21f1fcf0d44c48a63a08dd08d79261245d50e7b5e20ab41dd71969834ea",
+          "synthetic": false
+        },
+        "sealed_candidate_count": 0,
+        "selector_reason": "response_completed_after_cutoff",
+        "value": null
+      },
+      "source": {
+        "family": "coops",
+        "parameter_code": "water_temperature",
+        "requested_url": null,
+        "station": "9439040",
+        "statistic_id": "hourly",
+        "timezone": "gmt",
+        "units": "degrees_celsius"
+      }
+    },
+    {
+      "current_attempt": {
+        "capture_outcome": {
+          "family": "ndbc",
+          "parameter_code": "WTMP",
+          "reason": "URLError: <urlopen error [Errno 8] nodename nor servname provided, or not known>",
+          "sealed": false,
+          "station": "46029",
+          "statistic_id": "hourly",
+          "url": "https://www.ndbc.noaa.gov/data/realtime2/46029.txt"
+        },
+        "class": "missing_data",
+        "ndbc_station_response_shared": true,
+        "reason": "missing_capture",
+        "selector_reason": "missing_capture",
+        "value": null
+      },
+      "historical": {
+        "candidate_reason_counts": {
+          "local_archive_availability_unproven": 22,
+          "missing_observation_time": 22,
+          "parameter_name_not_sealed": 22,
+          "response_completed_after_cutoff": 22,
+          "source_hash_not_reverified": 12,
+          "statistic_not_sealed_separately": 22,
+          "timezone_not_sealed": 22,
+          "unit_not_sealed": 22
+        },
+        "class": "unavailable_at_cutoff",
+        "reason": "response_completed_after_cutoff",
+        "representative_candidate": {
+          "local_archive_availability_recorded": false,
+          "local_archive_available_utc": null,
+          "origin": "pinned_audit",
+          "reasons": [
+            "response_completed_after_cutoff",
+            "local_archive_availability_unproven",
+            "source_hash_not_reverified",
+            "statistic_not_sealed_separately",
+            "unit_not_sealed",
+            "timezone_not_sealed",
+            "parameter_name_not_sealed",
+            "missing_observation_time"
+          ],
+          "response_completed_utc": "2026-11-09T12:02:04.316562+00:00",
+          "source_sha256": "9cad2ad87048c06e64120812b275907c9f2a186a4a17425b4c5b9ee5a1de28a9",
+          "synthetic": false
+        },
+        "sealed_candidate_count": 0,
+        "selector_reason": "response_completed_after_cutoff",
+        "value": null
+      },
+      "source": {
+        "family": "ndbc",
+        "parameter_code": "WTMP",
+        "requested_url": "https://www.ndbc.noaa.gov/data/realtime2/46029.txt",
+        "station": "46029",
+        "statistic_id": "hourly",
+        "timezone": "UTC",
+        "units": "degrees_C"
+      }
+    },
+    {
+      "current_attempt": {
+        "capture_outcome": {
+          "family": "ndbc",
+          "parameter_code": "WTMP",
+          "reason": "URLError: <urlopen error [Errno 8] nodename nor servname provided, or not known>",
+          "sealed": false,
+          "station": "46029",
+          "statistic_id": "hourly",
+          "url": "https://www.ndbc.noaa.gov/data/realtime2/46029.txt"
+        },
+        "class": "missing_data",
+        "ndbc_station_response_shared": true,
+        "reason": "missing_capture",
+        "selector_reason": "missing_capture",
+        "value": null
+      },
+      "historical": {
+        "candidate_reason_counts": {
+          "local_archive_availability_unproven": 22,
+          "missing_observation_time": 22,
+          "parameter_name_not_sealed": 22,
+          "response_completed_after_cutoff": 22,
+          "source_hash_not_reverified": 12,
+          "statistic_not_sealed_separately": 22,
+          "timezone_not_sealed": 22,
+          "unit_not_sealed": 22
+        },
+        "class": "unavailable_at_cutoff",
+        "reason": "response_completed_after_cutoff",
+        "representative_candidate": {
+          "local_archive_availability_recorded": false,
+          "local_archive_available_utc": null,
+          "origin": "pinned_audit",
+          "reasons": [
+            "response_completed_after_cutoff",
+            "local_archive_availability_unproven",
+            "source_hash_not_reverified",
+            "statistic_not_sealed_separately",
+            "unit_not_sealed",
+            "timezone_not_sealed",
+            "parameter_name_not_sealed",
+            "missing_observation_time"
+          ],
+          "response_completed_utc": "2026-11-09T12:02:04.316562+00:00",
+          "source_sha256": "9cad2ad87048c06e64120812b275907c9f2a186a4a17425b4c5b9ee5a1de28a9",
+          "synthetic": false
+        },
+        "sealed_candidate_count": 0,
+        "selector_reason": "response_completed_after_cutoff",
+        "value": null
+      },
+      "source": {
+        "family": "ndbc",
+        "parameter_code": "WSPD",
+        "requested_url": "https://www.ndbc.noaa.gov/data/realtime2/46029.txt",
+        "station": "46029",
+        "statistic_id": "hourly",
+        "timezone": "UTC",
+        "units": "m_per_s"
+      }
+    },
+    {
+      "current_attempt": {
+        "capture_outcome": {
+          "family": "ndbc",
+          "parameter_code": "WTMP",
+          "reason": "URLError: <urlopen error [Errno 8] nodename nor servname provided, or not known>",
+          "sealed": false,
+          "station": "46029",
+          "statistic_id": "hourly",
+          "url": "https://www.ndbc.noaa.gov/data/realtime2/46029.txt"
+        },
+        "class": "missing_data",
+        "ndbc_station_response_shared": true,
+        "reason": "missing_capture",
+        "selector_reason": "missing_capture",
+        "value": null
+      },
+      "historical": {
+        "candidate_reason_counts": {
+          "local_archive_availability_unproven": 22,
+          "missing_observation_time": 22,
+          "parameter_name_not_sealed": 22,
+          "response_completed_after_cutoff": 22,
+          "source_hash_not_reverified": 12,
+          "statistic_not_sealed_separately": 22,
+          "timezone_not_sealed": 22,
+          "unit_not_sealed": 22
+        },
+        "class": "unavailable_at_cutoff",
+        "reason": "response_completed_after_cutoff",
+        "representative_candidate": {
+          "local_archive_availability_recorded": false,
+          "local_archive_available_utc": null,
+          "origin": "pinned_audit",
+          "reasons": [
+            "response_completed_after_cutoff",
+            "local_archive_availability_unproven",
+            "source_hash_not_reverified",
+            "statistic_not_sealed_separately",
+            "unit_not_sealed",
+            "timezone_not_sealed",
+            "parameter_name_not_sealed",
+            "missing_observation_time"
+          ],
+          "response_completed_utc": "2026-11-09T12:02:04.316562+00:00",
+          "source_sha256": "9cad2ad87048c06e64120812b275907c9f2a186a4a17425b4c5b9ee5a1de28a9",
+          "synthetic": false
+        },
+        "sealed_candidate_count": 0,
+        "selector_reason": "response_completed_after_cutoff",
+        "value": null
+      },
+      "source": {
+        "family": "ndbc",
+        "parameter_code": "WVHT",
+        "requested_url": "https://www.ndbc.noaa.gov/data/realtime2/46029.txt",
+        "station": "46029",
+        "statistic_id": "hourly",
+        "timezone": "UTC",
+        "units": "meters"
+      }
+    },
+    {
+      "current_attempt": {
+        "capture_outcome": {
+          "family": "ndbc",
+          "parameter_code": "WTMP",
+          "reason": "URLError: <urlopen error [Errno 8] nodename nor servname provided, or not known>",
+          "sealed": false,
+          "station": "46243",
+          "statistic_id": "hourly",
+          "url": "https://www.ndbc.noaa.gov/data/realtime2/46243.txt"
+        },
+        "class": "missing_data",
+        "ndbc_station_response_shared": true,
+        "reason": "missing_capture",
+        "selector_reason": "missing_capture",
+        "value": null
+      },
+      "historical": {
+        "candidate_reason_counts": {
+          "local_archive_availability_unproven": 22,
+          "missing_observation_time": 22,
+          "parameter_name_not_sealed": 22,
+          "response_completed_after_cutoff": 22,
+          "source_hash_not_reverified": 12,
+          "statistic_not_sealed_separately": 22,
+          "timezone_not_sealed": 22,
+          "unit_not_sealed": 22
+        },
+        "class": "unavailable_at_cutoff",
+        "reason": "response_completed_after_cutoff",
+        "representative_candidate": {
+          "local_archive_availability_recorded": false,
+          "local_archive_available_utc": null,
+          "origin": "pinned_audit",
+          "reasons": [
+            "response_completed_after_cutoff",
+            "local_archive_availability_unproven",
+            "source_hash_not_reverified",
+            "statistic_not_sealed_separately",
+            "unit_not_sealed",
+            "timezone_not_sealed",
+            "parameter_name_not_sealed",
+            "missing_observation_time"
+          ],
+          "response_completed_utc": "2026-11-09T12:02:04.316562+00:00",
+          "source_sha256": "f485222cc815369e567d654e4ea440bac141528f9598909c5a64abb8ac5726d3",
+          "synthetic": false
+        },
+        "sealed_candidate_count": 0,
+        "selector_reason": "response_completed_after_cutoff",
+        "value": null
+      },
+      "source": {
+        "family": "ndbc",
+        "parameter_code": "WTMP",
+        "requested_url": "https://www.ndbc.noaa.gov/data/realtime2/46243.txt",
+        "station": "46243",
+        "statistic_id": "hourly",
+        "timezone": "UTC",
+        "units": "degrees_C"
+      }
+    },
+    {
+      "current_attempt": {
+        "capture_outcome": {
+          "family": "ndbc",
+          "parameter_code": "WTMP",
+          "reason": "URLError: <urlopen error [Errno 8] nodename nor servname provided, or not known>",
+          "sealed": false,
+          "station": "46243",
+          "statistic_id": "hourly",
+          "url": "https://www.ndbc.noaa.gov/data/realtime2/46243.txt"
+        },
+        "class": "missing_data",
+        "ndbc_station_response_shared": true,
+        "reason": "missing_capture",
+        "selector_reason": "missing_capture",
+        "value": null
+      },
+      "historical": {
+        "candidate_reason_counts": {
+          "local_archive_availability_unproven": 22,
+          "missing_observation_time": 22,
+          "parameter_name_not_sealed": 22,
+          "response_completed_after_cutoff": 22,
+          "source_hash_not_reverified": 12,
+          "statistic_not_sealed_separately": 22,
+          "timezone_not_sealed": 22,
+          "unit_not_sealed": 22
+        },
+        "class": "unavailable_at_cutoff",
+        "reason": "response_completed_after_cutoff",
+        "representative_candidate": {
+          "local_archive_availability_recorded": false,
+          "local_archive_available_utc": null,
+          "origin": "pinned_audit",
+          "reasons": [
+            "response_completed_after_cutoff",
+            "local_archive_availability_unproven",
+            "source_hash_not_reverified",
+            "statistic_not_sealed_separately",
+            "unit_not_sealed",
+            "timezone_not_sealed",
+            "parameter_name_not_sealed",
+            "missing_observation_time"
+          ],
+          "response_completed_utc": "2026-11-09T12:02:04.316562+00:00",
+          "source_sha256": "f485222cc815369e567d654e4ea440bac141528f9598909c5a64abb8ac5726d3",
+          "synthetic": false
+        },
+        "sealed_candidate_count": 0,
+        "selector_reason": "response_completed_after_cutoff",
+        "value": null
+      },
+      "source": {
+        "family": "ndbc",
+        "parameter_code": "WSPD",
+        "requested_url": "https://www.ndbc.noaa.gov/data/realtime2/46243.txt",
+        "station": "46243",
+        "statistic_id": "hourly",
+        "timezone": "UTC",
+        "units": "m_per_s"
+      }
+    },
+    {
+      "current_attempt": {
+        "capture_outcome": {
+          "family": "ndbc",
+          "parameter_code": "WTMP",
+          "reason": "URLError: <urlopen error [Errno 8] nodename nor servname provided, or not known>",
+          "sealed": false,
+          "station": "46243",
+          "statistic_id": "hourly",
+          "url": "https://www.ndbc.noaa.gov/data/realtime2/46243.txt"
+        },
+        "class": "missing_data",
+        "ndbc_station_response_shared": true,
+        "reason": "missing_capture",
+        "selector_reason": "missing_capture",
+        "value": null
+      },
+      "historical": {
+        "candidate_reason_counts": {
+          "local_archive_availability_unproven": 22,
+          "missing_observation_time": 22,
+          "parameter_name_not_sealed": 22,
+          "response_completed_after_cutoff": 22,
+          "source_hash_not_reverified": 12,
+          "statistic_not_sealed_separately": 22,
+          "timezone_not_sealed": 22,
+          "unit_not_sealed": 22
+        },
+        "class": "unavailable_at_cutoff",
+        "reason": "response_completed_after_cutoff",
+        "representative_candidate": {
+          "local_archive_availability_recorded": false,
+          "local_archive_available_utc": null,
+          "origin": "pinned_audit",
+          "reasons": [
+            "response_completed_after_cutoff",
+            "local_archive_availability_unproven",
+            "source_hash_not_reverified",
+            "statistic_not_sealed_separately",
+            "unit_not_sealed",
+            "timezone_not_sealed",
+            "parameter_name_not_sealed",
+            "missing_observation_time"
+          ],
+          "response_completed_utc": "2026-11-09T12:02:04.316562+00:00",
+          "source_sha256": "f485222cc815369e567d654e4ea440bac141528f9598909c5a64abb8ac5726d3",
+          "synthetic": false
+        },
+        "sealed_candidate_count": 0,
+        "selector_reason": "response_completed_after_cutoff",
+        "value": null
+      },
+      "source": {
+        "family": "ndbc",
+        "parameter_code": "WVHT",
+        "requested_url": "https://www.ndbc.noaa.gov/data/realtime2/46243.txt",
+        "station": "46243",
+        "statistic_id": "hourly",
+        "timezone": "UTC",
+        "units": "meters"
+      }
+    }
+  ],
+  "schema": "research-input-outcomes/1"
+}

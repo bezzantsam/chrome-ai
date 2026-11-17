@@ -20,7 +20,7 @@ import time
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import parse_qs, urlencode, urlparse
-from urllib.request import Request, urlopen
+from urllib.request import HTTPRedirectHandler, HTTPSHandler, Request, build_opener
 
 import pandas as pd
 
@@ -284,6 +284,13 @@ def _header(headers, name: str) -> str:
     return "" if value is None else str(value)
 
 
+class _NoRedirects(HTTPRedirectHandler):
+    """Keep a response tied to the exact allowlisted request URL."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
 def _read_official(url: str, *, timeout: float, max_bytes: int) -> FetchResult:
     _require_official_https(url)
     request = Request(url, headers={
@@ -293,7 +300,8 @@ def _read_official(url: str, *, timeout: float, max_bytes: int) -> FetchResult:
     import truststore
 
     context = truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
-    with urlopen(request, timeout=timeout, context=context) as response:
+    opener = build_opener(HTTPSHandler(context=context), _NoRedirects())
+    with opener.open(request, timeout=timeout) as response:
         body = response.read(max_bytes + 1)
         status = int(getattr(response, "status", 200))
         headers = response.headers

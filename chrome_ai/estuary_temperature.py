@@ -76,11 +76,17 @@ CAPTURE_THROUGH = date(2026, 11, 15)
 REPLACEMENT_START = date(2014, 5, 15)
 PRIOR_GENERATION = "E1-DCP1-1993-deployment"
 REPLACEMENT_GENERATION = "E1-DCP1-replacement-2014-05-15"
-# The station notice has no timezone. Exclusion starts at the earlier candidate.
-DISSEMINATION_DISABLED_AT = datetime(2026, 10, 8, 23, 0, tzinfo=timezone.utc)
-DISSEMINATION_NOTICE = (
-    "2026-10-08 23:00:00 Suspect Data - Data failed to meet QC standards - under review."
+# The E1 metadata message is a wall time with no offset. UTC and Pacific are
+# candidates, not source facts. October 2026 is PDT, so 23:00 UTC is 16:00 PDT
+# and 23:00 Pacific is 06:00 UTC the next day.
+NOTICE_LITERAL_TIMESTAMP = "2026-10-08 23:00:00"
+NOTICE_LITERAL_MESSAGE = (
+    "2026-10-08 23:00:00&Suspect Data - Data failed to meet QC standards - under review."
 )
+NOTICE_CANDIDATE_UTC = datetime(2026, 10, 8, 23, 0, tzinfo=timezone.utc)
+NOTICE_CANDIDATE_PACIFIC = datetime(2026, 10, 8, 23, 0, tzinfo=LOCAL_TZ)
+NOTICE_EARLIER_CANDIDATE = min(NOTICE_CANDIDATE_UTC, NOTICE_CANDIDATE_PACIFIC)
+NOTICE_LATER_CANDIDATE = max(NOTICE_CANDIDATE_UTC, NOTICE_CANDIDATE_PACIFIC)
 MANUAL_REVIEW_LAST_DATE = date(2023, 10, 10)
 # Calendar runs of manual_flag=1 that fall inside the requested years.
 # The report text says November 2007 to May 2014. The flagged file keeps that
@@ -122,6 +128,7 @@ WINDOW_REASON_PRIORITY = (
     "documented_manual_qc_rejection",
     "dissemination_disabled",
     "mixed_sensor_generation",
+    "qc_excluded_partial_day_inside_api_no_data_response",
     "qc_excluded",
     "qc_flag_missing",
     "qc_flag_unrecognized",
@@ -168,6 +175,50 @@ DAILY_COLUMNS = (
 
 class EstuaryTemperatureError(ValueError):
     """A temperature row would hide a rejection, mix stations, or cross the cutoff."""
+
+
+def notice_timezone_policy() -> dict:
+    """What the sensor message establishes, kept apart from the processing rule."""
+    return {
+        "literal_timestamp": NOTICE_LITERAL_TIMESTAMP,
+        "literal_message": NOTICE_LITERAL_MESSAGE,
+        "timestamp_has_explicit_offset": False,
+        "status": "unproven",
+        "source": (
+            "CO-OPS station sensor metadata for Astoria E1. "
+            "notices_9439040.json does not contain this timestamp."
+        ),
+        "candidate_if_wall_time_is_utc": NOTICE_CANDIDATE_UTC.isoformat(),
+        "candidate_if_wall_time_is_america_los_angeles": NOTICE_CANDIDATE_PACIFIC.isoformat(),
+        "processing_policy": {
+            "role": "conservative_assumption_not_a_source_fact",
+            "sample_rule": (
+                "A stored sample is dissemination_disabled only when its instant "
+                "is at or after the earlier candidate, the wall time read as UTC. "
+                "That threshold is an assumption. It is not an established source fact."
+            ),
+            "incomplete_day_rule": (
+                "Accepted samples that end before both candidates stay on the "
+                "coverage rule. A short day is incomplete_day, not dissemination_disabled."
+            ),
+            "empty_day_rule": (
+                "A Pacific day with no stored sample keeps the retrieval reason. "
+                "The unzoned notice does not establish that those hours were disabled."
+            ),
+        },
+    }
+
+
+def _after_earlier_notice_candidate(stamp) -> bool:
+    instant = pd.Timestamp(stamp)
+    if instant.tzinfo is None:
+        raise EstuaryTemperatureError("timestamp_must_be_timezone_aware")
+    return instant.to_pydatetime() >= NOTICE_EARLIER_CANDIDATE
+
+
+def _day_starts_after_both_notice_candidates(day: date) -> bool:
+    start = datetime(day.year, day.month, day.day, tzinfo=LOCAL_TZ)
+    return start >= NOTICE_LATER_CANDIDATE
 
 
 def sensor_generation(day: date) -> str:
@@ -323,9 +374,9 @@ def _classify_api_row(item: dict, *, requested_units: str, provenance: dict) -> 
     celsius, units = celsius_from_source(item.get("v"), requested_units)
     flag_reason = parse_qc_flags(item.get("f"))
     manual = rejection_reason(pacific_day)
-    if stamp.to_pydatetime() >= DISSEMINATION_DISABLED_AT:
+    if _after_earlier_notice_candidate(stamp):
         reason = "dissemination_disabled"
-        detail = "sensor_notice_has_no_timezone_exclusion_starts_2026-10-08T23:00:00Z"
+        detail = "conservative_policy_sample_is_at_or_after_the_earlier_unzoned_candidate"
     elif manual:
         reason = manual
         detail = "noaa_coops_114_manual_flag"
@@ -386,10 +437,6 @@ def _daily_row(day: date, block: pd.DataFrame) -> dict:
         hours, usable = 0, 0
     else:
         reason, detail, value, hours, usable = _complete_day(observed, block)
-        if reason == "incomplete_day" and day == pacific_calendar_date(pd.Timestamp(DISSEMINATION_DISABLED_AT)):
-            reason = "dissemination_disabled"
-            detail = "notice_timestamp_falls_inside_the_pacific_day_and_accepted_hours_are_short"
-            value = None
     if value is not None and reason != "observed":
         raise EstuaryTemperatureError("rejected_day_kept_a_value")
     return {
@@ -505,8 +552,6 @@ def absent_day_reason(
     manual = rejection_reason(day)
     if manual:
         return manual, "noaa_coops_114_manual_flag", []
-    if day >= date(2026, 10, 9):
-        return "dissemination_disabled", "no_samples_after_the_sensor_notice", []
     if spans and _pacific_day_in_no_data(day, spans):
         covering = _covering_spans(day, spans) + _covering_spans(day + timedelta(days=1), spans)
         return (
@@ -515,7 +560,10 @@ def absent_day_reason(
             _unique_spans(covering),
         )
     if capture_start <= day <= captured_through:
-        return "internal_gap", "no_hourly_sample_inside_requested_span", []
+        detail = "no_hourly_sample_inside_requested_span"
+        if _day_starts_after_both_notice_candidates(day):
+            detail += ";unzoned_sensor_notice_does_not_establish_this_absence"
+        return "internal_gap", detail, []
     if day < capture_start:
         return "absent_series", "before_capture_start", []
     return "beyond_capture", "after_last_captured_observation", []
@@ -570,11 +618,31 @@ def complete_daily_calendar(
     day = capture_start
     while day <= captured_through:
         if day in indexed:
-            rows.append(indexed[day])
+            rows.append(_annotate_partial_no_data(indexed[day], no_data_spans))
         else:
             rows.append(_absent_daily_row(day, no_data_spans, capture_start, captured_through))
         day += timedelta(days=1)
     return pd.DataFrame(rows, columns=DAILY_COLUMNS)
+
+
+def _annotate_partial_no_data(record: dict, spans: list[dict]) -> dict:
+    """Keep QC exclusion and an overlapping no-data response as separate facts."""
+    if record.get("reason_code") != "qc_excluded" or not spans:
+        return record
+    day = _as_date(record["observation_date"])
+    morning = _covering_spans(day, spans)
+    evening = _covering_spans(day + timedelta(days=1), spans)
+    if bool(morning) == bool(evening):
+        return record
+    covered = day if morning else day + timedelta(days=1)
+    annotated = dict(record)
+    annotated["reason_code"] = "qc_excluded_partial_day_inside_api_no_data_response"
+    annotated["reason_detail"] = (
+        "qc_excluded stored hours; "
+        f"api_reported_no_data covers GMT {covered.isoformat()}"
+    )
+    annotated["value"] = None
+    return annotated
 
 
 def _absent_daily_row(day: date, spans: list[dict], capture_start: date, captured_through: date) -> dict:
@@ -722,8 +790,8 @@ def feature_schema() -> dict:
             "narrative": "Report text says November 2007 to May 2014. The flag run ends 2014-05-14.",
         },
         "replacement_sensor_starts": REPLACEMENT_START.isoformat(),
-        "dissemination_disabled_at_utc": DISSEMINATION_DISABLED_AT.isoformat(),
-        "dissemination_notice": DISSEMINATION_NOTICE,
+        "dissemination_notice": NOTICE_LITERAL_MESSAGE,
+        "notice_timezone_policy": notice_timezone_policy(),
         "manual_review_last_date": MANUAL_REVIEW_LAST_DATE.isoformat(),
         "missing_values": "null",
         "imputation": "none",
@@ -947,14 +1015,12 @@ def fetch_bytes(url: str, *, timeout: float = 90, max_bytes: int = 40_000_000) -
     return status, headers, body
 
 
-def data_url(start: date, end: date, interval: str = "h") -> str:
-    if end > CAPTURE_THROUGH or start < CAPTURE_START:
-        raise EstuaryTemperatureError("refusing_future_temperature_request")
+def _data_request_url(begin: str, end: str, interval: str) -> str:
     if interval not in {"h", "6"}:
         raise EstuaryTemperatureError("unsupported_interval")
     query = urlencode({
-        "begin_date": start.strftime("%Y%m%d"),
-        "end_date": end.strftime("%Y%m%d"),
+        "begin_date": begin,
+        "end_date": end,
         "station": STATION_ID,
         "product": PRODUCT,
         "time_zone": "gmt",
@@ -964,6 +1030,28 @@ def data_url(start: date, end: date, interval: str = "h") -> str:
         "application": "chrome-ai-estuary-temperature",
     })
     return f"{DATA_API}?{query}"
+
+
+def data_url(start: date, end: date, interval: str = "h") -> str:
+    """Historical archive request; retain the original fixed snapshot bound."""
+    if end > CAPTURE_THROUGH or start < CAPTURE_START or start > end:
+        raise EstuaryTemperatureError("refusing_future_temperature_request")
+    return _data_request_url(start.strftime("%Y%m%d"), end.strftime("%Y%m%d"), interval)
+
+
+def pacific_window_data_url(start: date, end: date, *, now_utc: datetime) -> str:
+    """Cover complete Pacific dates in GMT without requesting future hours."""
+    if now_utc.tzinfo is None or now_utc.utcoffset() is None:
+        raise EstuaryTemperatureError("clock_must_be_timezone_aware")
+    if start < CAPTURE_START or start > end:
+        raise EstuaryTemperatureError("refusing_future_temperature_request")
+    begin = datetime(start.year, start.month, start.day, tzinfo=LOCAL_TZ).astimezone(timezone.utc)
+    following = end + timedelta(days=1)
+    end_exclusive = datetime(following.year, following.month, following.day, tzinfo=LOCAL_TZ).astimezone(timezone.utc)
+    if end_exclusive > now_utc.astimezone(timezone.utc):
+        raise EstuaryTemperatureError("refusing_future_temperature_request")
+    end_inclusive = end_exclusive - timedelta(minutes=1)
+    return _data_request_url(begin.strftime("%Y%m%d %H:%M"), end_inclusive.strftime("%Y%m%d %H:%M"), "h")
 
 
 def api_no_data_message(payload: dict) -> str | None:
@@ -1375,6 +1463,7 @@ def run_estuary_audit(
         raise EstuaryTemperatureError("frozen_or_preserved_bytes_changed")
     report = {
         **eligibility,
+        "table_version": TABLE_VERSION,
         "role": "retrospective_estuary_temperature_eligibility",
         "measurement": PARAMETER_NAME,
         "station": STATION_ID,
@@ -1427,6 +1516,168 @@ def run_estuary_audit(
     if sha256_file(ridge_path) != FROZEN_RIDGE_SHA256 or sha256_file(preserved_table) != PRESERVED_FEATURE_TABLE_SHA256:
         raise EstuaryTemperatureError("frozen_or_preserved_bytes_changed_after_write")
     return report
+
+
+def _blank_text(value) -> str:
+    if value is None:
+        return ""
+    text = str(value).strip()
+    if text.lower() in {"nan", "none"}:
+        return ""
+    return text
+
+
+def _same_measurement(before: str, after: str) -> bool:
+    left = _blank_text(before)
+    right = _blank_text(after)
+    if left == right:
+        return True
+    if not left or not right:
+        return False
+    return abs(float(left) - float(right)) <= 1e-9
+
+
+def build_estuary_quality_revision(
+    *,
+    capture_dir: Path,
+    model_dir: Path,
+    quality_dir: Path,
+    historical_dir: Path,
+    ridge_path: Path,
+    protected: list[Path],
+    predecessor_table: Path,
+    predecessor_report: Path,
+    predecessor_daily: Path,
+    predecessor_schema: Path,
+    predecessor_selection: Path,
+    predecessor_eligibility: Path,
+    archive_dir: Path,
+    recovery_dir: Path,
+    revision_dir: Path,
+) -> dict:
+    """Rebuild derived estuary products into a new revision. Captures stay read-only."""
+    revision_dir = Path(revision_dir)
+    revision_dir.mkdir(parents=True, exist_ok=True)
+    capture_before = hash_directory_files(Path(capture_dir))
+    archive_before = hash_directory_files(Path(archive_dir))
+    recovery_before = hash_directory_files(Path(recovery_dir))
+    protected_before = {str(path): sha256_file(path) for path in protected}
+    ridge_before = sha256_file(ridge_path)
+
+    def refuse_fetch(url: str):
+        raise EstuaryTemperatureError(f"refusing_live_fetch: {url}")
+
+    report = run_estuary_audit(
+        output_dir=capture_dir,
+        model_dir=model_dir,
+        quality_dir=quality_dir,
+        historical_dir=historical_dir,
+        ridge_path=ridge_path,
+        protected=protected,
+        preserved_table=predecessor_table,
+        preserved_report=predecessor_report,
+        archive_dir=archive_dir,
+        recovery_dir=recovery_dir,
+        daily_path=revision_dir / "estuary_temperature_daily.csv",
+        table_path=revision_dir / "estuary_temperature_feature_table.csv",
+        schema_path=revision_dir / "estuary_temperature_schema.json",
+        report_path=revision_dir / "estuary_temperature_eligibility.json",
+        selection_path=revision_dir / "estuary_temperature_source_selection.json",
+        reproduction_command="chrome_ai.estuary_temperature.build_estuary_quality_revision",
+        fetch=refuse_fetch,
+        pause=lambda _seconds: None,
+    )
+    capture_after = hash_directory_files(Path(capture_dir))
+    archive_after = hash_directory_files(Path(archive_dir))
+    recovery_after = hash_directory_files(Path(recovery_dir))
+    protected_after = {str(path): sha256_file(path) for path in protected}
+    if capture_before != capture_after or archive_before != archive_after or recovery_before != recovery_after:
+        raise EstuaryTemperatureError("read_only_capture_changed_during_revision")
+    if protected_before != protected_after or sha256_file(ridge_path) != ridge_before:
+        raise EstuaryTemperatureError("frozen_or_protected_bytes_changed_during_revision")
+    if sha256_file(predecessor_daily) != "010e2b88791c10cc1e754fa48087ebd5f954f20d381c10385d5cb5b810d5058e":
+        raise EstuaryTemperatureError("predecessor_daily_bytes_changed")
+    if sha256_file(predecessor_table) != PRESERVED_FEATURE_TABLE_SHA256:
+        raise EstuaryTemperatureError("predecessor_environment_table_changed")
+    before_daily = pd.read_csv(predecessor_daily)
+    after_daily = pd.read_csv(revision_dir / "estuary_temperature_daily.csv")
+    predecessor_feature = Path(predecessor_eligibility).parent / "estuary_temperature_feature_table.csv"
+    before_features = pd.read_csv(predecessor_feature)
+    after_features = pd.read_csv(revision_dir / "estuary_temperature_feature_table.csv")
+    daily_changes = []
+    daily_value_changes = []
+    for before_row, after_row in zip(before_daily.to_dict("records"), after_daily.to_dict("records"), strict=True):
+        if before_row["observation_date"] != after_row["observation_date"]:
+            raise EstuaryTemperatureError("revision_daily_dates_diverged")
+        if not _same_measurement(before_row["value"], after_row["value"]):
+            daily_value_changes.append(before_row["observation_date"])
+        if before_row["reason_code"] != after_row["reason_code"] or _blank_text(before_row["reason_detail"]) != _blank_text(after_row["reason_detail"]):
+            daily_changes.append({
+                "observation_date": before_row["observation_date"],
+                "before_reason": before_row["reason_code"],
+                "after_reason": after_row["reason_code"],
+                "before_detail": _blank_text(before_row["reason_detail"]),
+                "after_detail": _blank_text(after_row["reason_detail"]),
+                "before_value": _blank_text(before_row["value"]),
+                "after_value": _blank_text(after_row["value"]),
+            })
+    feature_value_changes = []
+    feature_reason_changes = []
+    feature_eligibility_changes = []
+    for before_row, after_row in zip(before_features.to_dict("records"), after_features.to_dict("records"), strict=True):
+        if before_row["target_date"] != after_row["target_date"]:
+            raise EstuaryTemperatureError("revision_feature_dates_diverged")
+        if not _same_measurement(before_row["value"], after_row["value"]):
+            feature_value_changes.append(before_row["target_date"])
+        if before_row["reason_code"] != after_row["reason_code"]:
+            feature_reason_changes.append({
+                "target_date": before_row["target_date"],
+                "before": before_row["reason_code"],
+                "after": after_row["reason_code"],
+            })
+        before_eligible = str(before_row["eligible_for_retrospective_research"]).strip().lower() == "true"
+        after_eligible = str(after_row["eligible_for_retrospective_research"]).strip().lower() == "true"
+        if before_eligible != after_eligible:
+            feature_eligibility_changes.append(before_row["target_date"])
+    manifest = {
+        "revision": "estuary-temperature-quality-revision/2",
+        "table_version": TABLE_VERSION,
+        "reviewed_application": "036c7b43e1facbc719c7b9ffb75a7c4923621979",
+        "independent_review": "e3482ff73da9a09f51ab93b503d07beec0b00243",
+        "predecessor": {
+            "daily_sha256": sha256_file(predecessor_daily),
+            "feature_table_sha256": sha256_file(predecessor_feature),
+            "schema_sha256": sha256_file(predecessor_schema),
+            "source_selection_sha256": sha256_file(predecessor_selection),
+            "eligibility_sha256": sha256_file(predecessor_eligibility),
+            "environment_feature_table_sha256": sha256_file(predecessor_table),
+        },
+        "inputs_unchanged": True,
+        "capture_file_count": len(capture_before),
+        "capture_fingerprint_sha256": sha256_bytes(json.dumps(capture_before, sort_keys=True).encode("utf-8")),
+        "archive_fingerprint_sha256": sha256_bytes(json.dumps(archive_before, sort_keys=True).encode("utf-8")),
+        "recovery_fingerprint_sha256": sha256_bytes(json.dumps(recovery_before, sort_keys=True).encode("utf-8")),
+        "frozen_ridge_sha256": ridge_before,
+        "corrected_outputs": report["outputs"],
+        "corrected_table_version": report["table_version"],
+        "daily_value_changes": daily_value_changes,
+        "daily_classification_changes": daily_changes,
+        "august_feature_value_changes": feature_value_changes,
+        "august_feature_reason_changes": feature_reason_changes,
+        "august_feature_eligibility_changes": feature_eligibility_changes,
+        "august_feature_values_unchanged": feature_value_changes == [],
+        "august_feature_eligibility_unchanged": feature_eligibility_changes == [],
+        "august_feature_reasons_unchanged": feature_reason_changes == [],
+        "eligible_august_dates_before": int(before_features["eligible_for_retrospective_research"].map(
+            lambda value: str(value).strip().lower() == "true"
+        ).sum()),
+        "eligible_august_dates_after": int(after_features["eligible_for_retrospective_research"].map(
+            lambda value: str(value).strip().lower() == "true"
+        ).sum()),
+    }
+    written = write_versioned(revision_dir / "before_after.json", _dumps(manifest))
+    manifest["before_after_output"] = written
+    return manifest
 
 
 def main(argv: list[str] | None = None) -> int:

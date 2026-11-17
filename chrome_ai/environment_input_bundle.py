@@ -84,7 +84,7 @@ from .estuary_temperature import (
     EstuaryTemperatureError,
     api_no_data_message,
     daily_from_samples,
-    data_url,
+    pacific_window_data_url,
     samples_from_payload,
 )
 from .ndbc_history import SENSOR_NAMES, NdbcFormatError
@@ -752,6 +752,8 @@ def _capture_urls(
     requests: tuple[InputRequest, ...] | list[InputRequest],
     start: date,
     end: date,
+    *,
+    now_utc: datetime,
 ) -> list[dict]:
     planned = []
     seen_ndbc: set[str] = set()
@@ -778,7 +780,7 @@ def _capture_urls(
             })
         elif request.family == "coops":
             try:
-                url = data_url(start, end)
+                url = pacific_window_data_url(start, end, now_utc=now_utc)
             except EstuaryTemperatureError as exc:
                 planned.append({
                     "request": request,
@@ -798,6 +800,8 @@ def _capture_urls(
 
 def _seal_fetched_usgs(staging: Path, request: InputRequest, result: FetchResult, clock: _UtcClock, *, synthetic: bool) -> dict:
     payload = json.loads(result.body)
+    if not isinstance(payload, dict) or payload.get("type") != "FeatureCollection" or not isinstance(payload.get("features"), list):
+        raise InputBundleError("usgs_malformed_feature_collection")
     years = []
     for feature in payload.get("features") or []:
         properties = feature.get("properties") if isinstance(feature, dict) else None
@@ -983,7 +987,7 @@ def bounded_capture(
     for request in requests:
         if request.family == "ndbc":
             ndbc_requests.setdefault(request.station, []).append(request)
-    for item in _capture_urls(requests, window_start, window_end):
+    for item in _capture_urls(requests, window_start, window_end, now_utc=clock.instant()):
         request = item["request"]
         if item.get("skipped"):
             outcomes.append({
