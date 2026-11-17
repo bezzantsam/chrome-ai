@@ -28,10 +28,10 @@ jobs:
       - name: Check out tested SHA-pinned audit code
         uses: actions/checkout@v4
         with:
-          ref: 2a16766ddc209d19f9a8666c57931bafb625bedc
+          ref: 7433647d9931f8ab392f0673087fcf9677e44b98
           persist-credentials: false
       - name: Verify exact reviewed source
-        run: test "$(git rev-parse HEAD)" = "2a16766ddc209d19f9a8666c57931bafb625bedc"
+        run: test "$(git rev-parse HEAD)" = "7433647d9931f8ab392f0673087fcf9677e44b98"
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
