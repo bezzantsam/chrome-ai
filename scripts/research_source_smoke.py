@@ -8,6 +8,7 @@ import json
 import os
 from pathlib import Path
 import socket
+import ssl
 import time
 from urllib.error import HTTPError, URLError
 
@@ -21,6 +22,37 @@ def private_write(path: Path, data: bytes) -> None:
     fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
     with os.fdopen(fd, 'wb') as stream:
         stream.write(data)
+
+
+def failure_category(exc: Exception) -> tuple[str, str]:
+    """Return fixed error labels; exception text can contain credentials."""
+    if isinstance(exc, HTTPError):
+        status = exc.code if isinstance(exc.code, int) and 100 <= exc.code <= 599 else None
+        return 'HTTPError', f'http_{status}' if status is not None else 'http_error'
+    if isinstance(exc, URLError):
+        inner = exc.reason
+        if isinstance(inner, socket.gaierror):
+            return 'URLError', 'dns_resolution_failed'
+        if isinstance(inner, ssl.SSLCertVerificationError):
+            return 'URLError', 'tls_certificate_verification_failed'
+        if isinstance(inner, ssl.SSLError):
+            return 'URLError', 'tls_error'
+        if isinstance(inner, TimeoutError):
+            return 'URLError', 'timeout'
+        return 'URLError', 'url_error'
+    if isinstance(exc, socket.gaierror):
+        return 'gaierror', 'dns_resolution_failed'
+    if isinstance(exc, ssl.SSLCertVerificationError):
+        return 'SSLCertVerificationError', 'tls_certificate_verification_failed'
+    if isinstance(exc, ssl.SSLError):
+        return 'SSLError', 'tls_error'
+    if isinstance(exc, TimeoutError):
+        return 'TimeoutError', 'timeout'
+    if isinstance(exc, EnvironmentRecoveryError):
+        known = {'source_response_exceeds_size_limit', 'empty_source_response'}
+        reason = exc.args[0] if len(exc.args) == 1 and isinstance(exc.args[0], str) and exc.args[0] in known else 'official_source_refused'
+        return 'EnvironmentRecoveryError', reason
+    return 'OSError', 'io_error'
 
 
 def main():
@@ -48,7 +80,9 @@ def main():
         entry = {'family': request.family, 'station': request.station, 'parameter_code': request.parameter_code,
                  'statistic_id': request.statistic_id, 'url': item.get('url') or None, 'synthetic': False}
         if item.get('skipped'):
-            entry.update(reason=item['skipped'], outcome='implementation_or_window_refusal')
+            known_refusals = {'refusing_future_temperature_request', 'clock_must_be_timezone_aware', 'no_bounded_official_adapter'}
+            reason = item['skipped'] if item['skipped'] in known_refusals else 'capture_refused'
+            entry.update(reason=reason, outcome='implementation_or_window_refusal')
         elif shared_dns_failure:
             entry.update(reason='shared_dns_failure_after_first_request', outcome='not_attempted')
         else:
@@ -64,7 +98,8 @@ def main():
                              sha256=hashlib.sha256(response.body).hexdigest(),
                              header_date=response.header_date, header_last_modified=response.header_last_modified)
             except (HTTPError, URLError, OSError, EnvironmentRecoveryError) as exc:
-                entry.update(outcome='request_failed', error_type=type(exc).__name__, reason=str(exc),
+                error_type, reason = failure_category(exc)
+                entry.update(outcome='request_failed', error_type=error_type, reason=reason,
                              response_completed_utc=datetime.now(timezone.utc).isoformat())
                 if isinstance(exc, HTTPError):
                     entry['status'] = exc.code
@@ -78,7 +113,7 @@ def main():
                     elif len(error_body) > args.max_bytes:
                         entry['body_retained'] = False
                         entry['body_reason'] = 'source_response_exceeds_size_limit'
-                elif isinstance(exc, URLError) and isinstance(exc.reason, socket.gaierror):
+                elif reason == 'dns_resolution_failed':
                     shared_dns_failure = True
             last_request = time.monotonic()
         outcomes.append(entry)
@@ -87,7 +122,9 @@ def main():
                 'window_end': end.isoformat(), 'outcomes': outcomes,
                 'max_attempts_per_url': 1, 'timeout_seconds': args.timeout,
                 'max_bytes': args.max_bytes, 'min_interval_seconds': args.min_interval,
-                'redirects_followed': False, 'tls_certificate_and_hostname_verified': True,
+                'redirects_followed': False, 'tls_verification_required': True,
+                # A required verifier is not evidence that any handshake occurred.
+                'tls_certificate_and_hostname_verified': None,
                 'captures_are_eligibility_seals': False, 'modeling_approved': False}
     private_write(args.output / 'manifest.json', (json.dumps(manifest, indent=2, sort_keys=True) + '\n').encode())
     print(f"output={args.output} responses={sum(o['outcome'] == 'http_response_retained' for o in outcomes)} requests={len(outcomes)} research_only=true")

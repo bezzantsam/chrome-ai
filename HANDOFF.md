@@ -139,3 +139,27 @@ The replay-check command above was executed and produced the identical bundle SH
 Read the concise per-series, per-source readiness report `docs/qa/RESEARCH_INPUT_READINESS_20261117.md` alongside the existing private candidate manifest. On this pass, 17 targeted existing tests passed for missing/unavailable inputs, incomplete days, malformed bodies, retries, conflicting duplicates and replay; `tests/test_environment_vintage_snapshot.py::test_repeated_seal_of_the_same_body_does_not_move_the_archive_clock` also passed. All ten archived pairs were independently rechecked here against copied raw body SHA-256, original sidecar hash, seal file SHA-256, canonical derived-quality hash, scientific binding digest, original retrieval timestamp and the bundle cutoff. The result remains offline `inputs_not_ready`, 0/13. No supported network-enabled execution environment was supplied in the latest 06 handoff, so no denied network operation was repeated.
 
 At the time of this follow-up, 05's last completed formal Chrome report was `/Users/sambezzant/release-qa/20261117-followup/CHROME-REPORT-20261117-1322.md`, applying to `9798db4`. A later review of `5487242` was in progress; the reviewer's preliminary log separately reported matching source/seal hashes, stable bundle replay and year-filter checks. Await 05's final report before treating those checks as an independent verdict. This follow-up changes documentation only and must not be mistaken for a new acceptance of the implementation or the old pins.
+
+## 02 QA/Environment follow-up: retained rehearsal and smoke redaction
+
+The latest completed independent review is `/Users/sambezzant/release-qa/20261117-retained-review/CHROME-REPORT-20261117-1348.md`: **PASS for exercised offline source-binding, timestamp, replay and tamper/recovery scope** at local `889bb71dc989ace67ea770538da151450709cf2e` and same-tree remote `2d82ff47815f277c300cafd315ec1b7e99439c5d`; **BLOCKED** for live/prospective readiness and prediction performance. It found no new product defect in that tested scope. It is not acceptance of the later changes below and does not supersede historical acceptance pins.
+
+The latest `/Users/sambezzant/environment-qa/20261117/HANDOFF.md` reports no supported network-enabled shell and demonstrates that the smoke helper wrote raw exception text to its private manifest. We reproduced that finding with a synthetic canary and repaired `scripts/research_source_smoke.py`: errors now use bounded, non-sensitive categories instead of exception text; DNS, timeout, TLS, HTTP and local I/O remain distinguishable. HTTP response bodies remain private raw evidence and require inspection before sharing. The smoke manifest also now records `tls_verification_required: true` and leaves `tls_certificate_and_hostname_verified: null`: configuration is not a demonstrated TLS handshake. No network restriction, certificate check, captured evidence or old acceptance pin was altered.
+
+Code exercised: `64e7072d21d69a3f2d2d79f338970a2a78efe01a`, tree `48fc95d286bf5aa373d79b605206270bd7d71fbd`. The documented retained-source command above was rerun with a new output directory `/Users/sambezzant/chrome-ai-private/research-rehearsals/20261117-offline-05`. Candidate manifest `candidate-manifest.json` SHA-256 `bfd2034c963d7bfa13d71e74c3a919a54abf5746f2709a6f144d56c53f51c75f` binds that code, nine retained bodies and sidecars, ten new seals and derived hashes, 13 requested identities and bundle output. The associated bundle manifest SHA-256 is `000fc750f55312078f079cbc6eec7cab84af63f153acc1cb7578b7c2d851e049`. It is offline, non-prospective and not modeling-approved.
+
+The target is `2026-11-24`; cutoff `2026-11-17T21:54:33.128277+00:00`; window November 10–16. The result remains 0/13: nine `beyond_capture`, two USGS `missing_capture` following retained empty dated responses, one NDBC `absent_series`, and the held CO-OPS unsealed dependency. The manifest lists each identity and reason. Comparison against the previous source manifest and the actual original files confirmed all nine original bodies and sidecars were unchanged; all ten new body/seal/scientific-binding/derived hashes and clock order were rechecked. This does not prove a historical pre-capture archive or remote authenticity.
+
+Exact no-network replay of these preserved seals, into a **new** output directory:
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 /private/tmp/chrome-ai-integration-venv/bin/python -m chrome_ai.environment_input_bundle replay \
+  --target 2026-11-24 --cutoff 2026-11-17T21:54:33.128277+00:00 \
+  --staging /Users/sambezzant/chrome-ai-private/research-rehearsals/20261117-offline-05/staging \
+  --output /Users/sambezzant/chrome-ai-private/research-rehearsals/20261117-offline-05/replay-check \
+  --label retained-offline-not-live
+```
+
+Focused capture, retained-import and CO-OPS tests: **20 passed**; broader affected/source/vintage checks: **53 passed** before the final TLS-label-only check. Full suite: **557 passed, 2 failed**, with the same untouched original bundle blob-pin identity checks (`/private/tmp/chrome-ai-02-redaction-full.log`). 05 must independently review the newer tree and manifest; prior 05 scope remains the older tree. No training, prediction, model evaluation or accuracy claim was made.
+
+The exact replay command in this section was executed: it returned `inputs_not_ready`, 0/13 and reproduced bundle SHA-256 `000fc750f55312078f079cbc6eec7cab84af63f153acc1cb7578b7c2d851e049` without resealing or modifying source captures.

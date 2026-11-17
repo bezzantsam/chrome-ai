@@ -2,7 +2,9 @@
 from datetime import date
 from pathlib import Path
 import json
+import socket
 import ssl
+from urllib.error import URLError
 from urllib.request import HTTPSHandler, Request
 
 import pytest
@@ -133,3 +135,68 @@ def test_smoke_stops_after_shared_dns_failure(tmp_path, monkeypatch):
     assert len(calls) == 1
     assert [o['outcome'] for o in outcomes] == ['request_failed', 'not_attempted', 'not_attempted']
     assert outcomes[1]['reason'] == 'shared_dns_failure_after_first_request'
+    manifest = json.loads((output / 'manifest.json').read_text())
+    assert manifest['tls_verification_required'] is True
+    assert manifest['tls_certificate_and_hostname_verified'] is None
+
+
+def test_smoke_never_serializes_exception_text_into_manifest(tmp_path, monkeypatch, capsys):
+    from datetime import datetime, timedelta, timezone
+    import sys
+    from urllib.error import URLError
+    from chrome_ai.environment_feature_table import pacific_calendar_date
+    from scripts import research_source_smoke as smoke
+
+    canary = 'SYNTHETIC_PROXY_SECRET_SHOULD_NOT_APPEAR'
+    request = next(r for r in DEFAULT_REQUESTS if r.family == 'usgs')
+    monkeypatch.setattr(smoke, '_capture_urls', lambda *a, **k: [{'request': request, 'url': URL}])
+    def fail(url, **kwargs):
+        raise URLError('https://proxy-user:' + canary + '@proxy.invalid/opaque')
+    monkeypatch.setattr(smoke, '_read_official', fail)
+    target = pacific_calendar_date(datetime.now(timezone.utc)) + timedelta(days=7)
+    output = tmp_path / 'safe-smoke'
+    monkeypatch.setattr(sys, 'argv', ['smoke', '--target', target.isoformat(), '--output', str(output)])
+    smoke.main()
+    manifest_text = (output / 'manifest.json').read_text()
+    assert canary not in manifest_text
+    assert canary not in capsys.readouterr().out
+    outcome = json.loads(manifest_text)['outcomes'][0]
+    assert outcome['reason'] == 'url_error' and outcome['error_type'] == 'URLError'
+
+
+@pytest.mark.parametrize(('error', 'expected'), [
+    (URLError(socket.gaierror(8, 'synthetic sensitive text')), ('URLError', 'dns_resolution_failed')),
+    (URLError(TimeoutError('synthetic sensitive text')), ('URLError', 'timeout')),
+    (URLError(ssl.SSLCertVerificationError('synthetic sensitive text')), ('URLError', 'tls_certificate_verification_failed')),
+    (recovery.EnvironmentRecoveryError('refusing_unapproved_host: synthetic sensitive text'), ('EnvironmentRecoveryError', 'official_source_refused')),
+    (OSError('synthetic sensitive text'), ('OSError', 'io_error')),
+])
+def test_source_smoke_failure_categories_do_not_expose_exception_text(error, expected):
+    from scripts.research_source_smoke import failure_category
+    assert failure_category(error) == expected
+
+
+def test_smoke_preserves_http_error_body_privately_without_exception_text(tmp_path, monkeypatch, capsys):
+    from datetime import datetime, timedelta, timezone
+    from io import BytesIO
+    import sys
+    from urllib.error import HTTPError
+    from chrome_ai.environment_feature_table import pacific_calendar_date
+    from scripts import research_source_smoke as smoke
+
+    request = next(r for r in DEFAULT_REQUESTS if r.family == 'usgs')
+    monkeypatch.setattr(smoke, '_capture_urls', lambda *a, **k: [{'request': request, 'url': URL}])
+    def fail(url, **kwargs):
+        raise HTTPError(url, 429, 'SYNTHETIC_SECRET_IN_EXCEPTION', {}, BytesIO(b'public synthetic response'))
+    monkeypatch.setattr(smoke, '_read_official', fail)
+    target = pacific_calendar_date(datetime.now(timezone.utc)) + timedelta(days=7)
+    output = tmp_path / 'http-smoke'
+    monkeypatch.setattr(sys, 'argv', ['smoke', '--target', target.isoformat(), '--output', str(output)])
+    smoke.main()
+    text = (output / 'manifest.json').read_text()
+    assert 'SYNTHETIC_SECRET_IN_EXCEPTION' not in text + capsys.readouterr().out
+    row = json.loads(text)['outcomes'][0]
+    assert row['reason'] == 'http_429' and row['status'] == 429
+    assert row['outcome'] == 'http_error_response_retained'
+    assert (output / row['body_file']).read_bytes() == b'public synthetic response'
+    assert ((output / row['body_file']).stat().st_mode & 0o777) == 0o600
