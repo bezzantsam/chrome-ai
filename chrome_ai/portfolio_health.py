@@ -35,6 +35,28 @@ def utc(value: datetime) -> datetime:
     return value.astimezone(timezone.utc)
 
 
+def capture_freshness(last: datetime | None, *, now: datetime) -> tuple[str, int]:
+    """Assess archive capture recency, not the freshness or eligibility of observations.
+
+    The existing archive runs daily in August/September and weekly otherwise.
+    Allow three days in season and sixteen days outside it for missed runs.
+    A future capture is a clock/provenance anomaly, not a fresh capture.
+    """
+    now = utc(now)
+    # The first daily run may not yet have happened on August 1. Give the
+    # weekly archive a three-day transition before requiring daily recency.
+    in_daily_cadence = now.month == 9 or (now.month == 8 and now.day >= 4)
+    max_age = 3 if in_daily_cadence else 16
+    if last is None:
+        return "missing", max_age
+    last = utc(last)
+    if last > now:
+        return "future_timestamp", max_age
+    if last < now - timedelta(days=max_age):
+        return "stale", max_age
+    return "current", max_age
+
+
 def build_report(conn, *, now: datetime) -> dict:
     """Only SELECTs, with independent frozen-model checksum verification."""
     now = utc(now)
@@ -74,15 +96,19 @@ def build_report(conn, *, now: datetime) -> dict:
     alerts = []
     for key, label in EXPECTED_SOURCES.items():
         value = source_by_key.get(key)
-        if value is None:
+        freshness, max_age = capture_freshness(None if value is None else value[2], now=now)
+        if freshness == "missing":
             alerts.append(f"No archived source captures: {label}")
-        elif value[2] < now - timedelta(days=16):
+        elif freshness == "stale":
             alerts.append(f"Archived source feed may be stale: {label}")
+        elif freshness == "future_timestamp":
+            alerts.append(f"Archived source capture has a future timestamp: {label}")
         providers.append({
             "key": key, "label": label,
             "capture_count": 0 if value is None else value[0],
             "unique_versions": 0 if value is None else value[1],
             "last_accepted_utc": None if value is None else value[2].isoformat(),
+            "capture_freshness": freshness, "stale_after_days": max_age,
         })
 
     rows = conn.execute(
@@ -127,6 +153,7 @@ def build_report(conn, *, now: datetime) -> dict:
         "sources": {
             "raw_sha_objects": blobs, "capture_events": captures,
             "providers": providers,
+            "freshness_scope": "archive capture time only; not observation freshness or model eligibility",
         },
         "evaluation": {
             "unapproved_candidate_rows": candidates,
