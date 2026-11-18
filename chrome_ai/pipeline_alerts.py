@@ -102,7 +102,7 @@ def latest_successful_workflow(name: str, token: str) -> str | None:
     records = api(
         "GET",
         f"actions/workflows/{quote(filename)}/runs"
-        "?branch=main&status=success&per_page=1",
+        "?branch=main&status=success&event=schedule&per_page=1",
         token,
     )
     runs = records.get("workflow_runs", [])
