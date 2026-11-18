@@ -56,8 +56,9 @@ def test_manual_or_push_success_cannot_hide_a_missed_schedule(monkeypatch):
     from urllib.parse import parse_qs, urlsplit
 
     now = datetime(2026, 11, 18, tzinfo=timezone.utc)
-    recent_push = {"event": "push", "run_started_at": now.isoformat()}
-    old_schedule = {"event": "schedule", "run_started_at": (now - timedelta(days=20)).isoformat()}
+    recent_push = {"event": "push", "created_at": now.isoformat(), "run_started_at": now.isoformat()}
+    old_time = (now - timedelta(days=20)).isoformat()
+    old_schedule = {"event": "schedule", "created_at": old_time, "run_started_at": old_time}
 
     def fake_api(method, resource, token, body=None):
         assert method == "GET"
@@ -77,6 +78,25 @@ def test_manual_or_push_success_cannot_hide_a_missed_schedule(monkeypatch):
 
 def test_no_scheduled_success_remains_missing(monkeypatch):
     monkeypatch.setattr(alerts, "api", lambda *args, **kwargs: {"workflow_runs": []})
+    assert alerts.latest_successful_workflow("Chrome AI private portfolio health dashboard", "test-token") is None
+
+
+def test_manual_rerun_does_not_refresh_original_schedule_time(monkeypatch):
+    now = datetime(2026, 11, 18, tzinfo=timezone.utc)
+    old_time = (now - timedelta(days=20)).isoformat()
+    rerun = {"event": "schedule", "run_attempt": 2, "created_at": old_time, "run_started_at": now.isoformat()}
+    monkeypatch.setattr(alerts, "api", lambda *args, **kwargs: {"workflow_runs": [rerun]})
+    name = "Chrome AI private portfolio health dashboard"
+    latest = alerts.latest_successful_workflow(name, "test-token")
+    assert latest == old_time
+    assert alerts.stale_titles({k: latest if k == name else now.isoformat() for k in alerts.STALE_WORKFLOWS}, now) == [
+        f"Chrome-AI alert: {name} has not succeeded recently"
+    ]
+
+
+def test_missing_original_creation_time_is_not_replaced_by_rerun_time(monkeypatch):
+    rerun = {"event": "schedule", "run_started_at": "2026-11-18T00:00:00Z"}
+    monkeypatch.setattr(alerts, "api", lambda *args, **kwargs: {"workflow_runs": [rerun]})
     assert alerts.latest_successful_workflow("Chrome AI private portfolio health dashboard", "test-token") is None
 
 

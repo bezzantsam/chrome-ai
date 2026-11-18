@@ -106,7 +106,9 @@ def latest_successful_workflow(name: str, token: str) -> str | None:
         token,
     )
     runs = records.get("workflow_runs", [])
-    return (runs[0].get("run_started_at") or runs[0]["created_at"]) if runs else None
+    # A manual re-run keeps event=schedule but updates run_started_at. Use the
+    # original run creation time so re-running old work cannot mask a missed run.
+    return runs[0].get("created_at") if runs else None
 
 
 def main(argv=None):
