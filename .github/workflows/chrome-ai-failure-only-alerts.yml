@@ -35,14 +35,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: f417ce90eb8a455370ca4807b7fce9f0e2c356c0
+          ref: 992e47d77c61c7199ea8b058db7154710fa34926
           persist-credentials: false
       - name: Offline policy safeguards
         run: |
           python -m pip install 'pytest>=8,<10'
           python -m pytest tests/test_pipeline_alerts.py -q
       - name: Verify reviewed commit pin
-        run: test "$(git rev-parse HEAD)" = "f417ce90eb8a455370ca4807b7fce9f0e2c356c0"
+        run: test "$(git rev-parse HEAD)" = "992e47d77c61c7199ea8b058db7154710fa34926"
 
   failed-critical-workflow:
     if: github.repository == 'bezzantsam/chrome-ai' && github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == 'bezzantsam/chrome-ai'
@@ -51,7 +51,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: f417ce90eb8a455370ca4807b7fce9f0e2c356c0
+          ref: 992e47d77c61c7199ea8b058db7154710fa34926
           persist-credentials: false
       - name: Open ONE issue for actionable main-branch failure
         env:
@@ -70,7 +70,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: f417ce90eb8a455370ca4807b7fce9f0e2c356c0
+          ref: 992e47d77c61c7199ea8b058db7154710fa34926
           persist-credentials: false
       - name: Detect only missing successful scheduled executions
         env:
