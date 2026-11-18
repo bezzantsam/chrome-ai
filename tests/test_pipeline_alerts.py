@@ -51,6 +51,35 @@ def test_stale_dates_require_timezone():
         alerts.aware_utc("2026-11-13T19:00:00")
 
 
+def test_manual_or_push_success_cannot_hide_a_missed_schedule(monkeypatch):
+    """Only a scheduled success should reset the scheduled-run watchdog."""
+    from urllib.parse import parse_qs, urlsplit
+
+    now = datetime(2026, 11, 18, tzinfo=timezone.utc)
+    recent_push = {"event": "push", "run_started_at": now.isoformat()}
+    old_schedule = {"event": "schedule", "run_started_at": (now - timedelta(days=20)).isoformat()}
+
+    def fake_api(method, resource, token, body=None):
+        assert method == "GET"
+        params = parse_qs(urlsplit(resource).query)
+        assert params.get("branch") == ["main"]
+        assert params.get("status") == ["success"]
+        assert params.get("per_page") == ["1"]
+        return {"workflow_runs": [old_schedule if params.get("event") == ["schedule"] else recent_push]}
+
+    monkeypatch.setattr(alerts, "api", fake_api)
+    name = "Chrome AI private portfolio health dashboard"
+    latest = alerts.latest_successful_workflow(name, "test-token")
+    assert alerts.stale_titles({k: latest if k == name else now.isoformat() for k in alerts.STALE_WORKFLOWS}, now) == [
+        f"Chrome-AI alert: {name} has not succeeded recently"
+    ]
+
+
+def test_no_scheduled_success_remains_missing(monkeypatch):
+    monkeypatch.setattr(alerts, "api", lambda *args, **kwargs: {"workflow_runs": []})
+    assert alerts.latest_successful_workflow("Chrome AI private portfolio health dashboard", "test-token") is None
+
+
 def test_deduplicated_issue_creation(monkeypatch):
     calls = []
     def fake_api(method, resource, token, body=None):
