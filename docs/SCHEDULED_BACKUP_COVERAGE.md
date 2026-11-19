@@ -1,0 +1,9 @@
+# Scheduled backup archive coverage
+
+After a successful schedule-triggered backup on the private repository's `main` branch, the companion workflow downloads that run's named artifact. The backup and monthly restore keep their existing pins. The companion runs read-only, uses PR #53's pinned verifier, and has no database credential. A coverage failure leaves the original artifact available for investigation.
+
+The evidence window begins at the previous successful scheduled backup's GitHub creation time and ends at the current backup's manifest snapshot timestamp. The launcher enumerates successful archive runs created in that window, checks the exact completed attempt, and collects its archive result from the capture job's log. A successful manual preflight contributes no captures. An archive attempt updated after the snapshot is outside the check. Failed or missed archives are monitored independently. A successful coverage check applies to the enumerated completed capture runs in that interval.
+
+The companion fails if the artifact is absent or ambiguous, there is no previous scheduled baseline, the archive evidence is missing or invalid, or an expected capture identity and source hash cannot be found in the bundle with its verified source blob. The job output contains event type, verdict, and counts. It does not upload downloaded evidence or print capture identities, source hashes, forecast values, or API response bodies.
+
+For private operator replay, put the checkout of `9331d580bf57e820f02ec1a64887739ec2d187ac` on `PYTHONPATH`, install its research dependencies, and run `python scripts/scheduled_backup_coverage.py RUN_ID --replay-dir PRIVATE_BUNDLE` with read-only GitHub access. Replays report `mode=replay` and retain the actual GitHub trigger label. The companion reports `mode=scheduled_artifact` only when it reads the exact artifact of a successful scheduled run. Neither result establishes restore success or off-device retention.
