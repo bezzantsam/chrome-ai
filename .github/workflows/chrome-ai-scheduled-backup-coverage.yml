@@ -1,0 +1,47 @@
+name: Chrome AI scheduled backup archive coverage
+
+on:
+  workflow_run:
+    workflows: [Chrome AI independent private app-data backup]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  verify-archive-coverage:
+    if: >-
+      github.repository == 'bezzantsam/chrome-ai' &&
+      github.event.repository.private == true &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.workflow_id == 417676870 &&
+      github.event.workflow_run.event == 'schedule' &&
+      github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Check out the trusted default-branch launcher revision
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Check out PR 53's reviewed offline verifier
+        uses: actions/checkout@v4
+        with:
+          ref: 9331d580bf57e820f02ec1a64887739ec2d187ac
+          path: reviewed-verifier
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install reviewed verifier dependencies
+        run: python -m pip install -r reviewed-verifier/requirements-research.txt
+      - name: Verify archive coverage against the uploaded backup
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BACKUP_RUN_ID: ${{ github.event.workflow_run.id }}
+          BACKUP_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+          PYTHONPATH: ${{ github.workspace }}/reviewed-verifier
+        run: python scripts/scheduled_backup_coverage.py "$BACKUP_RUN_ID" --attempt "$BACKUP_ATTEMPT"
