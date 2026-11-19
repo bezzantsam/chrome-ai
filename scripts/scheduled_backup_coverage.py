@@ -94,18 +94,22 @@ def exact_attempt(run_id: int, number: int) -> dict:
     return attempt
 
 
-def archive_evidence(run: dict, snapshot: datetime) -> dict | None:
-    captures = {}
-    archive = None
+def successful_attempts(run: dict, workflow_id: int, name: str, snapshot: datetime):
+    # GitHub's run listing reflects the latest attempt, even when that attempt
+    # started or completed after the snapshot under review.
     for number in range(1, run["run_attempt"] + 1):
-        # Query each attempt explicitly. A completed later attempt can overwrite
-        # the result and timestamps in the workflow run listing.
         attempt = exact_attempt(run["id"], number)
         if attempt["status"] != "completed" or attempt["conclusion"] != "success":
             continue
-        normalized = metadata(attempt, ARCHIVE_ID, ARCHIVE_WORKFLOW)
-        if timestamp(normalized["updatedAt"]) > snapshot:
-            continue
+        normalized = metadata(attempt, workflow_id, name)
+        if timestamp(normalized["updatedAt"]) <= snapshot:
+            yield attempt, normalized
+
+
+def archive_evidence(run: dict, snapshot: datetime) -> dict | None:
+    captures = {}
+    archive = None
+    for attempt, normalized in successful_attempts(run, ARCHIVE_ID, ARCHIVE_WORKFLOW, snapshot):
         result = capture_result(attempt)
         if result is None:
             continue
@@ -122,26 +126,31 @@ def archive_evidence(run: dict, snapshot: datetime) -> dict | None:
                                          "failures": [], "archived": list(captures.values())}}
 
 
+def listed_runs(workflow_id: int, *filters: str) -> list[dict]:
+    pages = api(f"workflows/{workflow_id}/runs", "branch=main", *filters,
+                "per_page=100", paginated=True)
+    runs = [run for page in pages for run in page["workflow_runs"]]
+    if len({run["id"] for run in runs}) != len(runs) or len(runs) != pages[0]["total_count"]:
+        raise ValueError("Workflow run enumeration was incomplete")
+    return runs
+
+
+def previous_backup_start(backup: dict, snapshot: datetime) -> datetime:
+    prior = listed_runs(BACKUP_ID, "event=schedule", f"created=<{backup['created_at']}")
+    for run in sorted(prior, key=lambda item: timestamp(item["created_at"]), reverse=True):
+        for attempt, normalized in successful_attempts(run, BACKUP_ID, BACKUP_WORKFLOW, snapshot):
+            start = timestamp(attempt["created_at"])
+            if normalized["event"] != "schedule" or not start < timestamp(backup["created_at"]):
+                raise ValueError("Previous scheduled backup has inconsistent metadata")
+            return start
+    raise ValueError("No previous scheduled backup had completed successfully by the snapshot")
+
+
 def evidence(backup: dict, backup_dir: Path) -> dict:
     normalized = metadata(backup, BACKUP_ID, BACKUP_WORKFLOW)
     snapshot = timestamp(json.loads((backup_dir / "manifest.json").read_text())["created_at_utc"])
-    previous = api(
-        f"workflows/{BACKUP_ID}/runs", "branch=main", "event=schedule", "status=success",
-        f"created=<{backup['created_at']}", "per_page=1",
-    )["workflow_runs"]
-    if len(previous) != 1:
-        raise ValueError("Previous successful scheduled backup could not be established")
-    metadata(previous[0], BACKUP_ID, BACKUP_WORKFLOW)
-    start = timestamp(previous[0]["created_at"])
-    if snapshot <= start:
-        raise ValueError("Backup coverage window is invalid")
-    pages = api(
-        f"workflows/{ARCHIVE_ID}/runs", "branch=main",
-        f"created={start.isoformat()}..{snapshot.isoformat()}", "per_page=100", paginated=True,
-    )
-    runs = [run for page in pages for run in page["workflow_runs"]]
-    if len({run["id"] for run in runs}) != len(runs) or len(runs) != pages[0]["total_count"]:
-        raise ValueError("Archive run enumeration was incomplete")
+    start = previous_backup_start(backup, snapshot)
+    runs = listed_runs(ARCHIVE_ID, f"created={start.isoformat()}..{snapshot.isoformat()}")
     archives = [entry for run in runs if (entry := archive_evidence(run, snapshot)) is not None]
     return {"backup_run": normalized, "archives": archives}
 
