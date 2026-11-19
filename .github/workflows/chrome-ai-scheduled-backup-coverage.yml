@@ -42,5 +42,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           BACKUP_RUN_ID: ${{ github.event.workflow_run.id }}
+          BACKUP_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
           PYTHONPATH: ${{ github.workspace }}/reviewed-verifier
-        run: python scripts/scheduled_backup_coverage.py "$BACKUP_RUN_ID"
+        run: python scripts/scheduled_backup_coverage.py "$BACKUP_RUN_ID" --attempt "$BACKUP_ATTEMPT"
