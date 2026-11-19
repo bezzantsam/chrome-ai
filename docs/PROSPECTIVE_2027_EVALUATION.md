@@ -10,7 +10,7 @@
 
 **Observation status:** A valid-looking row in an agency table is only `observed_unverified_regulations`, not a certified outcome. Missing report days are `not_yet_published` in coverage; explicitly unsampled rows, closed Chinook retention, conflicting notes, illegal retained fish, implausible per-angler rates, partial strata, and parser failures remain non-scoring. No auto zero fills. Original source rows (including private/charter sample strata) are preserved through the raw HTML SHA. All outcome rows are versioned per source capture and pinned parser `staging/0.6|prospective/1`.
 
-**Source revisions:** If the same day appears with different valid values or sampling classifications across captured versions, the diagnostic pair is quarantined as a `source_revision_conflict` until manual review. No auto overwrites of earlier observations.
+**Source revisions:** If the same day appears with different retained counts, sampled-angler counts, observed rates, or sampling classifications across captured versions, the diagnostic pair is quarantined as a `source_revision_conflict` until manual review. Equal rates do not make revised counts equivalent. Captures with identical counts, rates and sample status remain eligible. Evaluation v2 records the source counts and capture identity for each version in private evidence. Earlier snapshots remain unchanged.
 
 **Publication time:** The platform knows the first *captured and accepted* time, not the exact moment WDFW originally published the observation. This is not evidence that a missing outcome was published earlier. Only stage days that have fully ended in Pacific local time before that capture.
 

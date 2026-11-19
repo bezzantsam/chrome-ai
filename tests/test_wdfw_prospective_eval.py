@@ -28,9 +28,12 @@ def accepted(day: int, year=2027):
 
 
 def _candidate(day: date, cpue, status="observed_unverified_regulations",
-               capture_id="wdfw1", suffix="a"):
+               capture_id="wdfw1", suffix="a", *, counts=None):
+    kept, anglers = counts if counts is not None else (
+        (None, None) if cpue is None else (cpue * 100, 100)
+    )
     return (
-        f"obs-{suffix}", capture_id, day, status, cpue,
+        f"obs-{suffix}", capture_id, day, status, kept, anglers, cpue,
         datetime(2027, 9, 2, tzinfo=timezone.utc),
     )
 
@@ -164,6 +167,34 @@ def test_revisions_in_observed_value_are_quarantined_from_diagnostics():
     assert result["evidence"]["days"][0]["source_revision_conflict"] is True
 
 
+def test_equal_rate_revision_preserves_both_counts_and_holds_pair():
+    day = date(2027, 8, 1)
+    a = _candidate(day, 0.25, counts=(1, 4))
+    b = _candidate(day, 0.25, capture_id="wdfw2", suffix="b", counts=(2, 8))
+    result = p.evaluate([_forecast(day)], [a, b])
+    evidence = result["evidence"]["days"][0]
+    assert result["revision_conflict_days"] == 1
+    assert result["paired_diagnostic_days"] == 0
+    assert result["provisional_model_mae"] is None
+    assert result["provisional_baseline_mae"] is None
+    assert "reported_retained_cpue" not in evidence
+    assert [(row["capture_id"], row["chinook_kept"], row["sampled_anglers"])
+            for row in evidence["source_observations"]] == [("wdfw1", 1, 4), ("wdfw2", 2, 8)]
+
+
+def test_sampled_zero_is_a_pair_until_it_conflicts_with_an_unsampled_revision():
+    day = date(2027, 8, 1)
+    sampled = _candidate(day, 0, counts=(0, 4))
+    absent = _candidate(day, None, status="not_sampled", capture_id="wdfw2", suffix="b")
+    first = p.evaluate([_forecast(day)], [sampled])
+    assert first["paired_diagnostic_days"] == 1
+    assert first["evidence"]["days"][0]["reported_retained_cpue"] == 0
+    revised = p.evaluate([_forecast(day)], [sampled, absent])
+    assert revised["revision_conflict_days"] == 1
+    assert revised["paired_diagnostic_days"] == 0
+    assert [row["observed"] for row in revised["evidence"]["days"][0]["source_observations"]] == [0, None]
+
+
 def test_identical_retrievals_do_not_create_revision_disagreement():
     d = date(2027, 8, 1)
     a = _candidate(d, 0.2)
@@ -184,15 +215,17 @@ def test_evaluation_is_deterministic_and_never_reports_verified_skill():
     second = p.evaluate(rows, obs)
     assert first["snapshot_id"] == second["snapshot_id"]
     assert first["evidence"]["prospective_reporting_approved"] is False
-    assert first["evaluation_version"] == "seven-day-retained-chinook-v1"
+    assert first["evaluation_version"] == "seven-day-retained-chinook-v2"
 
 
 def test_invalid_status_missingness_or_pre_day_source_is_rejected():
     day = date(2027, 8, 1)
     with pytest.raises(ValueError, match="Invalid observation"):
         p.evaluate([_forecast(day)], [_candidate(day, None)])
+    with pytest.raises(ValueError, match="Invalid observation counts"):
+        p.evaluate([_forecast(day)], [_candidate(day, 0.25, counts=(1, 8))])
     too_early = (
-        "o", "capture", day, "observed_unverified_regulations", 0.3,
+        "o", "capture", day, "observed_unverified_regulations", 3, 10, 0.3,
         datetime(2027, 8, 1, 14, tzinfo=timezone.utc),
     )
     with pytest.raises(ValueError, match="before its sample day ended"):
