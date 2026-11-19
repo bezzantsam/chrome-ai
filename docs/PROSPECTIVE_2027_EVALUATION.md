@@ -31,6 +31,8 @@ Both use `FORCE ROW LEVEL SECURITY`, permit only the limited writer's SELECT+INS
 
 Entry point: `python -m chrome_ai.wdfw_prospective_eval --preflight` (read-only) or `--process` (only in time window). The scheduled GitHub action runs after each source capture, daily August–September and weekly in other months, with an unchanging tested SHA pin.
 
+When processing, replay each archived WDFW capture accepted from midnight Pacific on August 2, 2027, the first instant an August target day has ended. Apply date eligibility at each capture's own acceptance time and verify its original bytes before staging. This catches captures accumulated during a missed run and retains separate capture lineage even for identical bytes. Retrying checks the same candidate rows and reuses the same snapshot if the evidence is identical.
+
 The first 2026 preflight must complete with `preflight_no_writes`, no approved scoring rows and no changes to 31 original predictions. Subsequent 2027 processed runs must report newly published WDFW candidates; only later may they report provisional paired diagnostic days. Even then, **`approved_scoring_rows = 0`** until a separate review workflow is formally built.
 
 Next work: independent regulations/retention verification, source-revision adjudication, true WDFW first-publication evidence, finalized explicit promotion of reviewed outcomes, independent backups and a read-only portfolio dashboard.

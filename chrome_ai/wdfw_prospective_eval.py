@@ -11,7 +11,8 @@ from __future__ import annotations
 
 import argparse
 from collections import defaultdict
-from datetime import date, datetime, timedelta, timezone
+from collections.abc import Iterator
+from datetime import date, datetime, time, timedelta, timezone
 import hashlib
 import json
 import math
@@ -67,29 +68,27 @@ def _utc(value: datetime) -> datetime:
     return value.astimezone(timezone.utc)
 
 
-def retrieve_wdfw_capture(conn) -> dict | None:
-    """Get newest archived original WDFW bytes; verify digest and capture lineage."""
-    row = conn.execute(
+def retrieve_wdfw_captures(conn) -> Iterator[dict]:
+    """Read each archived capture that could contain a completed target day."""
+    earliest = datetime.combine(FIRST_DATE + timedelta(days=1), time.min, LOCAL_TZ)
+    rows = conn.execute(
         """
         select c.capture_id, c.sha256, c.accepted_at_utc, c.data_status,
                b.content
         from chrome_ai.source_captures c
         join chrome_ai.source_blobs b on b.sha256=c.sha256
-        where c.source_key=%s
-        order by c.accepted_at_utc desc, c.capture_id desc
-        limit 1
-        """, (SOURCE,),
-    ).fetchone()
-    if row is None:
-        return None
-    capture_id, digest, accepted, status, content = row
-    raw = bytes(content)
-    if status != "raw_needs_review" or digest != _hex(raw):
-        raise ValueError("Stored official WDFW source hash/status mismatch")
-    return {
-        "capture_id": capture_id, "sha256": digest,
-        "accepted_at_utc": _utc(accepted), "original_bytes": raw,
-    }
+        where c.source_key=%s and c.accepted_at_utc >= %s
+        order by c.accepted_at_utc, c.capture_id
+        """, (SOURCE, earliest),
+    )
+    for capture_id, digest, accepted, status, content in rows:
+        raw = bytes(content)
+        if status != "raw_needs_review" or digest != _hex(raw):
+            raise ValueError("Stored official WDFW source hash/status mismatch")
+        yield {
+            "capture_id": capture_id, "sha256": digest,
+            "accepted_at_utc": _utc(accepted), "original_bytes": raw,
+        }
 
 
 def candidates_from_source(raw: bytes, capture_id: str,
@@ -434,25 +433,24 @@ def run(*, preflight: bool = False, now: datetime | None = None) -> dict:
                 "approved_scoring_rows": 0,
             }
 
-        capture = retrieve_wdfw_capture(conn)
-        if capture is None:
-            return {"status": "no_raw_wdfw_capture", "approved_scoring_rows": 0}
-        if capture["accepted_at_utc"] > clock + timedelta(minutes=1):
-            raise ValueError("Cloud WDFW capture timestamp is in the future")
-        staged = candidates_from_source(
-            capture["original_bytes"], capture["capture_id"],
-            capture["accepted_at_utc"],
-        )
-        if not staged:
+        staged_rows = 0
+        for capture in retrieve_wdfw_captures(conn):
+            if capture["accepted_at_utc"] > clock + timedelta(minutes=1):
+                raise ValueError("Cloud WDFW capture timestamp is in the future")
+            staged = candidates_from_source(
+                capture["original_bytes"], capture["capture_id"],
+                capture["accepted_at_utc"],
+            )
+            staged_rows += stage_candidates(conn, capture, staged)
+        if not staged_rows:
             return {"status": "no_published_2027_observations_yet",
                     "approved_scoring_rows": 0}
-        stage_candidates(conn, capture, staged)
         forecasts, observations = read_inputs(conn)
         summary = evaluate(forecasts, observations)
         archive_evaluation(conn, summary)
         return {
             "status": "provisional_only",
-            "staged_candidate_rows_this_capture": len(staged),
+            "staged_candidate_rows_checked": staged_rows,
             "eligible_seven_day_forecast_vintages": summary["eligible_forecast_days"],
             "paired_unapproved_diagnostic_days": summary["paired_diagnostic_days"],
             "observation_revision_conflicts": summary["revision_conflict_days"],
