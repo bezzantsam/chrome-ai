@@ -26,7 +26,7 @@ from .shadow_forecast import LOCAL_TZ
 from .staging import VERSION as WDFW_PARSER_VERSION, aggregate_wdfw, parse_wdfw
 
 PARSER = "staging/0.6|prospective/1"
-EVALUATION_VERSION = "seven-day-retained-chinook-v1"
+EVALUATION_VERSION = "seven-day-retained-chinook-v2"
 FIRST_DATE = date(YEAR, 8, 1)
 LAST_DATE = date(YEAR, 8, 31)
 # WDFW may not publish all August outcomes until after the fishing season.
@@ -247,7 +247,7 @@ def evaluate(forecast_rows: list[tuple], observation_rows: list[tuple]) -> dict:
     """Version-aware exploratory evaluation; no promotion to verified metrics."""
     forecast = choose_seven_day_forecasts(forecast_rows)
     revisions = defaultdict(list)
-    for (candidate_id, capture_id, target, status, observed, accepted) in observation_rows:
+    for (candidate_id, capture_id, target, status, kept, anglers, observed, accepted) in observation_rows:
         day = _day(target)
         if not FIRST_DATE <= day <= LAST_DATE:
             raise ValueError("Staged WDFW row outside the declared scoring season")
@@ -260,9 +260,16 @@ def evaluate(forecast_rows: list[tuple], observation_rows: list[tuple]) -> dict:
         if (status == "observed_unverified_regulations" and value is None
                 or status != "observed_unverified_regulations" and value is not None):
             raise ValueError("Invalid observation missingness or status")
+        kept, anglers = _finite(kept), _finite(anglers)
+        if value is not None and (
+            kept is None or kept < 0 or anglers is None or anglers <= 0
+            or not math.isclose(value, kept / anglers, rel_tol=1e-12, abs_tol=1e-12)
+        ):
+            raise ValueError("Invalid observation counts or retained rate")
         revisions[day].append({
             "candidate_id": candidate_id, "capture_id": capture_id,
             "status": status, "observed": value,
+            "chinook_kept": kept, "sampled_anglers": anglers,
             "accepted_at_utc": dt.isoformat(),
         })
 
@@ -274,7 +281,8 @@ def evaluate(forecast_rows: list[tuple], observation_rows: list[tuple]) -> dict:
         source_rows = sorted(revisions.get(day, []),
                              key=lambda r: (r["accepted_at_utc"], r["candidate_id"]))
         source_versions = {
-            (r["status"], r["observed"]) for r in source_rows
+            (r["status"], r["chinook_kept"], r["sampled_anglers"], r["observed"])
+            for r in source_rows
         }
         revised = len(source_versions) > 1
         if revised:
@@ -293,6 +301,7 @@ def evaluate(forecast_rows: list[tuple], observation_rows: list[tuple]) -> dict:
             "source_capture_id": obs["capture_id"] if obs else None,
             "candidate_id": obs["candidate_id"] if obs else None,
             "source_versions_seen": len(source_rows),
+            "source_observations": source_rows,
             "source_revision_conflict": revised,
             "observation_status": obs["status"] if obs else "not_yet_published",
             "diagnostic_pair_only": pair,
@@ -347,7 +356,8 @@ def read_inputs(conn) -> tuple[list[tuple], list[tuple]]:
     observations = conn.execute(
         """
         select d.candidate_id, d.capture_id, d.forecast_date_local,
-               d.sample_status, d.observed_retained_cpue, c.accepted_at_utc
+               d.sample_status, d.chinook_kept, d.sampled_anglers,
+               d.observed_retained_cpue, c.accepted_at_utc
         from chrome_ai.wdfw_2027_daily_candidates d
         join chrome_ai.source_captures c on c.capture_id=d.capture_id
         where c.source_key=%s and d.parser_version=%s
