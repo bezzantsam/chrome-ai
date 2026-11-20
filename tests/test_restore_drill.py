@@ -1,5 +1,6 @@
 """Safety and schema-drift unit tests for disposable Postgres data restore."""
-from datetime import datetime
+from datetime import date, datetime, timezone
+from decimal import Decimal
 import pytest
 
 from chrome_ai import restore_drill as r
@@ -95,3 +96,16 @@ def test_unsupported_column_name_rejected():
     schema["columns"][0][1] = "run_id; drop table x"
     with pytest.raises(ValueError, match="Unsupported"):
         r.columns_from_schema(schema)
+
+@pytest.mark.parametrize("archived_time", ["2026-11-01T01:30:00-07:00", "2026-11-01T01:30:00-08:00",
+                                           "2026-11-01T08:30:00+00:00", "2026-11-01T14:15:00+05:45"])
+def test_restore_hashes_actual_timestamp_using_archived_offset(archived_time):
+    archived = {"instant": {"$pg_timestamptz": archived_time}, "numeric": {"$pg_numeric": "10.000"},
+                "day": {"$pg_date": "2026-11-01"}, "json": {"text": archived_time}}
+    actual = datetime.fromisoformat(archived_time).astimezone(timezone.utc)
+    names = list(archived)
+    values = (actual, Decimal("10.000"), date(2026, 11, 1), {"text": archived_time})
+    assert r._encode_restored_row(names, values, archived) == archived
+    wrong_instant = actual.replace(minute=actual.minute+1)
+    assert r._encode_restored_row(names, (wrong_instant, *values[1:]), archived) != archived
+    assert r._encode_restored_row(names, (*values[:1], Decimal("10.001"), *values[2:]), archived) != archived

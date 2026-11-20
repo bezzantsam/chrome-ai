@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 from collections import defaultdict
+from datetime import datetime
 import gzip
 import hashlib
 import json
@@ -107,6 +108,20 @@ def reviewed_keys(schema: dict) -> tuple[list[tuple], list[tuple]]:
     return pks, fks
 
 
+def _encode_restored_row(names, values, archived):
+    """Render reread instants in the original row's offset for its exact digest."""
+    result = {}
+    for name, value in zip(names, values, strict=True):
+        if isinstance(value, datetime):
+            original = decode(archived[name])
+            if not isinstance(original, datetime) or original.utcoffset() is None:
+                raise ValueError("Invalid archived database timestamp")
+            result[name] = encode(value, timestamp_zone=original.tzinfo)
+        else:
+            result[name] = encode(value)
+    return result
+
+
 def restore_and_verify(conn, folder: Path) -> dict:
     """Restore into a fresh local PostgreSQL schema; leave prod untouched."""
     from psycopg import sql
@@ -185,10 +200,11 @@ def restore_and_verify(conn, folder: Path) -> dict:
             )
             h = hashlib.sha256()
             actual_count = 0
-            with conn.cursor() as cursor:
+            with (conn.cursor() as cursor,
+                  gzip.open(folder / f"{table}.jsonl.gz", "rt", encoding="utf-8") as source):
                 cursor.execute(stmt)
-                for record in cursor:
-                    data = {name: encode(v) for name, v in zip(names, record)}
+                for record, line in zip(cursor, source, strict=True):
+                    data = _encode_restored_row(names, record, json.loads(line))
                     h.update(canonical(data) + b"\n")
                     actual_count += 1
             if (actual_count != restored_rows[table]
