@@ -39,13 +39,15 @@ TABLE_PK = {
 }
 
 
-def encode(value):
+def encode(value, *, timestamp_zone=None):
     """Round-trip type tags for original bytes and database scalar types."""
     if isinstance(value, (memoryview, bytes, bytearray)):
         return {"$pg_bytea_base64": base64.b64encode(bytes(value)).decode("ascii")}
     if isinstance(value, datetime):
         if value.tzinfo is None or value.utcoffset() is None:
             raise ValueError("Naive database timestamp refused")
+        if timestamp_zone is not None:
+            value = value.astimezone(timestamp_zone)
         return {"$pg_timestamptz": value.isoformat()}
     if isinstance(value, date):
         return {"$pg_date": value.isoformat()}
@@ -58,9 +60,9 @@ def encode(value):
             raise ValueError("Non-finite database number")
         return value
     if isinstance(value, list):
-        return [encode(x) for x in value]
+        return [encode(x, timestamp_zone=timestamp_zone) for x in value]
     if isinstance(value, dict):
-        return {str(k): encode(v) for k, v in value.items()}
+        return {str(k): encode(v, timestamp_zone=timestamp_zone) for k, v in value.items()}
     raise TypeError(f"Unsupported database value type {type(value).__name__}")
 
 
@@ -155,7 +157,10 @@ def table_export(conn, folder: Path, table: str, *, budget: dict) -> dict:
             if not cols or TABLE_PK[table] not in cols:
                 raise ValueError(f"Missing primary key in {table}")
             for values in cursor:
-                row = {name: encode(val) for name, val in zip(cols, values)}
+                row = {
+                    name: encode(val, timestamp_zone=timezone.utc)
+                    for name, val in zip(cols, values)
+                }
                 if table in {"source_blobs", "private_artifacts"}:
                     blob = decode(row["content"])
                     if not isinstance(blob, bytes) or hashlib.sha256(blob).hexdigest() != row["sha256"]:
