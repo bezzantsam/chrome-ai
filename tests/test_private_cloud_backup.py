@@ -1,6 +1,7 @@
 """No-network private backup safety and round-trip tests."""
 from contextlib import nullcontext
 from datetime import date, datetime, timezone
+from zoneinfo import ZoneInfo
 from decimal import Decimal
 import gzip
 import hashlib
@@ -168,3 +169,19 @@ def test_unexpected_new_table_refused_during_metadata_capture():
     sql = open(backup.__file__, encoding="utf-8").read()
     assert "table_names != set(TABLE_PK)" in sql
     assert "set transaction isolation level repeatable read read only" in sql
+
+def test_table_export_canonicalizes_timestamp_only(fake_cloud, tmp_path):
+    before = datetime(2026, 11, 1, 1, 30, tzinfo=ZoneInfo("America/Los_Angeles"), fold=0)
+    after = before.replace(fold=1)
+    fake_cloud.records["forecast_issuances"] = [
+        {"run_id": "one", "issued": before, "accepted": after, "date": date(2026, 11, 1),
+         "numeric": Decimal("0.0012000"), "metadata": {"local_clock": "2026-11-01T01:30:00-08:00"}}
+    ]
+    backup.table_export(fake_cloud, tmp_path, "forecast_issuances", budget={"bytes": 0})
+    with gzip.open(tmp_path / "forecast_issuances.jsonl.gz", "rt") as stream:
+        values = json.loads(next(stream))
+    assert values["issued"] == {"$pg_timestamptz": "2026-11-01T08:30:00+00:00"}
+    assert values["accepted"] == {"$pg_timestamptz": "2026-11-01T09:30:00+00:00"}
+    assert values["date"] == {"$pg_date": "2026-11-01"}
+    assert values["numeric"] == {"$pg_numeric": "0.0012000"}
+    assert values["metadata"] == {"local_clock": "2026-11-01T01:30:00-08:00"}
