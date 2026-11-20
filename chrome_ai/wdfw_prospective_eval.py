@@ -408,6 +408,29 @@ def archive_evaluation(conn, summary: dict) -> str:
     return summary["snapshot_id"]
 
 
+def verify_snapshot_versions(conn) -> None:
+    """Recognize the reviewed snapshot version constraint without attempting a write."""
+    checks = conn.execute(
+        """
+        select c.convalidated, pg_catalog.pg_get_constraintdef(c.oid)
+        from pg_catalog.pg_constraint c
+        join pg_catalog.pg_attribute a
+          on a.attrelid = c.conrelid and a.attnum = any(c.conkey)
+        where c.contype = 'c'
+          and c.conrelid = 'chrome_ai.provisional_2027_evaluation_snapshots'::regclass
+          and a.attname = 'evaluation_version'
+        """
+    ).fetchall()
+    # Match PostgreSQL's rendering of the reviewed IN list. A second check on
+    # this column could still disallow v2, even if the first one permits it.
+    expected = (
+        "CHECK ((evaluation_version = ANY (ARRAY['seven-day-retained-chinook-v1'::text, "
+        f"'{EVALUATION_VERSION}'::text])))"
+    )
+    if checks != [(True, expected)]:
+        raise ValueError("Snapshot table needs the reviewed v1/v2 evaluation version constraint")
+
+
 def run(*, preflight: bool = False, now: datetime | None = None) -> dict:
     clock = _utc(now or datetime.now(timezone.utc))
     local_day = clock.astimezone(LOCAL_TZ).date()
@@ -419,6 +442,7 @@ def run(*, preflight: bool = False, now: datetime | None = None) -> dict:
     with psycopg.connect(conninfo, connect_timeout=15,
                          application_name="chrome_ai_wdfw_prospective_eval") as conn:
         verify_connection(conn)
+        verify_snapshot_versions(conn)
         if preflight:
             conn.execute("select count(*) from chrome_ai.wdfw_2027_daily_candidates").fetchone()
             conn.execute("select count(*) from chrome_ai.provisional_2027_evaluation_snapshots").fetchone()

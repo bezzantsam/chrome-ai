@@ -4,6 +4,7 @@ from datetime import date, datetime, timedelta, timezone
 from hashlib import sha256
 import json
 import sqlite3
+from unittest.mock import MagicMock
 from zoneinfo import ZoneInfo
 
 import pytest
@@ -243,6 +244,36 @@ def test_offseason_job_exits_without_requesting_credentials(monkeypatch):
     }
 
 
+V1_CHECK = "CHECK ((evaluation_version = 'seven-day-retained-chinook-v1'::text))"
+V1_V2_CHECK = (
+    "CHECK ((evaluation_version = ANY (ARRAY['seven-day-retained-chinook-v1'::text, "
+    "'seven-day-retained-chinook-v2'::text])))"
+)
+
+
+@pytest.mark.parametrize("preflight", [True, False], ids=["preflight", "process"])
+@pytest.mark.parametrize("checks", [
+    [], [(True, V1_CHECK)], [(False, V1_V2_CHECK)], [(True, V1_V2_CHECK), (True, V1_CHECK)],
+], ids=["missing", "v1-only", "unvalidated", "additional-v1-restriction"])
+def test_incompatible_snapshot_table_stops_before_reading_inputs_or_staging(monkeypatch, preflight, checks):
+    psycopg = pytest.importorskip("psycopg")
+    conn = MagicMock()
+    conn.execute.return_value.fetchall.return_value = checks
+    monkeypatch.setattr(psycopg, "connect", lambda *args, **kwargs: nullcontext(conn))
+    monkeypatch.setattr(p, "validate_writer_connection", lambda _: None)
+    monkeypatch.setattr(p, "verify_connection", lambda _: None)
+    with pytest.raises(ValueError, match="v1/v2 evaluation version constraint"):
+        p.run(preflight=preflight, now=datetime(2027, 8, 3, tzinfo=timezone.utc))
+    conn.execute.assert_called_once()
+    assert "pg_catalog.pg_constraint" in conn.execute.call_args.args[0]
+
+
+def test_validated_snapshot_version_constraint_passes():
+    conn = MagicMock()
+    conn.execute.return_value.fetchall.return_value = [(True, V1_V2_CHECK)]
+    p.verify_snapshot_versions(conn)
+
+
 @pytest.mark.parametrize(
     "second_kept,second_anglers,conflict",
     [(2, 8, True), (1, 4, False)],
@@ -305,6 +336,8 @@ def test_missed_run_replays_both_archived_captures(
         monkeypatch.setattr(psycopg, "connect", lambda *args, **kwargs: db)
         monkeypatch.setattr(p, "validate_writer_connection", lambda _: None)
         monkeypatch.setattr(p, "verify_connection", lambda _: None)
+        # This fixture exercises replay on SQLite, which has no PostgreSQL catalog.
+        monkeypatch.setattr(p, "verify_snapshot_versions", lambda _: None)
 
         forecast = _forecast(date(2027, 8, 1))
         db.execute("insert into chrome_ai.forecast_predictions values (%s,%s,%s,%s)",
