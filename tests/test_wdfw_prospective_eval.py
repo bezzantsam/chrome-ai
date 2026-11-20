@@ -1,5 +1,9 @@
-"""No-network, no-database prospective-evaluation integrity regression tests."""
+"""Offline prospective-evaluation integrity regression tests."""
+from contextlib import closing, nullcontext
 from datetime import date, datetime, timedelta, timezone
+from hashlib import sha256
+import json
+import sqlite3
 from zoneinfo import ZoneInfo
 
 import pytest
@@ -237,3 +241,110 @@ def test_offseason_job_exits_without_requesting_credentials(monkeypatch):
     assert p.run(now=datetime(2026, 11, 12, tzinfo=timezone.utc)) == {
         "status": "outside_2027_outcome_window_no_write"
     }
+
+
+@pytest.mark.parametrize(
+    "second_kept,second_anglers,conflict",
+    [(2, 8, True), (1, 4, False)],
+    ids=["equal-rate-revision", "unchanged"],
+)
+def test_missed_run_replays_both_archived_captures(
+    monkeypatch, second_kept, second_anglers, conflict
+):
+    psycopg = pytest.importorskip("psycopg")
+    from psycopg.types.json import Jsonb
+
+    # Execute the runner's SQL, including archive selection and idempotent
+    # inserts, without a Postgres server. Adapt only the driver's value types.
+    class OfflineConnection(sqlite3.Connection):
+        def execute(self, sql, params=()):
+            return super().execute(sql.replace("%s", "?"), tuple(
+                value.astimezone(timezone.utc).isoformat() if isinstance(value, datetime)
+                else value.isoformat() if isinstance(value, date)
+                else json.dumps(value.obj) if isinstance(value, Jsonb)
+                else value
+                for value in params
+            ))
+
+        def transaction(self):
+            return nullcontext()
+
+    decode = {"accepted_at_utc": datetime.fromisoformat, "evidence": json.loads}
+    with closing(sqlite3.connect(":memory:", factory=OfflineConnection)) as db:
+        db.row_factory = lambda cursor, row: tuple(
+            decode[column[0]](value) if column[0] in decode else value
+            for column, value in zip(cursor.description, row)
+        )
+        db.executescript("""
+            attach database ':memory:' as chrome_ai;
+            create table chrome_ai.source_blobs (sha256 primary key, content);
+            create table chrome_ai.source_captures (
+                capture_id primary key, sha256, accepted_at_utc, data_status, source_key
+            );
+            create table chrome_ai.wdfw_2027_daily_candidates (
+                candidate_id primary key, capture_id, forecast_date_local, parser_version,
+                source_strata, sampled_strata, sample_status, chinook_kept, sampled_anglers,
+                observed_retained_cpue, scoring_approved default false
+            );
+            create table chrome_ai.forecast_issuances (
+                run_id primary key, accepted_at_utc, model_sha256, shadow_only,
+                no_actual_outcomes_used
+            );
+            create table chrome_ai.forecast_predictions (
+                forecast_date_local, predicted_retained_chinook_cpue,
+                fixed_seasonal_baseline_cpue, run_id
+            );
+            create table chrome_ai.provisional_2027_evaluation_snapshots (
+                snapshot_id primary key, evaluation_version, model_sha256, scoring_status,
+                scoring_approved, coverage_days, eligible_forecast_days,
+                observed_candidate_days, paired_diagnostic_days, revision_conflict_days,
+                provisional_model_mae, provisional_baseline_mae, evidence
+            );
+        """)
+        monkeypatch.setenv(p.ENV_NAME, "offline-fixture")
+        monkeypatch.setattr(psycopg, "connect", lambda *args, **kwargs: db)
+        monkeypatch.setattr(p, "validate_writer_connection", lambda _: None)
+        monkeypatch.setattr(p, "verify_connection", lambda _: None)
+
+        forecast = _forecast(date(2027, 8, 1))
+        db.execute("insert into chrome_ai.forecast_predictions values (%s,%s,%s,%s)",
+                   forecast[:4])
+        db.execute("insert into chrome_ai.forecast_issuances values (%s,%s,%s,%s,%s)",
+                   forecast[3:])
+        for capture_id, day, kept, anglers in (
+            ("first", 2, 1, 4), ("second", 3, second_kept, second_anglers)
+        ):
+            raw = f"""
+                <h2>2027</h2><table>
+                <tr><th>Date</th><th>Boats</th><th>Anglers</th><th>Chinook Kept</th>
+                    <th>Coho Kept</th><th>Comments</th></tr>
+                <tr><td>Aug 1</td><td>1</td><td>{anglers}</td><td>{kept}</td>
+                    <td>0</td><td></td></tr>
+                </table>
+            """.encode()
+            digest = sha256(raw).hexdigest()
+            db.execute("insert into chrome_ai.source_blobs values (%s,%s) on conflict do nothing",
+                       (digest, raw))
+            db.execute("insert into chrome_ai.source_captures values (%s,%s,%s,%s,%s)",
+                       (capture_id, digest, accepted(day), "raw_needs_review", p.SOURCE))
+        db.commit()
+
+        first = p.run(now=accepted(4))
+        staged_sql = """
+            select capture_id, chinook_kept, sampled_anglers
+            from chrome_ai.wdfw_2027_daily_candidates order by capture_id
+        """
+        wanted = [("first", 1, 4), ("second", second_kept, second_anglers)]
+        assert db.execute(staged_sql).fetchall() == wanted
+        snapshot_sql = """
+            select snapshot_id, evidence from chrome_ai.provisional_2027_evaluation_snapshots
+        """
+        snapshot = db.execute(snapshot_sql).fetchone()
+        evidence = snapshot[1]["days"][0]
+        assert [(r["capture_id"], r["chinook_kept"], r["sampled_anglers"])
+                for r in evidence["source_observations"]] == wanted
+        assert evidence["source_revision_conflict"] is conflict
+        assert evidence["diagnostic_pair_only"] is not conflict
+        assert p.run(now=accepted(5))["snapshot_id"] == first["snapshot_id"] == snapshot[0]
+        assert db.execute(staged_sql).fetchall() == wanted
+        assert db.execute(snapshot_sql).fetchall() == [snapshot]
