@@ -130,6 +130,16 @@ Absolute encounter CPUE may not equal literal individual angler encounter probab
 8. Add model explainability and error analysis.
 9. Preserve 2027 as a prospective validation season.
 10. Package the project with reproducible pipelines, figures, methodology, limitations, and model documentation.
+11. Test whether climate events improve forecasts of salmon run timing and strength, starting with El Niño and La Niña.
+
+### Planned experiment: salmon run timing and strength during climate events
+
+Can a preseason forecast tell us **how many days earlier or later** a run will pass Bonneville, and **how many adults** will pass that season? Start with fall Chinook and coho separately. A second question for Buoy 10 is whether knowing the climate outlook improves forecasts of fishing quality.
+
+- **Define the outcomes.** Use daily adult counts from [the existing Bonneville passage workflow](bonneville_runs.py). Fix the run window for each species before fitting. For each complete season, record the dates when 10%, 50% and 90% of passage has occurred and the total adult count within the window. Audit gaps and count corrections first. These counts cover fish that pass Bonneville. For Buoy 10, score ODFW encounter CPUE and WDFW retained CPUE separately.
+- **Represent the events.** Start with El Niño, La Niña and neutral conditions. Set a preseason issue date and use the latest [NOAA ENSO outlook](https://www.cpc.ncep.noaa.gov/products/expert_assessment/ENSO_DD_archive.php) available on that date. Save the issue date, index definition and target season. Use [NOAA’s historical event record](https://cpc.ncep.noaa.gov/products/analysis_monitoring/enso/roni/) for retrospective comparisons. Test return-season conditions and a prespecified earlier ocean-exposure window separately. Apply the same design later to coastal marine heatwaves or unusually high Columbia flows.
+- **Test added value.** Start with the historical median date and count for each species, using only earlier years. Compare a Ridge regression and a depth-2 decision tree with and without climate inputs on identical forward-year holdouts through 2026. For the Buoy 10 comparison, use the existing seasonal CPUE benchmark and exclude future dam counts from predictors.
+- **Report what changes.** Publish one row per species and held-out year with observed and predicted dates and counts. Report mean absolute error in days, fish and CPUE as applicable, plus the number of independent climate episodes represented. Flag results driven by a single episode. Freeze any candidate and its forecast date before scoring 2027 prospectively.
 
 ### Portfolio Objective
 
