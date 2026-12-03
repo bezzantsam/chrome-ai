@@ -364,9 +364,10 @@ def _source_diagnostics(ledger: audit.LedgerSnapshot, now: datetime) -> dict:
             "sources": out}
 
 
-def _vintage_window(ledger: audit.LedgerSnapshot, as_of: date, model_sha: str) -> dict:
-    """The last seven issue days (as_of-6 .. as_of) against the ledger contract: one seven-day-ahead vintage per scheduled issue day."""
+def _vintage_window(ledger: audit.LedgerSnapshot, as_of: date, now: datetime, model_sha: str) -> dict:
+    """The last seven issue days; an absent issuance stays pending through its local issue date."""
     coverage = {c["target"]: c for c in audit.primary_vintage_coverage(ledger, as_of, model_sha=model_sha)}
+    current_local_day = now.astimezone(audit.LOCAL_TZ).date()
     first = as_of - timedelta(days=WINDOW_DAYS - 1)
     entries = []
     for n in range(WINDOW_DAYS):
@@ -377,14 +378,15 @@ def _vintage_window(ledger: audit.LedgerSnapshot, as_of: date, model_sha: str) -
             status, run_id = "not_scheduled", None
         elif found["status"] == "primary_vintage_present":
             status, run_id = "present", found["run_id"]
-        elif found["status"] == "pending":
+        elif found["status"] == "pending" or issue_day == current_local_day:
+            # The historical audit marks issue_day == as_of missing; the operator view leaves today open until local date closes.
             status, run_id = "pending", None
         else:
             status, run_id = "missing", None
         entries.append({"issue_date": issue_day.isoformat(), "target_date": target.isoformat(), "status": status, "run_id": run_id})
     missing = [e["issue_date"] for e in entries if e["status"] == "missing"]
     return {"state": "available", "window": [first.isoformat(), as_of.isoformat()], "entries": entries, "missing_issue_dates": missing,
-            "rule": "A scheduled issue day needs a vintage accepted that day that the ledger audit selects as the primary seven-day-ahead forecast of its target day; a gap is permanent.",
+            "rule": "A scheduled issue day remains pending while its local date is open. After that date, a missing vintage is a permanent gap; a present vintage is the audited primary seven-day-ahead forecast of its target day.",
             "operator_action": _runbook_action(ISSUANCE_RUNBOOK, (0, 1), note=NEVER_BACKFILL) if missing else None}
 
 
@@ -426,7 +428,7 @@ def diagnostics(ledger: audit.LedgerSnapshot | None, report: dict | None, anchor
     none = {"state": "unavailable", "reason": "no verified ledger backup supplied"}
     return {
         "ingestion": {**none, "sources": []} if ledger is None else _source_diagnostics(ledger, now),
-        "vintage_window": {**none, "entries": [], "missing_issue_dates": []} if ledger is None else _vintage_window(ledger, as_of, model_sha),
+        "vintage_window": {**none, "entries": [], "missing_issue_dates": []} if ledger is None else _vintage_window(ledger, as_of, now, model_sha),
         "integrity_warnings": _integrity_warnings(model, report, anchors),
     }
 
@@ -703,6 +705,10 @@ def _validate_diagnostics(doc: dict) -> list[str]:
             out.append(f"diagnostics source {src.get('key')}: healthy although ingestion_health says stale")
     if win["state"] == "available":
         entries = win.get("entries", [])
+        try:
+            generated_local_day = audit._utc(doc["generated_at_utc"]).astimezone(audit.LOCAL_TZ).date()
+        except (KeyError, TypeError, ValueError, OverflowError):
+            generated_local_day = None
         if len(entries) != WINDOW_DAYS or any(e.get("status") not in VINTAGE_STATUSES for e in entries):
             out.append(f"vintage_window needs {WINDOW_DAYS} entries with a known status")
         elif win.get("missing_issue_dates") != [e["issue_date"] for e in entries if e["status"] == "missing"]:
@@ -711,6 +717,14 @@ def _validate_diagnostics(doc: dict) -> list[str]:
             out.append("vintage_window must end at the snapshot's as_of date")
         elif win["missing_issue_dates"] and not win.get("operator_action"):
             out.append("a vintage_window with missing dates needs the runbook action")
+        if generated_local_day is not None:
+            for entry in entries:
+                issue_day = date.fromisoformat(entry["issue_date"])
+                if entry.get("status") == "pending" and (issue_day != generated_local_day or not audit.FIRST_RUN_DAY <= issue_day <= audit.LAST_RUN_DAY):
+                    out.append("a pending vintage must be today's scheduled local issue day")
+            current = next((e for e in entries if e.get("issue_date") == generated_local_day.isoformat()), None)
+            if current and current.get("status") == "missing" and audit.FIRST_RUN_DAY <= generated_local_day <= audit.LAST_RUN_DAY:
+                out.append("the current scheduled issue day cannot be missing before its local date closes")
         if any(e.get("status") == "present" and not e.get("run_id") for e in entries):
             out.append("a present vintage must name its run_id")
     if not isinstance(warns, list) or any(set(w) != {"code", "severity", "source", "message", "operator_action"} or w["severity"] not in ("info", "warning", "critical") or w["source"] not in ("audit", "anchors", "model_hash") for w in warns):
