@@ -7,6 +7,7 @@ Create an auditable, end-to-end fisheries data pipeline and defensible machine-l
 - `chrome_ai/targets.py`: source-specific CPUE definitions and validation.
 - `chrome_ai/benchmark.py`: shallow models with expanding-year evaluation.
 - `chrome_ai/refresh_sources.py`: time-stamped, hashed source snapshots for review only.
+- `chrome_ai/public_release.py`: offline, deterministic, review-only *candidate* builder for the public Chinook history contract (`docs/PUBLIC_RELEASE_BUILDER.md`). It never publishes; promotion is a separate principal decision.
 - `.github/workflows/`: Python test CI and scheduled source snapshots.
 - Root-level processing/model scripts: exploratory and often dependent on local, untracked data.
 - Raw data, processed data and generated artifacts are intentionally excluded from git.
