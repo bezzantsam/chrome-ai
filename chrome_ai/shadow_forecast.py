@@ -7,7 +7,7 @@ public forecast, subscription or model promotion is triggered.
 from __future__ import annotations
 
 import argparse
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 import hashlib
 import json
 from pathlib import Path
@@ -25,6 +25,15 @@ NOAA_URL = "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter"
 STATION = "9439040"
 LOCAL_TZ = ZoneInfo("America/Los_Angeles")
 SCHEMA = "chrome-ai-shadow-forecast-issuance-v1"
+PRIMARY_HORIZON_DAYS = 7
+LIVE_SOURCE_CAPTURE = "live_verified_https_at_issue"
+SYNTHETIC_SOURCE_CAPTURE = "synthetic_fixture_not_a_live_capture"
+REPLAY_SOURCE_CAPTURE = "previously_captured_bytes_replayed_under_simulated_clock"
+SOURCE_CAPTURE_MODES = {
+    LIVE_SOURCE_CAPTURE,
+    SYNTHETIC_SOURCE_CAPTURE,
+    REPLAY_SOURCE_CAPTURE,
+}
 
 
 def canonical_bytes(obj: dict) -> bytes:
@@ -70,6 +79,38 @@ def validate_noaa_august(raw: bytes, year: int) -> pd.DataFrame:
                                atol=1e-6)):
         raise ValueError("NOAA tide heights/range disagree")
     return daily.sort_values("date").reset_index(drop=True)
+
+
+def select_primary_scoring_record(
+    records: list[dict], issued_at_utc: datetime, *, horizon_days: int = PRIMARY_HORIZON_DAYS,
+) -> dict:
+    """Return the single row issued exactly ``horizon_days`` local days ahead.
+
+    Extra rows in a batch are not the scoring vintage. A missing horizon stays
+    missing. Same-day and earlier dates, and any carried outcome, are refused.
+    """
+    if horizon_days != PRIMARY_HORIZON_DAYS:
+        raise ValueError("Primary scoring horizon is fixed at 7 calendar days")
+    if issued_at_utc.tzinfo is None or issued_at_utc.utcoffset() is None:
+        raise ValueError("Issuance time must be timezone-aware")
+    issue_local = issued_at_utc.astimezone(LOCAL_TZ).date()
+    target = issue_local + timedelta(days=horizon_days)
+    chosen = None
+    for row in records:
+        if "actual_cpue" in row or "observed_cpue" in row:
+            raise ValueError("Issued row contains an outcome")
+        if row.get("observations_used_from_forecast_year") is not False:
+            raise ValueError("Issued row used forecast-year observations")
+        fishing_day = date.fromisoformat(str(row["forecast_date_local"]))
+        if fishing_day <= issue_local:
+            raise ValueError("Forecast is not strictly future as of issuance")
+        if fishing_day == target:
+            if chosen is not None:
+                raise ValueError("Duplicate primary scoring date")
+            chosen = row
+    if chosen is None:
+        raise ValueError("Missing exact primary scoring horizon")
+    return chosen
 
 
 def build_shadow_predictions(
@@ -125,7 +166,11 @@ def issue(
     model_path: Path, output_root: Path, *,
     year: int = 2027, fetch=download_bytes,
     clock=lambda: datetime.now(timezone.utc),
+    primary_horizon_days: int | None = None,
+    source_capture_mode: str = LIVE_SOURCE_CAPTURE,
 ) -> dict:
+    if source_capture_mode not in SOURCE_CAPTURE_MODES:
+        raise ValueError("Unknown source capture mode")
     model, model_hash = load_spec(model_path)
     url = tide_url(year)
     raw = fetch(url)
@@ -140,6 +185,13 @@ def issue(
         model, raw, forecast_year=year, issued_at_utc=issued,
         model_sha256=model_hash, source_sha256=source_hash,
     )
+    primary = None
+    if primary_horizon_days is not None:
+        # Identify the scoring row before any file is written. Other future
+        # rows may remain in the ledger; they are not this vintage.
+        primary = select_primary_scoring_record(
+            records, issued, horizon_days=primary_horizon_days,
+        )
     # A distinct issuance folder per run; no same-name overwrites.
     run_id = (issued.strftime("%Y%m%dT%H%M%S%fZ")
               + "-" + model_hash[:8] + "-" + source_hash[:8])
@@ -167,7 +219,7 @@ def issue(
         "first_forecast_date": records[0]["forecast_date_local"],
         "last_forecast_date": records[-1]["forecast_date_local"],
         "prediction_ledger_sha256": sha(prediction_file.read_bytes()),
-        "source_capture_mode": "live_verified_https_at_issue",
+        "source_capture_mode": source_capture_mode,
         "target_outcomes_ingested": False,
         "frozen_2027_sunrise_hypothesis_modified": False,
         "allow_automatic_retraining": False,
@@ -175,6 +227,13 @@ def issue(
         "public_advice_enabled": False,
         "billing_enabled": False,
         "remote_immutable_storage_verified": False,
+        "primary_scoring_horizon_calendar_days": (
+            None if primary is None else primary_horizon_days
+        ),
+        "primary_scoring_target_date": (
+            None if primary is None else primary["forecast_date_local"]
+        ),
+        "non_primary_rows_are_not_the_scoring_vintage": primary is not None,
         "caveat": (
             "Forward-date model outputs preserved in a SHA-audited local "
             "shadow ledger. Data remain unapproved for paid advice. Local "
