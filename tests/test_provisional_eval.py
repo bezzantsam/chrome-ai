@@ -197,7 +197,42 @@ def test_2025_cross_species_effort_anomaly_excluded_for_both_fish(tmp_path):
         assert "2025-08-27" not in set(selected.date)
         assert audit["excluded_source_anomaly_dates"] == ["2025-08-27"]
         assert audit["excluded_source_anomaly"] == 1
+        assert audit["legacy_observed_label_on_quarantine_dates"] == ["2025-08-27"]
         assert audit["research_rows"] == len(data) - 1
+
+
+def test_explicit_effort_anomaly_label_is_excluded_without_raising(tmp_path):
+    _, _, _, data, qa = _fixture(tmp_path)
+    row = data.iloc[[0]].copy()
+    row["date"] = "2025-08-27"
+    row["year"] = 2025
+    row["chinook_anglers"] = 5
+    row["coho_anglers"] = 5
+    row["chinook_kept"] = 3
+    row["coho_kept"] = 141
+    row["chinook_cpue"] = 0.6
+    row["coho_cpue"] = 28.2
+    data = pd.concat([data, row], ignore_index=True)
+    qa = qa.copy()
+    qa.loc[qa.date.eq("2025-08-27"), [
+        "chinook_reason", "coho_reason"
+    ]] = "inconsistent_cross_species_sample_effort"
+    for fish in ("chinook", "coho"):
+        selected, audit = select_audited_august(data, qa, fish)
+        assert "2025-08-27" not in set(selected.date)
+        assert audit["excluded_source_anomaly_dates"] == ["2025-08-27"]
+        assert audit["legacy_observed_label_on_quarantine_dates"] == []
+        assert audit["research_rows"] == len(data) - 1
+
+
+def test_anomaly_reason_on_an_unreviewed_date_is_rejected(tmp_path):
+    _, _, _, data, qa = _fixture(tmp_path)
+    qa = qa.copy()
+    qa.loc[qa.date.eq("2016-08-04"), "chinook_reason"] = (
+        "inconsistent_cross_species_sample_effort"
+    )
+    with pytest.raises(ResearchEvaluationError, match="not cleared"):
+        select_audited_august(data, qa, "chinook")
 
 
 def test_2027_outcome_not_permitted_in_research(tmp_path):

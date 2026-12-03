@@ -31,6 +31,31 @@ def source_and_daily():
     return source, aggregate_wdfw(source)
 
 
+def test_reviewed_effort_anomaly_is_labeled_and_not_zeroed():
+    html = """
+    <html><body><h2>2025</h2><table>
+    <tr><th>Date</th><th>Boats</th><th>Anglers</th>
+    <th>Chinook Kept</th><th>Coho Kept</th><th>Comments</th></tr>
+    <tr><td>Aug 27</td><td>124</td><td>5</td><td>3</td><td>141</td><td></td></tr>
+    </table></body></html>
+    """
+    source, rejects = parse_wdfw(html, 2025)
+    assert rejects.empty
+    detail, summary = audit_august(source, aggregate_wdfw(source), years=[2025])
+    day = detail.set_index("date").loc["2025-08-27"]
+    assert day.chinook_reason == "inconsistent_cross_species_sample_effort"
+    assert day.coho_reason == "inconsistent_cross_species_sample_effort"
+    assert day.chinook_observed_cpue == pytest.approx(0.6)
+    assert day.coho_observed_cpue == pytest.approx(28.2)
+    assert day.chinook_reported_kept_any_status == pytest.approx(3)
+    assert day.coho_reported_kept_any_status == pytest.approx(141)
+    assert not bool(day.approved_for_modeling)
+    assert int(summary.iloc[0].chinook_observed_august_days) == 0
+    assert int(summary.iloc[0].coho_observed_august_days) == 0
+    assert int(summary.iloc[0].chinook_source_effort_anomaly_august_days) == 1
+    assert int(summary.iloc[0].coho_source_effort_anomaly_august_days) == 1
+
+
 def test_august_species_specific_reasons_do_not_turn_missing_into_zeros():
     source, daily = source_and_daily()
     detail, summary = audit_august(source, daily, years=[2026])

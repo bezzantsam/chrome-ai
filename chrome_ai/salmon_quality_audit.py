@@ -14,6 +14,8 @@ from pathlib import Path
 
 import pandas as pd
 
+from .provisional_eval import QUARANTINED_SOURCE_DATES
+
 
 class SalmonQualityError(ValueError):
     """The WDFW research source or its audit lineage is inconsistent."""
@@ -190,6 +192,11 @@ def audit_august(
                     reason = "illegal_retained_chinook_reported_to_enforcement"
                 elif source_conflict:
                     reason = "retention_note_conflicts_with_kept_catch"
+                elif day in QUARANTINED_SOURCE_DATES and observed:
+                    # Reviewed sample-effort anomaly. Keep the staged rate in
+                    # *_observed_cpue. Do not clear it for training and do not
+                    # replace it with zero.
+                    reason = QUARANTINED_SOURCE_DATES[day]
                 elif observed:
                     reason = "observed_retained_cpue"
                 elif block[f"{fish}_closed"].any():
@@ -243,6 +250,9 @@ def audit_august(
             )
             rec[f"{fish}_illegal_retention_star_august_days"] = int(
                 group[col].eq("illegal_retained_chinook_reported_to_enforcement").sum()
+            )
+            rec[f"{fish}_source_effort_anomaly_august_days"] = int(
+                group[col].eq(group["date"].map(QUARANTINED_SOURCE_DATES)).sum()
             )
             rec[f"{fish}_kept_signal_even_if_retention_prohibited_days"] = int(
                 group[f"{fish}_reported_kept_rate_candidate"].notna().sum()
@@ -306,7 +316,10 @@ def write_quality_audit(
                    "Aug 29–31 Chinook retention closure and the 2020 dates "
                    "are independently documented agency regulations. A date "
                    "missing from an agency table is not automatically closed "
-                   "or fish-absent. Review all other source-specific flags.",
+                   "or fish-absent. The reviewed 2025-08-27 cross-species "
+                   "effort anomaly is labeled and kept as staged evidence, "
+                   "not deleted and not set to zero. Review all other "
+                   "source-specific flags. This audit does not approve modeling.",
     }
     (output_dir / "wdfw_august_quality_manifest.json").write_text(
         json.dumps(manifest, indent=2) + "\n"
