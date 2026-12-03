@@ -131,7 +131,7 @@ def test_current_issue_day_is_pending_until_local_day_closes_and_then_becomes_mi
     today = next(e for e in before_window["entries"] if e["issue_date"] == AS_OF.isoformat())
     assert today["status"] == "pending" and today["run_id"] is None
     assert AS_OF.isoformat() not in before_window["missing_issue_dates"]
-    assert "remains pending while its local date is open" in before_window["rule"]
+    assert "remains pending until its local date closes" in before_window["rule"]
 
     after_local_midnight = datetime(2027, 8, 13, 7, 1, tzinfo=UTC)  # 00:01 PDT the following day
     after = ops.build_snapshot(now=after_local_midnight, as_of=date(2027, 8, 13), ledger=w.snapshot, model_sha=w.model_sha, origin="synthetic_fixture")

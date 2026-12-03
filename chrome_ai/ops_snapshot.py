@@ -385,8 +385,11 @@ def _vintage_window(ledger: audit.LedgerSnapshot, as_of: date, now: datetime, mo
             status, run_id = "missing", None
         entries.append({"issue_date": issue_day.isoformat(), "target_date": target.isoformat(), "status": status, "run_id": run_id})
     missing = [e["issue_date"] for e in entries if e["status"] == "missing"]
+    rule = "A scheduled issue day needs a vintage accepted that day that the ledger audit selects as the primary seven-day-ahead forecast of its target day; a gap is permanent."
+    if any(e["status"] == "pending" for e in entries):
+        rule = "The current scheduled issue day remains pending until its local date closes. " + rule
     return {"state": "available", "window": [first.isoformat(), as_of.isoformat()], "entries": entries, "missing_issue_dates": missing,
-            "rule": "A scheduled issue day remains pending while its local date is open. After that date, a missing vintage is a permanent gap; a present vintage is the audited primary seven-day-ahead forecast of its target day.",
+            "rule": rule,
             "operator_action": _runbook_action(ISSUANCE_RUNBOOK, (0, 1), note=NEVER_BACKFILL) if missing else None}
 
 
@@ -722,6 +725,8 @@ def _validate_diagnostics(doc: dict) -> list[str]:
                 issue_day = date.fromisoformat(entry["issue_date"])
                 if entry.get("status") == "pending" and (issue_day != generated_local_day or not audit.FIRST_RUN_DAY <= issue_day <= audit.LAST_RUN_DAY):
                     out.append("a pending vintage must be today's scheduled local issue day")
+                if entry.get("status") == "pending" and entry.get("run_id") is not None:
+                    out.append("a pending vintage must not name a run_id")
             current = next((e for e in entries if e.get("issue_date") == generated_local_day.isoformat()), None)
             if current and current.get("status") == "missing" and audit.FIRST_RUN_DAY <= generated_local_day <= audit.LAST_RUN_DAY:
                 out.append("the current scheduled issue day cannot be missing before its local date closes")
