@@ -43,3 +43,7 @@ Local prerequisites: full verified NOAA predicted tide event files in `artifacts
 Results will be saved (locally, ignored by Git) in `outputs/sunrise_ridge_ablation/`: `sunrise_ridge_yearly.csv`, `sunrise_ridge_predictions.csv`, `sunrise_ridge_summary.csv`, `sunrise_ridge_manifest.json`.
 
 The prior packaging task is **also preserved**: `python -m chrome_ai.research_model_package` produces a versioned **research-only**, non-operational JSON representation of the independently selected Chinook Ridge model and Coho seasonal baseline (under `outputs/research_model_package/`), using source and robustness hashes; 2027 and future inference remain disabled. The new sunrise experiment **does not modify** this existing research package.
+
+## Follow-up (issue #14)
+
+A pre-registered tide-at-sunrise comparison with controls, uncertainty and multiplicity control, including a fixed-clock tide-phase control and a station sensitivity, is in `docs/TIDE_SUNRISE_RETROSPECTIVE_PLAN.md` and `docs/TIDE_SUNRISE_RETROSPECTIVE_RESULTS.md`. This earlier exploratory note and script are unchanged.
