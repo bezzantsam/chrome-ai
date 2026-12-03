@@ -1,0 +1,1272 @@
+{
+  "approved_for_modeling": false,
+  "approved_for_training": false,
+  "by_feature": [
+    {
+      "audited_wdfw_chinook_research_dates": {
+        "dates": 328,
+        "eligible_as_approved_observations": 0,
+        "eligible_for_retrospective_research": 245,
+        "reason_counts": {
+          "api_reported_no_data": 52,
+          "observed": 245,
+          "qc_excluded": 31
+        }
+      },
+      "by_year": [
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2014
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2015
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2016
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2017
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2018
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2019
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2020
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2021
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2022
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 31,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "observed": 31
+          },
+          "targets": 31,
+          "year": 2023
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 0,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "api_reported_no_data": 31
+          },
+          "targets": 31,
+          "year": 2024
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 0,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "api_reported_no_data": 31
+          },
+          "targets": 31,
+          "year": 2025
+        },
+        {
+          "eligible_as_approved_observations": 0,
+          "eligible_for_retrospective_research": 0,
+          "provisional_eligible_rows": 0,
+          "reason_counts": {
+            "qc_excluded": 31
+          },
+          "targets": 31,
+          "year": 2026
+        }
+      ],
+      "eligible_as_approved_observations": 0,
+      "eligible_for_retrospective_research": 310,
+      "feature_id": "coops:9439040:E1:water_temperature:pacific_complete_hourly_mean:complete_7d_mean",
+      "parameter_code": "water_temperature",
+      "reason_counts": {
+        "api_reported_no_data": 62,
+        "observed": 310,
+        "qc_excluded": 31
+      },
+      "sensor_generation": "E1-DCP1-replacement-2014-05-15",
+      "station": "9439040",
+      "statistic_id": "pacific_complete_hourly_mean",
+      "statistic_name": "mean_of_qc_accepted_hourly_samples_on_a_complete_pacific_day",
+      "targets": 403,
+      "units": "degrees_celsius"
+    }
+  ],
+  "by_station": [
+    {
+      "eligible_as_approved_observations": 0,
+      "eligible_for_retrospective_research": 310,
+      "feature_rows": 403,
+      "reason_counts": {
+        "api_reported_no_data": 62,
+        "observed": 310,
+        "qc_excluded": 31
+      },
+      "station": "9439040"
+    }
+  ],
+  "capture_files": [
+    {
+      "path": "/Users/sambezzant/chrome-ai-worktrees/source-coverage-matrix/artifacts/estuary_temperature/metadata/station_9439040.json",
+      "reused": true,
+      "sha256": "12640be1e4f49b25f60350badcc45964a0100b97a0c72aee65d65bc640530b58",
+      "url": "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9439040.json"
+    },
+    {
+      "path": "/Users/sambezzant/chrome-ai-worktrees/source-coverage-matrix/artifacts/estuary_temperature/metadata/sensors_9439040.json",
+      "reused": true,
+      "sha256": "686f01d7f3d1b47acfbf5eeee72d7a22e3b93924cf5c3d68beefb9bccc395a48",
+      "url": "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9439040/sensors.json"
+    },
+    {
+      "path": "/Users/sambezzant/chrome-ai-worktrees/source-coverage-matrix/artifacts/estuary_temperature/metadata/notices_9439040.json",
+      "reused": true,
+      "sha256": "03543f54359db0c5a9d87752d042333a9879c1b87e95b063c298d2fd66a29c67",
+      "url": "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9439040/notices.json"
+    },
+    {
+      "path": "/Users/sambezzant/chrome-ai-worktrees/source-coverage-matrix/artifacts/estuary_temperature/metadata/disclaimers_9439040.json",
+      "reused": true,
+      "sha256": "a104f68ed7ced534a48931567f6c4b5b4052719e0b7f28ebfee9f64df777ae81",
+      "url": "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9439040/disclaimers.json"
+    },
+    {
+      "path": "/Users/sambezzant/chrome-ai-worktrees/source-coverage-matrix/artifacts/estuary_temperature/metadata/station_9440422.json",
+      "reused": true,
+      "sha256": "dde8057c90c2c2f484f685a842c3e2f1a50f06dfd451fddc96cab8477d925eb2",
+      "url": "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9440422.json"
+    },
+    {
+      "path": "/Users/sambezzant/chrome-ai-worktrees/source-coverage-matrix/artifacts/estuary_temperature/metadata/sensors_9440422.json",
+      "reused": true,
+      "sha256": "5061762a0ad6d1b8960df6515fcab4cafa88777e37fb74606047b5b18d2794de",
+      "url": "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9440422/sensors.json"
+    },
+    {
+      "path": "/Users/sambezzant/chrome-ai-worktrees/source-coverage-matrix/artifacts/estuary_temperature/metadata/watertemp_stations.json",
+      "reused": true,
+      "sha256": "5d4bdeb806eef22dbc1d6af717c080c603728273278384e8d78d80967234e021",
+      "url": "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations.json?type=watertemp"
+    },
+    {
+      "path": "/Users/sambezzant/chrome-ai-worktrees/source-coverage-matrix/artifacts/estuary_temperature/metadata/noaa_70917_DS1.pdf",
+      "reused": true,
+      "sha256": "765d9c93349d79b8876ed06d4d53ef8adfe6f7a6c6ef7f95c45799b41fa49deb",
+      "url": "https://repository.library.noaa.gov/view/noaa/70917/noaa_70917_DS1.pdf"
+    },
+    {
+      "path": "/Users/sambezzant/chrome-ai-worktrees/source-coverage-matrix/artifacts/estuary_temperature/metadata/daily_flagged_water_temperature_data.zip",
+      "reused": true,
+      "sha256": "2dd5299402d3d2b482e68ebed6cf281427b1eeae951f6939eee0b0df9f7b6cb9",
+      "url": "https://raw.githubusercontent.com/NOAA-CO-OPS/coastal-water-temperature/main/NOAA%20Technical%20Report%20NOS%20CO-OPS%20114%202025/daily_flagged_water_temperature_data.zip"
+    },
+    {
+      "path": "/Users/sambezzant/chrome-ai-worktrees/source-coverage-matrix/artifacts/estuary_temperature/hourly/9439040_2014-01-01_2014-06-30_hourly.json",
+      "reused": true,
+      "sha256": "64e8f21f1fcf0d44c48a63a08dd08d79261245d50e7b5e20ab41dd71969834ea",
+      "url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=20140101&end_date=20140630&station=9439040&product=water_temperature&time_zone=gmt&units=metric&interval=h&format=json&application=chrome-ai-estuary-temperature"
+    },
+    {
+      "path": "/Users/sambezzant/chrome-ai-worktrees/source-coverage-matrix/artifacts/estuary_temperature/hourly/9439040_2014-07-01_2014-12-31_hourly.json",
+      "reused": true,
+      "sha256": "492d79f2a6db5b2e3a4915885fbad48d59263bad9be805c2ab03a4132490cfc1",
+      "url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=20140701&end_date=20141231&station=9439040&product=water_temperature&time_zone=gmt&units=metric&interval=h&format=json&application=chrome-ai-estuary-temperature"
+    },
+    {
+      "path": "/Users/sambezzant/chrome-ai-worktrees/source-coverage-matrix/artifacts/estuary_temperature/hourly/9439040_2015-01-01_2015-06-30_hourly.json",
+      "reused": true,
+      "sha256": "81a6f2604c865f75d148b81767a8b3f94feb79a4b1c6e1f20d8e4f7d234abe7a",
+      "url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=20150101&end_date=20150630&station=9439040&product=water_temperature&time_zone=gmt&units=metric&interval=h&format=json&application=chrome-ai-estuary-temperature"
+    },
+    {
+      "path": "/Users/sambezzant/chrome-ai-worktrees/source-coverage-matrix/artifacts/estuary_temperature/hourly/9439040_2015-07-01_2015-12-31_hourly.json",
+      "reused": true,
+      "sha256": "fcd352aa1c1d2b3c6dbe3946c091b20264cd9c3109613494163c47800d7218f1",
+      "url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=20150701&end_date=20151231&station=9439040&product=water_temperature&time_zone=gmt&units=metric&interval=h&format=json&application=chrome-ai-estuary-temperature"
+    },
+    {
+      "path": "/Users/sambezzant/chrome-ai-worktrees/source-coverage-matrix/artifacts/estuary_temperature/hourly/9439040_2016-01-01_2016-06-30_hourly.json",
+      "reused": true,
+      "sha256": "8ea5634b52f52413d21ddcc864d9a6cb061ed5e8c0a8f9547466c6223df22cc5",
+      "url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=20160101&end_date=20160630&station=9439040&product=water_temperature&time_zone=gmt&units=metric&interval=h&format=json&application=chrome-ai-estuary-temperature"
+    },
+    {
+      "path": "/Users/sambezzant/chrome-ai-worktrees/source-coverage-matrix/artifacts/estuary_temperature/hourly/9439040_2016-07-01_2016-12-31_hourly.json",
+      "reused": true,
+      "sha256": "0379d54ace4d688efc17d15b258a96d4381f2de1382aa7e6a9aef96d6314af1a",
+      "url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=20160701&end_date=20161231&station=9439040&product=water_temperature&time_zone=gmt&units=metric&interval=h&format=json&application=chrome-ai-estuary-temperature"
+    },
+    {
+      "path": "/Users/sambezzant/chrome-ai-worktrees/source-coverage-matrix/artifacts/estuary_temperature/hourly/9439040_2017-01-01_2017-06-30_hourly.json",
+      "reused": true,
+      "sha256": "ed27a55b8433b2e7fccdf2cd1e01b6f0db75e718fdebba0187a217b3cd13f547",
+      "url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=20170101&end_date=20170630&station=9439040&product=water_temperature&time_zone=gmt&units=metric&interval=h&format=json&application=chrome-ai-estuary-temperature"
+    },
+    {
+      "path": "/Users/sambezzant/chrome-ai-worktrees/source-coverage-matrix/artifacts/estuary_temperature/hourly/9439040_2017-07-01_2017-12-31_hourly.json",
+      "reused": true,
+      "sha256": "90e8c37a44a398fd56014e928476721a5d6de3d49b83bffdfe27a4f9513c02d0",
+      "url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=20170701&end_date=20171231&station=9439040&product=water_temperature&time_zone=gmt&units=metric&interval=h&format=json&application=chrome-ai-estuary-temperature"
+    },
+    {
+      "path": "/Users/sambezzant/chrome-ai-worktrees/source-coverage-matrix/artifacts/estuary_temperature/hourly/9439040_2018-01-01_2018-06-30_hourly.json",
+      "reused": true,
+      "sha256": "a940c25f43ebae2e571333d946c1bf504550780832b0b6033c9cd9dd3d9e3ef5",
+      "url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=20180101&end_date=20180630&station=9439040&product=water_temperature&time_zone=gmt&units=metric&interval=h&format=json&application=chrome-ai-estuary-temperature"
+    },
+    {
+      "path": "/Users/sambezzant/chrome-ai-worktrees/source-coverage-matrix/artifacts/estuary_temperature/hourly/9439040_2018-07-01_2018-12-31_hourly.json",
+      "reused": true,
+      "sha256": "ab58b253b84ff3121644db9cc7dc11eda1b0c111209dedfb86b9117a32f44bc6",
+      "url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=20180701&end_date=20181231&station=9439040&product=water_temperature&time_zone=gmt&units=metric&interval=h&format=json&application=chrome-ai-estuary-temperature"
+    },
+    {
+      "path": "/Users/sambezzant/chrome-ai-worktrees/source-coverage-matrix/artifacts/estuary_temperature/hourly/9439040_2019-01-01_2019-06-30_hourly.json",
+      "reused": true,
+      "sha256": "cc43b089ad383402e84c009ff94306f9a8607a80068f663478601977054d09f9",
+      "url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=20190101&end_date=20190630&station=9439040&product=water_temperature&time_zone=gmt&units=metric&interval=h&format=json&application=chrome-ai-estuary-temperature"
+    },
+    {
+      "path": "/Users/sambezzant/chrome-ai-worktrees/source-coverage-matrix/artifacts/estuary_temperature/hourly/9439040_2019-07-01_2019-12-31_hourly.json",
+      "reused": true,
+      "sha256": "9eab48e67d8be6f1101ac5340181ae265c96bfe42be3caf459af702f3aedc1f5",
+      "url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=20190701&end_date=20191231&station=9439040&product=water_temperature&time_zone=gmt&units=metric&interval=h&format=json&application=chrome-ai-estuary-temperature"
+    },
+    {
+      "path": "/Users/sambezzant/chrome-ai-worktrees/source-coverage-matrix/artifacts/estuary_temperature/hourly/9439040_2020-01-01_2020-06-30_hourly.json",
+      "reused": true,
+      "sha256": "3182c3dd17ac431fc874ae4f5c7abfc21090e1c7998db751885af25ff2e11fc1",
+      "url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=20200101&end_date=20200630&station=9439040&product=water_temperature&time_zone=gmt&units=metric&interval=h&format=json&application=chrome-ai-estuary-temperature"
+    },
+    {
+      "path": "/Users/sambezzant/chrome-ai-worktrees/source-coverage-matrix/artifacts/estuary_temperature/hourly/9439040_2020-07-01_2020-12-31_hourly.json",
+      "reused": true,
+      "sha256": "cb63461a92ea827b7f9b6713b8632ae4158e39e02db39bb33ef1f36c8d6d2bfa",
+      "url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=20200701&end_date=20201231&station=9439040&product=water_temperature&time_zone=gmt&units=metric&interval=h&format=json&application=chrome-ai-estuary-temperature"
+    },
+    {
+      "path": "/Users/sambezzant/chrome-ai-worktrees/source-coverage-matrix/artifacts/estuary_temperature/hourly/9439040_2021-01-01_2021-06-30_hourly.json",
+      "reused": true,
+      "sha256": "140b2b91bf8665da57d9acc50823e60c2fb7dcd32a6054a1f13484e51f335846",
+      "url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=20210101&end_date=20210630&station=9439040&product=water_temperature&time_zone=gmt&units=metric&interval=h&format=json&application=chrome-ai-estuary-temperature"
+    },
+    {
+      "path": "/Users/sambezzant/chrome-ai-worktrees/source-coverage-matrix/artifacts/estuary_temperature/hourly/9439040_2021-07-01_2021-12-31_hourly.json",
+      "reused": true,
+      "sha256": "cf7fe3758496d010e740c3ad5229075e3769dbdbb978d765a65df67ef03b6fad",
+      "url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=20210701&end_date=20211231&station=9439040&product=water_temperature&time_zone=gmt&units=metric&interval=h&format=json&application=chrome-ai-estuary-temperature"
+    },
+    {
+      "path": "/Users/sambezzant/chrome-ai-worktrees/source-coverage-matrix/artifacts/estuary_temperature/hourly/9439040_2022-01-01_2022-06-30_hourly.json",
+      "reused": true,
+      "sha256": "c0cae8bb5d22976f64d1c11e59c5e6fee6153a126a772cd3bd4144d00f4fd975",
+      "url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=20220101&end_date=20220630&station=9439040&product=water_temperature&time_zone=gmt&units=metric&interval=h&format=json&application=chrome-ai-estuary-temperature"
+    },
+    {
+      "path": "/Users/sambezzant/chrome-ai-worktrees/source-coverage-matrix/artifacts/estuary_temperature/hourly/9439040_2022-07-01_2022-12-31_hourly.json",
+      "reused": true,
+      "sha256": "88ec8be8a275d6e2cf9559f467ac6f566129961bb4d381a454f17b103ea1aa54",
+      "url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=20220701&end_date=20221231&station=9439040&product=water_temperature&time_zone=gmt&units=metric&interval=h&format=json&application=chrome-ai-estuary-temperature"
+    },
+    {
+      "path": "/Users/sambezzant/chrome-ai-worktrees/source-coverage-matrix/artifacts/estuary_temperature/hourly/9439040_2023-01-01_2023-06-30_hourly.json",
+      "reused": true,
+      "sha256": "e8a51e8f977f6e0aaa0c4677309def5cd48fc32e0ef745a2db0ce1286f9c4c33",
+      "url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=20230101&end_date=20230630&station=9439040&product=water_temperature&time_zone=gmt&units=metric&interval=h&format=json&application=chrome-ai-estuary-temperature"
+    },
+    {
+      "path": "/Users/sambezzant/chrome-ai-worktrees/source-coverage-matrix/artifacts/estuary_temperature/hourly/9439040_2023-07-01_2023-12-31_hourly.json",
+      "reused": true,
+      "sha256": "b88f2a5962469bc9e22228bd412f1b444bac7692c6ec455f5d822db691980625",
+      "url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=20230701&end_date=20231231&station=9439040&product=water_temperature&time_zone=gmt&units=metric&interval=h&format=json&application=chrome-ai-estuary-temperature"
+    },
+    {
+      "path": "/Users/sambezzant/chrome-ai-worktrees/source-coverage-matrix/artifacts/estuary_temperature/hourly/9439040_2024-01-01_2024-06-30_hourly.json",
+      "reused": true,
+      "sha256": "500bdf8b7540e3b178fa94711e95e7bd7633578dac4778da5faed9dc45cbfb0f",
+      "url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=20240101&end_date=20240630&station=9439040&product=water_temperature&time_zone=gmt&units=metric&interval=h&format=json&application=chrome-ai-estuary-temperature"
+    },
+    {
+      "path": "/Users/sambezzant/chrome-ai-worktrees/source-coverage-matrix/artifacts/estuary_temperature/hourly/9439040_2024-07-01_2024-12-31_hourly.json",
+      "reused": true,
+      "sha256": "500bdf8b7540e3b178fa94711e95e7bd7633578dac4778da5faed9dc45cbfb0f",
+      "url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=20240701&end_date=20241231&station=9439040&product=water_temperature&time_zone=gmt&units=metric&interval=h&format=json&application=chrome-ai-estuary-temperature"
+    },
+    {
+      "path": "/Users/sambezzant/chrome-ai-worktrees/source-coverage-matrix/artifacts/estuary_temperature/hourly/9439040_2025-01-01_2025-06-30_hourly.json",
+      "reused": true,
+      "sha256": "500bdf8b7540e3b178fa94711e95e7bd7633578dac4778da5faed9dc45cbfb0f",
+      "url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=20250101&end_date=20250630&station=9439040&product=water_temperature&time_zone=gmt&units=metric&interval=h&format=json&application=chrome-ai-estuary-temperature"
+    },
+    {
+      "path": "/Users/sambezzant/chrome-ai-worktrees/source-coverage-matrix/artifacts/estuary_temperature/hourly/9439040_2025-07-01_2025-12-31_hourly.json",
+      "reused": true,
+      "sha256": "500bdf8b7540e3b178fa94711e95e7bd7633578dac4778da5faed9dc45cbfb0f",
+      "url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=20250701&end_date=20251231&station=9439040&product=water_temperature&time_zone=gmt&units=metric&interval=h&format=json&application=chrome-ai-estuary-temperature"
+    },
+    {
+      "path": "/Users/sambezzant/chrome-ai-worktrees/source-coverage-matrix/artifacts/estuary_temperature/hourly/9439040_2026-01-01_2026-06-30_hourly.json",
+      "reused": true,
+      "sha256": "500bdf8b7540e3b178fa94711e95e7bd7633578dac4778da5faed9dc45cbfb0f",
+      "url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=20260101&end_date=20260630&station=9439040&product=water_temperature&time_zone=gmt&units=metric&interval=h&format=json&application=chrome-ai-estuary-temperature"
+    },
+    {
+      "path": "/Users/sambezzant/chrome-ai-worktrees/source-coverage-matrix/artifacts/estuary_temperature/hourly/9439040_2026-07-01_2026-11-15_hourly.json",
+      "reused": true,
+      "sha256": "c8be8ce8279546af02e40d0d8879fb43cccb353bc263c9711d8cbc47b8d0c3a1",
+      "url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=20260701&end_date=20261115&station=9439040&product=water_temperature&time_zone=gmt&units=metric&interval=h&format=json&application=chrome-ai-estuary-temperature"
+    }
+  ],
+  "capture_notes": {
+    "api_no_data_is_not_proof_observations_never_existed": true,
+    "files": [
+      {
+        "http_status": 200,
+        "retrieved_utc": "2026-11-15T19:10:39.336646+00:00",
+        "samples": 4344,
+        "source_sha256": "64e8f21f1fcf0d44c48a63a08dd08d79261245d50e7b5e20ab41dd71969834ea",
+        "source_url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=20140101&end_date=20140630&station=9439040&product=water_temperature&time_zone=gmt&units=metric&interval=h&format=json&application=chrome-ai-estuary-temperature"
+      },
+      {
+        "http_status": 200,
+        "retrieved_utc": "2026-11-15T19:10:39.336646+00:00",
+        "samples": 4416,
+        "source_sha256": "492d79f2a6db5b2e3a4915885fbad48d59263bad9be805c2ab03a4132490cfc1",
+        "source_url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=20140701&end_date=20141231&station=9439040&product=water_temperature&time_zone=gmt&units=metric&interval=h&format=json&application=chrome-ai-estuary-temperature"
+      },
+      {
+        "http_status": 200,
+        "retrieved_utc": "2026-11-15T19:10:39.336646+00:00",
+        "samples": 4344,
+        "source_sha256": "81a6f2604c865f75d148b81767a8b3f94feb79a4b1c6e1f20d8e4f7d234abe7a",
+        "source_url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=20150101&end_date=20150630&station=9439040&product=water_temperature&time_zone=gmt&units=metric&interval=h&format=json&application=chrome-ai-estuary-temperature"
+      },
+      {
+        "http_status": 200,
+        "retrieved_utc": "2026-11-15T19:10:39.336646+00:00",
+        "samples": 4416,
+        "source_sha256": "fcd352aa1c1d2b3c6dbe3946c091b20264cd9c3109613494163c47800d7218f1",
+        "source_url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=20150701&end_date=20151231&station=9439040&product=water_temperature&time_zone=gmt&units=metric&interval=h&format=json&application=chrome-ai-estuary-temperature"
+      },
+      {
+        "http_status": 200,
+        "retrieved_utc": "2026-11-15T19:10:39.336646+00:00",
+        "samples": 4368,
+        "source_sha256": "8ea5634b52f52413d21ddcc864d9a6cb061ed5e8c0a8f9547466c6223df22cc5",
+        "source_url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=20160101&end_date=20160630&station=9439040&product=water_temperature&time_zone=gmt&units=metric&interval=h&format=json&application=chrome-ai-estuary-temperature"
+      },
+      {
+        "http_status": 200,
+        "retrieved_utc": "2026-11-15T19:10:39.336646+00:00",
+        "samples": 4416,
+        "source_sha256": "0379d54ace4d688efc17d15b258a96d4381f2de1382aa7e6a9aef96d6314af1a",
+        "source_url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=20160701&end_date=20161231&station=9439040&product=water_temperature&time_zone=gmt&units=metric&interval=h&format=json&application=chrome-ai-estuary-temperature"
+      },
+      {
+        "http_status": 200,
+        "retrieved_utc": "2026-11-15T19:10:39.336646+00:00",
+        "samples": 4344,
+        "source_sha256": "ed27a55b8433b2e7fccdf2cd1e01b6f0db75e718fdebba0187a217b3cd13f547",
+        "source_url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=20170101&end_date=20170630&station=9439040&product=water_temperature&time_zone=gmt&units=metric&interval=h&format=json&application=chrome-ai-estuary-temperature"
+      },
+      {
+        "http_status": 200,
+        "retrieved_utc": "2026-11-15T19:10:39.336646+00:00",
+        "samples": 3776,
+        "source_sha256": "90e8c37a44a398fd56014e928476721a5d6de3d49b83bffdfe27a4f9513c02d0",
+        "source_url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=20170701&end_date=20171231&station=9439040&product=water_temperature&time_zone=gmt&units=metric&interval=h&format=json&application=chrome-ai-estuary-temperature"
+      },
+      {
+        "http_status": 200,
+        "retrieved_utc": "2026-11-15T19:10:39.336646+00:00",
+        "samples": 4343,
+        "source_sha256": "a940c25f43ebae2e571333d946c1bf504550780832b0b6033c9cd9dd3d9e3ef5",
+        "source_url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=20180101&end_date=20180630&station=9439040&product=water_temperature&time_zone=gmt&units=metric&interval=h&format=json&application=chrome-ai-estuary-temperature"
+      },
+      {
+        "http_status": 200,
+        "retrieved_utc": "2026-11-15T19:10:39.336646+00:00",
+        "samples": 4416,
+        "source_sha256": "ab58b253b84ff3121644db9cc7dc11eda1b0c111209dedfb86b9117a32f44bc6",
+        "source_url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=20180701&end_date=20181231&station=9439040&product=water_temperature&time_zone=gmt&units=metric&interval=h&format=json&application=chrome-ai-estuary-temperature"
+      },
+      {
+        "http_status": 200,
+        "retrieved_utc": "2026-11-15T19:10:39.336646+00:00",
+        "samples": 4344,
+        "source_sha256": "cc43b089ad383402e84c009ff94306f9a8607a80068f663478601977054d09f9",
+        "source_url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=20190101&end_date=20190630&station=9439040&product=water_temperature&time_zone=gmt&units=metric&interval=h&format=json&application=chrome-ai-estuary-temperature"
+      },
+      {
+        "http_status": 200,
+        "retrieved_utc": "2026-11-15T19:10:39.336646+00:00",
+        "samples": 4416,
+        "source_sha256": "9eab48e67d8be6f1101ac5340181ae265c96bfe42be3caf459af702f3aedc1f5",
+        "source_url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=20190701&end_date=20191231&station=9439040&product=water_temperature&time_zone=gmt&units=metric&interval=h&format=json&application=chrome-ai-estuary-temperature"
+      },
+      {
+        "http_status": 200,
+        "retrieved_utc": "2026-11-15T19:10:39.336646+00:00",
+        "samples": 4368,
+        "source_sha256": "3182c3dd17ac431fc874ae4f5c7abfc21090e1c7998db751885af25ff2e11fc1",
+        "source_url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=20200101&end_date=20200630&station=9439040&product=water_temperature&time_zone=gmt&units=metric&interval=h&format=json&application=chrome-ai-estuary-temperature"
+      },
+      {
+        "http_status": 200,
+        "retrieved_utc": "2026-11-15T19:10:39.336646+00:00",
+        "samples": 4416,
+        "source_sha256": "cb63461a92ea827b7f9b6713b8632ae4158e39e02db39bb33ef1f36c8d6d2bfa",
+        "source_url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=20200701&end_date=20201231&station=9439040&product=water_temperature&time_zone=gmt&units=metric&interval=h&format=json&application=chrome-ai-estuary-temperature"
+      },
+      {
+        "http_status": 200,
+        "retrieved_utc": "2026-11-15T19:10:39.336646+00:00",
+        "samples": 4344,
+        "source_sha256": "140b2b91bf8665da57d9acc50823e60c2fb7dcd32a6054a1f13484e51f335846",
+        "source_url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=20210101&end_date=20210630&station=9439040&product=water_temperature&time_zone=gmt&units=metric&interval=h&format=json&application=chrome-ai-estuary-temperature"
+      },
+      {
+        "http_status": 200,
+        "retrieved_utc": "2026-11-15T19:10:39.336646+00:00",
+        "samples": 4416,
+        "source_sha256": "cf7fe3758496d010e740c3ad5229075e3769dbdbb978d765a65df67ef03b6fad",
+        "source_url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=20210701&end_date=20211231&station=9439040&product=water_temperature&time_zone=gmt&units=metric&interval=h&format=json&application=chrome-ai-estuary-temperature"
+      },
+      {
+        "http_status": 200,
+        "retrieved_utc": "2026-11-15T19:10:39.336646+00:00",
+        "samples": 4344,
+        "source_sha256": "c0cae8bb5d22976f64d1c11e59c5e6fee6153a126a772cd3bd4144d00f4fd975",
+        "source_url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=20220101&end_date=20220630&station=9439040&product=water_temperature&time_zone=gmt&units=metric&interval=h&format=json&application=chrome-ai-estuary-temperature"
+      },
+      {
+        "http_status": 200,
+        "retrieved_utc": "2026-11-15T19:10:39.336646+00:00",
+        "samples": 4416,
+        "source_sha256": "88ec8be8a275d6e2cf9559f467ac6f566129961bb4d381a454f17b103ea1aa54",
+        "source_url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=20220701&end_date=20221231&station=9439040&product=water_temperature&time_zone=gmt&units=metric&interval=h&format=json&application=chrome-ai-estuary-temperature"
+      },
+      {
+        "http_status": 200,
+        "retrieved_utc": "2026-11-15T19:10:39.336646+00:00",
+        "samples": 4344,
+        "source_sha256": "e8a51e8f977f6e0aaa0c4677309def5cd48fc32e0ef745a2db0ce1286f9c4c33",
+        "source_url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=20230101&end_date=20230630&station=9439040&product=water_temperature&time_zone=gmt&units=metric&interval=h&format=json&application=chrome-ai-estuary-temperature"
+      },
+      {
+        "http_status": 200,
+        "retrieved_utc": "2026-11-15T19:10:39.336646+00:00",
+        "samples": 2445,
+        "source_sha256": "b88f2a5962469bc9e22228bd412f1b444bac7692c6ec455f5d822db691980625",
+        "source_url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=20230701&end_date=20231231&station=9439040&product=water_temperature&time_zone=gmt&units=metric&interval=h&format=json&application=chrome-ai-estuary-temperature"
+      },
+      {
+        "api_message": "No data was found. This product may not be offered at this station at the requested time.",
+        "http_status": 200,
+        "retrieved_utc": "2026-11-15T19:10:39.336646+00:00",
+        "samples": 0,
+        "source_sha256": "500bdf8b7540e3b178fa94711e95e7bd7633578dac4778da5faed9dc45cbfb0f",
+        "source_url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=20240101&end_date=20240630&station=9439040&product=water_temperature&time_zone=gmt&units=metric&interval=h&format=json&application=chrome-ai-estuary-temperature"
+      },
+      {
+        "api_message": "No data was found. This product may not be offered at this station at the requested time.",
+        "http_status": 200,
+        "retrieved_utc": "2026-11-15T19:10:39.336646+00:00",
+        "samples": 0,
+        "source_sha256": "500bdf8b7540e3b178fa94711e95e7bd7633578dac4778da5faed9dc45cbfb0f",
+        "source_url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=20240701&end_date=20241231&station=9439040&product=water_temperature&time_zone=gmt&units=metric&interval=h&format=json&application=chrome-ai-estuary-temperature"
+      },
+      {
+        "api_message": "No data was found. This product may not be offered at this station at the requested time.",
+        "http_status": 200,
+        "retrieved_utc": "2026-11-15T19:10:39.336646+00:00",
+        "samples": 0,
+        "source_sha256": "500bdf8b7540e3b178fa94711e95e7bd7633578dac4778da5faed9dc45cbfb0f",
+        "source_url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=20250101&end_date=20250630&station=9439040&product=water_temperature&time_zone=gmt&units=metric&interval=h&format=json&application=chrome-ai-estuary-temperature"
+      },
+      {
+        "api_message": "No data was found. This product may not be offered at this station at the requested time.",
+        "http_status": 200,
+        "retrieved_utc": "2026-11-15T19:10:39.336646+00:00",
+        "samples": 0,
+        "source_sha256": "500bdf8b7540e3b178fa94711e95e7bd7633578dac4778da5faed9dc45cbfb0f",
+        "source_url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=20250701&end_date=20251231&station=9439040&product=water_temperature&time_zone=gmt&units=metric&interval=h&format=json&application=chrome-ai-estuary-temperature"
+      },
+      {
+        "api_message": "No data was found. This product may not be offered at this station at the requested time.",
+        "http_status": 200,
+        "retrieved_utc": "2026-11-15T19:10:39.336646+00:00",
+        "samples": 0,
+        "source_sha256": "500bdf8b7540e3b178fa94711e95e7bd7633578dac4778da5faed9dc45cbfb0f",
+        "source_url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=20260101&end_date=20260630&station=9439040&product=water_temperature&time_zone=gmt&units=metric&interval=h&format=json&application=chrome-ai-estuary-temperature"
+      },
+      {
+        "http_status": 200,
+        "retrieved_utc": "2026-11-15T19:10:39.336646+00:00",
+        "samples": 2398,
+        "source_sha256": "c8be8ce8279546af02e40d0d8879fb43cccb353bc263c9711d8cbc47b8d0c3a1",
+        "source_url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=20260701&end_date=20261115&station=9439040&product=water_temperature&time_zone=gmt&units=metric&interval=h&format=json&application=chrome-ai-estuary-temperature"
+      }
+    ],
+    "manual_runs": [
+      [
+        "2007-11-01",
+        "2014-05-14",
+        "documented_sensor_drift"
+      ],
+      [
+        "2017-01-10",
+        "2017-02-08",
+        "documented_manual_qc_rejection"
+      ],
+      [
+        "2017-12-01",
+        "2017-12-02",
+        "documented_manual_qc_rejection"
+      ]
+    ],
+    "no_data_spans": [
+      {
+        "end": "2024-06-30",
+        "filename": "9439040_2024-01-01_2024-06-30_hourly.json",
+        "message": "No data was found. This product may not be offered at this station at the requested time.",
+        "retrieved_utc": "2026-11-15T19:10:39.336646+00:00",
+        "sha256": "500bdf8b7540e3b178fa94711e95e7bd7633578dac4778da5faed9dc45cbfb0f",
+        "start": "2024-01-01",
+        "url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=20240101&end_date=20240630&station=9439040&product=water_temperature&time_zone=gmt&units=metric&interval=h&format=json&application=chrome-ai-estuary-temperature"
+      },
+      {
+        "end": "2024-12-31",
+        "filename": "9439040_2024-07-01_2024-12-31_hourly.json",
+        "message": "No data was found. This product may not be offered at this station at the requested time.",
+        "retrieved_utc": "2026-11-15T19:10:39.336646+00:00",
+        "sha256": "500bdf8b7540e3b178fa94711e95e7bd7633578dac4778da5faed9dc45cbfb0f",
+        "start": "2024-07-01",
+        "url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=20240701&end_date=20241231&station=9439040&product=water_temperature&time_zone=gmt&units=metric&interval=h&format=json&application=chrome-ai-estuary-temperature"
+      },
+      {
+        "end": "2025-06-30",
+        "filename": "9439040_2025-01-01_2025-06-30_hourly.json",
+        "message": "No data was found. This product may not be offered at this station at the requested time.",
+        "retrieved_utc": "2026-11-15T19:10:39.336646+00:00",
+        "sha256": "500bdf8b7540e3b178fa94711e95e7bd7633578dac4778da5faed9dc45cbfb0f",
+        "start": "2025-01-01",
+        "url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=20250101&end_date=20250630&station=9439040&product=water_temperature&time_zone=gmt&units=metric&interval=h&format=json&application=chrome-ai-estuary-temperature"
+      },
+      {
+        "end": "2025-12-31",
+        "filename": "9439040_2025-07-01_2025-12-31_hourly.json",
+        "message": "No data was found. This product may not be offered at this station at the requested time.",
+        "retrieved_utc": "2026-11-15T19:10:39.336646+00:00",
+        "sha256": "500bdf8b7540e3b178fa94711e95e7bd7633578dac4778da5faed9dc45cbfb0f",
+        "start": "2025-07-01",
+        "url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=20250701&end_date=20251231&station=9439040&product=water_temperature&time_zone=gmt&units=metric&interval=h&format=json&application=chrome-ai-estuary-temperature"
+      },
+      {
+        "end": "2026-06-30",
+        "filename": "9439040_2026-01-01_2026-06-30_hourly.json",
+        "message": "No data was found. This product may not be offered at this station at the requested time.",
+        "retrieved_utc": "2026-11-15T19:10:39.336646+00:00",
+        "sha256": "500bdf8b7540e3b178fa94711e95e7bd7633578dac4778da5faed9dc45cbfb0f",
+        "start": "2026-01-01",
+        "url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=20260101&end_date=20260630&station=9439040&product=water_temperature&time_zone=gmt&units=metric&interval=h&format=json&application=chrome-ai-estuary-temperature"
+      }
+    ],
+    "probes": [
+      {
+        "api_message": "No data was found. This product may not be offered at this station at the requested time.",
+        "end": "2023-10-20",
+        "filename": "9439040_2023-10-11_2023-10-20_h.json",
+        "http_status": 200,
+        "interval": "h",
+        "no_data_message_does_not_delete_stored_samples": true,
+        "overlaps_stored_hourly_samples": false,
+        "purpose": "days_after_the_last_2023_hourly_sample",
+        "retrieved_utc": "2026-11-15T19:27:16.527257+00:00",
+        "row_count": 0,
+        "sha256": "500bdf8b7540e3b178fa94711e95e7bd7633578dac4778da5faed9dc45cbfb0f",
+        "start": "2023-10-11",
+        "url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=20231011&end_date=20231020&station=9439040&product=water_temperature&time_zone=gmt&units=metric&interval=h&format=json&application=chrome-ai-estuary-temperature",
+        "used_as_feature_values": false
+      },
+      {
+        "api_message": "No data was found. This product may not be offered at this station at the requested time.",
+        "end": "2024-08-07",
+        "filename": "9439040_2024-08-01_2024-08-07_6.json",
+        "http_status": 200,
+        "interval": "6",
+        "no_data_message_does_not_delete_stored_samples": true,
+        "overlaps_stored_hourly_samples": false,
+        "purpose": "six_minute_august_2024_week_not_a_feature",
+        "retrieved_utc": "2026-11-15T19:27:16.527257+00:00",
+        "row_count": 0,
+        "sha256": "500bdf8b7540e3b178fa94711e95e7bd7633578dac4778da5faed9dc45cbfb0f",
+        "start": "2024-08-01",
+        "url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=20240801&end_date=20240807&station=9439040&product=water_temperature&time_zone=gmt&units=metric&interval=6&format=json&application=chrome-ai-estuary-temperature",
+        "used_as_feature_values": false
+      },
+      {
+        "api_message": "No data was found. This product may not be offered at this station at the requested time.",
+        "end": "2024-08-31",
+        "filename": "9439040_2024-08-01_2024-08-31_h.json",
+        "http_status": 200,
+        "interval": "h",
+        "no_data_message_does_not_delete_stored_samples": true,
+        "overlaps_stored_hourly_samples": false,
+        "purpose": "august_2024_feature_month",
+        "retrieved_utc": "2026-11-15T19:27:16.527257+00:00",
+        "row_count": 0,
+        "sha256": "500bdf8b7540e3b178fa94711e95e7bd7633578dac4778da5faed9dc45cbfb0f",
+        "start": "2024-08-01",
+        "url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=20240801&end_date=20240831&station=9439040&product=water_temperature&time_zone=gmt&units=metric&interval=h&format=json&application=chrome-ai-estuary-temperature",
+        "used_as_feature_values": false
+      },
+      {
+        "api_message": "No data was found. This product may not be offered at this station at the requested time.",
+        "end": "2025-08-07",
+        "filename": "9439040_2025-08-01_2025-08-07_h.json",
+        "http_status": 200,
+        "interval": "h",
+        "no_data_message_does_not_delete_stored_samples": true,
+        "overlaps_stored_hourly_samples": false,
+        "purpose": "august_2025_feature_week",
+        "retrieved_utc": "2026-11-15T19:27:16.527257+00:00",
+        "row_count": 0,
+        "sha256": "500bdf8b7540e3b178fa94711e95e7bd7633578dac4778da5faed9dc45cbfb0f",
+        "start": "2025-08-01",
+        "url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=20250801&end_date=20250807&station=9439040&product=water_temperature&time_zone=gmt&units=metric&interval=h&format=json&application=chrome-ai-estuary-temperature",
+        "used_as_feature_values": false
+      },
+      {
+        "api_message": "No data was found. This product may not be offered at this station at the requested time.",
+        "end": "2026-06-30",
+        "filename": "9439040_2026-06-01_2026-06-30_h.json",
+        "http_status": 200,
+        "interval": "h",
+        "no_data_message_does_not_delete_stored_samples": true,
+        "overlaps_stored_hourly_samples": false,
+        "purpose": "month_before_2026_rows_resume",
+        "retrieved_utc": "2026-11-15T19:27:16.527257+00:00",
+        "row_count": 0,
+        "sha256": "500bdf8b7540e3b178fa94711e95e7bd7633578dac4778da5faed9dc45cbfb0f",
+        "start": "2026-06-01",
+        "url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=20260601&end_date=20260630&station=9439040&product=water_temperature&time_zone=gmt&units=metric&interval=h&format=json&application=chrome-ai-estuary-temperature",
+        "used_as_feature_values": false
+      },
+      {
+        "api_message": "No data was found. This product may not be offered at this station at the requested time.",
+        "end": "2026-07-02",
+        "filename": "9439040_2026-06-30_2026-07-02_h.json",
+        "http_status": 200,
+        "interval": "h",
+        "no_data_message_does_not_delete_stored_samples": true,
+        "overlaps_stored_hourly_samples": true,
+        "purpose": "short_request_overlapping_the_2026_resume",
+        "retrieved_utc": "2026-11-15T19:27:16.527257+00:00",
+        "row_count": 0,
+        "sha256": "500bdf8b7540e3b178fa94711e95e7bd7633578dac4778da5faed9dc45cbfb0f",
+        "start": "2026-06-30",
+        "url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=20260630&end_date=20260702&station=9439040&product=water_temperature&time_zone=gmt&units=metric&interval=h&format=json&application=chrome-ai-estuary-temperature",
+        "used_as_feature_values": false
+      },
+      {
+        "api_message": "No data was found. This product may not be offered at this station at the requested time.",
+        "end": "2026-07-03",
+        "filename": "9439040_2026-07-01_2026-07-03_h.json",
+        "http_status": 200,
+        "interval": "h",
+        "no_data_message_does_not_delete_stored_samples": true,
+        "overlaps_stored_hourly_samples": true,
+        "purpose": "short_request_inside_the_stored_half_year",
+        "retrieved_utc": "2026-11-15T19:27:16.527257+00:00",
+        "row_count": 0,
+        "sha256": "500bdf8b7540e3b178fa94711e95e7bd7633578dac4778da5faed9dc45cbfb0f",
+        "start": "2026-07-01",
+        "url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=20260701&end_date=20260703&station=9439040&product=water_temperature&time_zone=gmt&units=metric&interval=h&format=json&application=chrome-ai-estuary-temperature",
+        "used_as_feature_values": false
+      }
+    ],
+    "qc_daily_means_used_as_feature_values": false,
+    "qc_sha256": "74aae7df7e5ca9f6eaea67a870811f319da22cade3a97f19d837f02fe68e8c54",
+    "six_minute_observations_used_as_feature_values": false
+  },
+  "catch_correlation_used": false,
+  "coverage_by_year": [
+    {
+      "approved_observations": 0,
+      "august_dates": 31,
+      "august_reason_counts": {
+        "observed": 31
+      },
+      "eligible_august_dates": 31,
+      "eligible_research_labels": 28,
+      "research_labels": 28,
+      "research_reason_counts": {
+        "observed": 28
+      },
+      "year": 2014
+    },
+    {
+      "approved_observations": 0,
+      "august_dates": 31,
+      "august_reason_counts": {
+        "observed": 31
+      },
+      "eligible_august_dates": 31,
+      "eligible_research_labels": 25,
+      "research_labels": 25,
+      "research_reason_counts": {
+        "observed": 25
+      },
+      "year": 2015
+    },
+    {
+      "approved_observations": 0,
+      "august_dates": 31,
+      "august_reason_counts": {
+        "observed": 31
+      },
+      "eligible_august_dates": 31,
+      "eligible_research_labels": 29,
+      "research_labels": 29,
+      "research_reason_counts": {
+        "observed": 29
+      },
+      "year": 2016
+    },
+    {
+      "approved_observations": 0,
+      "august_dates": 31,
+      "august_reason_counts": {
+        "observed": 31
+      },
+      "eligible_august_dates": 31,
+      "eligible_research_labels": 24,
+      "research_labels": 24,
+      "research_reason_counts": {
+        "observed": 24
+      },
+      "year": 2017
+    },
+    {
+      "approved_observations": 0,
+      "august_dates": 31,
+      "august_reason_counts": {
+        "observed": 31
+      },
+      "eligible_august_dates": 31,
+      "eligible_research_labels": 27,
+      "research_labels": 27,
+      "research_reason_counts": {
+        "observed": 27
+      },
+      "year": 2018
+    },
+    {
+      "approved_observations": 0,
+      "august_dates": 31,
+      "august_reason_counts": {
+        "observed": 31
+      },
+      "eligible_august_dates": 31,
+      "eligible_research_labels": 24,
+      "research_labels": 24,
+      "research_reason_counts": {
+        "observed": 24
+      },
+      "year": 2019
+    },
+    {
+      "approved_observations": 0,
+      "august_dates": 31,
+      "august_reason_counts": {
+        "observed": 31
+      },
+      "eligible_august_dates": 31,
+      "eligible_research_labels": 13,
+      "research_labels": 13,
+      "research_reason_counts": {
+        "observed": 13
+      },
+      "year": 2020
+    },
+    {
+      "approved_observations": 0,
+      "august_dates": 31,
+      "august_reason_counts": {
+        "observed": 31
+      },
+      "eligible_august_dates": 31,
+      "eligible_research_labels": 23,
+      "research_labels": 23,
+      "research_reason_counts": {
+        "observed": 23
+      },
+      "year": 2021
+    },
+    {
+      "approved_observations": 0,
+      "august_dates": 31,
+      "august_reason_counts": {
+        "observed": 31
+      },
+      "eligible_august_dates": 31,
+      "eligible_research_labels": 28,
+      "research_labels": 28,
+      "research_reason_counts": {
+        "observed": 28
+      },
+      "year": 2022
+    },
+    {
+      "approved_observations": 0,
+      "august_dates": 31,
+      "august_reason_counts": {
+        "observed": 31
+      },
+      "eligible_august_dates": 31,
+      "eligible_research_labels": 24,
+      "research_labels": 24,
+      "research_reason_counts": {
+        "observed": 24
+      },
+      "year": 2023
+    },
+    {
+      "approved_observations": 0,
+      "august_dates": 31,
+      "august_reason_counts": {
+        "api_reported_no_data": 31
+      },
+      "eligible_august_dates": 0,
+      "eligible_research_labels": 0,
+      "research_labels": 24,
+      "research_reason_counts": {
+        "api_reported_no_data": 24
+      },
+      "year": 2024
+    },
+    {
+      "approved_observations": 0,
+      "august_dates": 31,
+      "august_reason_counts": {
+        "api_reported_no_data": 31
+      },
+      "eligible_august_dates": 0,
+      "eligible_research_labels": 0,
+      "research_labels": 28,
+      "research_reason_counts": {
+        "api_reported_no_data": 28
+      },
+      "year": 2025
+    },
+    {
+      "approved_observations": 0,
+      "august_dates": 31,
+      "august_reason_counts": {
+        "qc_excluded": 31
+      },
+      "eligible_august_dates": 0,
+      "eligible_research_labels": 0,
+      "research_labels": 31,
+      "research_reason_counts": {
+        "qc_excluded": 31
+      },
+      "year": 2026
+    }
+  ],
+  "coverage_improvement": {
+    "does_not_fill_feature": "usgs:USGS-14246900:00010:00003:complete_7d_mean",
+    "eligible_as_approved_observations": 0,
+    "estuary_august_dates": 403,
+    "estuary_eligible_august_dates": 310,
+    "estuary_eligible_research_labels": 245,
+    "estuary_research_labels": 328,
+    "feature_id": "coops:9439040:E1:water_temperature:pacific_complete_hourly_mean:complete_7d_mean",
+    "longview_observations_downloaded": false,
+    "new_measurement": "estuary_water_temperature",
+    "stations_spliced": false,
+    "usgs_daily_mean_river_temperature_eligible": 0
+  },
+  "daily_reason_counts": "api_reported_no_data=911;dissemination_disabled=39;documented_manual_qc_rejection=32;documented_sensor_drift=134;incomplete_day=15;internal_gap=108;observed=3377;qc_excluded=86",
+  "daily_rows": 4702,
+  "daily_sha256": "010e2b88791c10cc1e754fa48087ebd5f954f20d381c10385d5cb5b810d5058e",
+  "downloads": "coops_hourly_water_temperature_and_metadata",
+  "feature_rows": 403,
+  "forecast_time_availability_verified": false,
+  "frozen": {
+    "frozen_ridge_expected_sha256": "7450d0115e4e2209c30e288045fc78ff766644e89b33cde048b211a97f077cdd",
+    "frozen_ridge_sha256": "7450d0115e4e2209c30e288045fc78ff766644e89b33cde048b211a97f077cdd",
+    "frozen_ridge_unchanged": true,
+    "mismatches": [],
+    "missing_after": [],
+    "pinned_archive_unchanged": true,
+    "pinned_file_count": 111,
+    "preserved_eligibility_report_unchanged": true,
+    "preserved_feature_table_unchanged": true,
+    "protected_files_unchanged": true,
+    "recovery_capture_unchanged": true
+  },
+  "future_requests": "none",
+  "horizon_pacific_calendar_days": 7,
+  "http_404_is_not_proof_observations_never_existed": true,
+  "measurement": "estuary_water_temperature",
+  "min_complete_pacific_hours": 18,
+  "model_fit": "none",
+  "odfw_encounter_cpue_excluded": true,
+  "operational_asof_backtest": false,
+  "outputs": {
+    "daily": {
+      "action": "created",
+      "bytes": 2385827,
+      "path": "/Users/sambezzant/chrome-ai-worktrees/source-coverage-matrix/research_results/estuary_temperature_daily.csv",
+      "sha256": "010e2b88791c10cc1e754fa48087ebd5f954f20d381c10385d5cb5b810d5058e"
+    },
+    "schema": {
+      "action": "created",
+      "bytes": 3608,
+      "path": "/Users/sambezzant/chrome-ai-worktrees/source-coverage-matrix/research_results/estuary_temperature_schema.json",
+      "sha256": "bf6169914fb253e294637479e4403d5d61f9830b2e2cdf85cd1ba8ed632adf8f"
+    },
+    "selection": {
+      "action": "created",
+      "bytes": 3975,
+      "path": "/Users/sambezzant/chrome-ai-worktrees/source-coverage-matrix/research_results/estuary_temperature_source_selection.json",
+      "sha256": "79c5bc3c7652fe8763c695285935ffd41f1f9c0acaf5dcec890a8efde2a8816e"
+    },
+    "table": {
+      "action": "created",
+      "bytes": 474252,
+      "path": "/Users/sambezzant/chrome-ai-worktrees/source-coverage-matrix/research_results/estuary_temperature_feature_table.csv",
+      "sha256": "2b4d2e676a9d23d622557e75535de6536e43ad98efc8440f69080e58af77e285"
+    }
+  },
+  "preserved_environment_feature_table_sha256": "0e235610a1450257d889a2d1d36ae786a38f9ddea52d1f4524cdb9d685bc4821",
+  "publication_vintage": "unproven_historical_vintage",
+  "reproduction_command": "/Users/sambezzant/chrome-ai/.venv/bin/python -m chrome_ai.estuary_temperature --output-dir /Users/sambezzant/chrome-ai-worktrees/source-coverage-matrix/artifacts/estuary_temperature --model-views-dir /Users/sambezzant/chrome-ai/artifacts/model_views --quality-dir /Users/sambezzant/chrome-ai/artifacts/quality_audit --historical-dir /Users/sambezzant/chrome-ai/artifacts/historical --ridge /Users/sambezzant/chrome-ai/artifacts/shadow_models/chinook_ridge_2027_v1.json --protect /Users/sambezzant/chrome-ai/outputs/prospective_shadow/2027/20261111T083414941082Z-7450d011-fecdac1d/issuance_manifest.json --protect /Users/sambezzant/chrome-ai/outputs/prospective_shadow/2027/20261111T083414941082Z-7450d011-fecdac1d/issued_shadow_predictions.jsonl --protect /Users/sambezzant/chrome-ai/outputs/prospective_shadow/2027/20261111T083414941082Z-7450d011-fecdac1d/noaa_issued_predicted_tides.csv --preserved-table /Users/sambezzant/chrome-ai-worktrees/source-coverage-matrix/research_results/environment_feature_table.csv --preserved-report /Users/sambezzant/chrome-ai-worktrees/source-coverage-matrix/research_results/environment_feature_eligibility.json --archive-dir /Users/sambezzant/chrome-ai/artifacts/environment --recovery-dir /Users/sambezzant/chrome-ai-worktrees/source-coverage-matrix/artifacts/environment_recovery --daily /Users/sambezzant/chrome-ai-worktrees/source-coverage-matrix/research_results/estuary_temperature_daily.csv --table /Users/sambezzant/chrome-ai-worktrees/source-coverage-matrix/research_results/estuary_temperature_feature_table.csv --schema /Users/sambezzant/chrome-ai-worktrees/source-coverage-matrix/research_results/estuary_temperature_schema.json --report /Users/sambezzant/chrome-ai-worktrees/source-coverage-matrix/research_results/estuary_temperature_eligibility.json --selection /Users/sambezzant/chrome-ai-worktrees/source-coverage-matrix/research_results/estuary_temperature_source_selection.json --min-interval 1.0",
+  "role": "retrospective_estuary_temperature_eligibility",
+  "schema": {
+    "api_no_data_message_is_not_proof_observations_never_existed": true,
+    "approved_for_modeling": false,
+    "approved_for_training": false,
+    "columns": [
+      "target_date",
+      "target_year",
+      "issue_cutoff_date",
+      "window_start",
+      "window_end",
+      "window_day_count",
+      "complete_day_count",
+      "feature_id",
+      "station",
+      "sensor_generation",
+      "parameter_code",
+      "parameter_name",
+      "statistic_id",
+      "statistic_name",
+      "units",
+      "timezone",
+      "time_basis",
+      "measurement_method",
+      "window_aggregation",
+      "value",
+      "reason_code",
+      "reason_detail",
+      "quality_flag",
+      "day_reason_counts",
+      "absence_interpretation",
+      "eligible_for_retrospective_research",
+      "eligible_as_approved_observations",
+      "publication_vintage",
+      "forecast_time_availability_verified",
+      "approved_for_training",
+      "approved_for_modeling",
+      "operational_asof_backtest",
+      "observation_dates",
+      "source_sha256",
+      "source_url",
+      "retrieved_utc_min",
+      "retrieved_utc_max",
+      "last_modified_min",
+      "last_modified_max",
+      "source_class",
+      "wdfw_chinook_retained_cpue",
+      "wdfw_august_reason",
+      "wdfw_label_in_research_rows",
+      "table_version"
+    ],
+    "completeness_rule": "A Pacific-local day is complete when QC-accepted hourly samples cover at least 18 distinct America/Los_Angeles clock hours and at least 17 hours from the first accepted sample to the last. The daily value is the unweighted mean of those accepted samples. It is not a USGS daily mean and it is not a published CO-OPS daily product.",
+    "dissemination_disabled_at_utc": "2026-10-08T23:00:00+00:00",
+    "dissemination_notice": "2026-10-08 23:00:00 Suspect Data - Data failed to meet QC standards - under review.",
+    "distinct_from": [
+      "usgs:USGS-14246900:00010:00003:complete_7d_mean",
+      "ndbc:46029:WTMP:pacific_day_mean:complete_7d_mean",
+      "ndbc:46243:WTMP:pacific_day_mean:complete_7d_mean",
+      "coops:9440422:E1:water_temperature"
+    ],
+    "documented_sensor_drift": {
+      "end": "2014-05-14",
+      "narrative": "Report text says November 2007 to May 2014. The flag run ends 2014-05-14.",
+      "source": "NOAA technical report NOS CO-OPS 114 manual_flag in 9439040_final_daily_flagged.csv",
+      "start": "2007-11-01"
+    },
+    "feature_id": "coops:9439040:E1:water_temperature:pacific_complete_hourly_mean:complete_7d_mean",
+    "forecast_time_availability_verified": false,
+    "horizon_pacific_calendar_days": 7,
+    "imputation": "none",
+    "manual_review_last_date": "2023-10-10",
+    "measurement": "estuary_water_temperature",
+    "missing_values": "null",
+    "operational_asof_backtest": false,
+    "preserved_environment_feature_table_sha256": "0e235610a1450257d889a2d1d36ae786a38f9ddea52d1f4524cdb9d685bc4821",
+    "publication_vintage": "unproven_historical_vintage",
+    "qc_daily_product_role": "rejection_calendar_only",
+    "replacement_sensor_starts": "2014-05-15",
+    "role": "retrospective_research_estuary_temperature",
+    "sensor_depth": "13.712947 ft below MLLW on the current E1 sensor metadata",
+    "sensor_id": "E1",
+    "six_minute_product_used_as_feature_values": false,
+    "station": "9439040",
+    "stations_spliced": false,
+    "statistic_id": "pacific_complete_hourly_mean",
+    "statistic_name": "mean_of_qc_accepted_hourly_samples_on_a_complete_pacific_day",
+    "table_version": "estuary-temperature-feature-table/1",
+    "window_days": 7,
+    "window_rule": "For target date T the issue cutoff C is T minus 7 America/Los_Angeles calendar days. The window is T-14 through T-8. Estuary observations on C or T stay outside the feature.",
+    "zero_fill": "none"
+  },
+  "source_selection": {
+    "approved_for_modeling": false,
+    "approved_for_training": false,
+    "astoria_sensor": {
+      "dcp": 1,
+      "elevation_ft_relative_to_datum": -13.712947,
+      "message": "2026-10-08 23:00:00&Suspect Data - Data failed to meet QC standards - under review.",
+      "refdatum": "MLLW",
+      "sensor_id": "E1",
+      "station": "9439040",
+      "status": 0
+    },
+    "catch_correlation_used": false,
+    "current_disablement_does_not_reject_2014_through_august_2026": true,
+    "gap_does_not_authorize_another_station": "A CO-OPS response that contains no Astoria rows, and an Astoria hour rejected by the X,N,R flags, both stay null. Longview is upstream and its sensor depth is different. Those missing days are not filled from Longview, from the USGS river gauge, or from an offshore buoy.",
+    "historical_publication_availability": "unproven_historical_vintage",
+    "longview_sensor": {
+      "dcp": 1,
+      "elevation_ft_relative_to_datum": -7.844488,
+      "message": "",
+      "refdatum": "MLLW",
+      "sensor_id": "E1",
+      "station": "9440422",
+      "status": 1
+    },
+    "measurement": "estuary_water_temperature",
+    "rejected_periods": [
+      {
+        "end": "2014-05-14",
+        "reason_code": "documented_sensor_drift",
+        "start": "2007-11-01"
+      },
+      {
+        "end": "2017-02-08",
+        "reason_code": "documented_manual_qc_rejection",
+        "start": "2017-01-10"
+      },
+      {
+        "end": "2017-12-02",
+        "reason_code": "documented_manual_qc_rejection",
+        "start": "2017-12-01"
+      }
+    ],
+    "selected_name": "Astoria",
+    "selected_station": "9439040",
+    "selection": {
+      "box": {
+        "lat_max": 46.5,
+        "lat_min": 45.6,
+        "lon_max": -122.4,
+        "lon_min": -124.2,
+        "purpose": "Columbia mouth through Longview"
+      },
+      "compared_not_selected": [
+        {
+          "affiliations": "PORTS,NWLON,Hydro,NWLORTS",
+          "lat": 46.1061,
+          "lng": -122.9542,
+          "name": "Longview",
+          "portscode": "cr",
+          "state": "WA",
+          "station": "9440422"
+        }
+      ],
+      "longview_observations_downloaded": false,
+      "observations_downloaded_for": [
+        "9439040"
+      ],
+      "other_stations_inside_box": [],
+      "selected_station": {
+        "affiliations": "NWLORTS,NWLON",
+        "lat": 46.207306,
+        "lng": -123.7683,
+        "name": "Astoria",
+        "portscode": "cr",
+        "state": "OR",
+        "station": "9439040"
+      },
+      "selection_rule": "Official CO-OPS water-temperature stations inside the lower Columbia box. Astoria is the estuary tide station at the river mouth. Longview is upstream and is not spliced into the Astoria series. Catch is not used.",
+      "stations_inside_box": [
+        {
+          "affiliations": "NWLORTS,NWLON",
+          "lat": 46.207306,
+          "lng": -123.7683,
+          "name": "Astoria",
+          "portscode": "cr",
+          "state": "OR",
+          "station": "9439040"
+        },
+        {
+          "affiliations": "PORTS,NWLON,Hydro,NWLORTS",
+          "lat": 46.1061,
+          "lng": -122.9542,
+          "name": "Longview",
+          "portscode": "cr",
+          "state": "WA",
+          "station": "9440422"
+        }
+      ],
+      "stations_spliced": false
+    },
+    "table_version": "estuary-temperature-feature-table/1",
+    "why_astoria": "9439040 is the CO-OPS NWLON and Lower Columbia River PORTS tide station at 46.207306 N, 123.7683 W. Current metadata places water-temperature sensor E1 13.712947 ft below MLLW. That is estuary water at the river mouth.",
+    "why_not_a_third_station": "The CO-OPS water-temperature station list has two stations inside the lower Columbia box used here: Astoria and Longview. Offshore buoys and the USGS river gauge are different measurements and stay in their own series.",
+    "why_not_longview": "9440422 is an official CO-OPS water-temperature station at 46.1061 N, 122.9542 W. Its E1 sensor is 7.844488 ft below MLLW and its status was enabled at retrieval. It is upstream of Astoria. Its water is not the Astoria estuary series, so none of its observations were downloaded or spliced."
+  },
+  "station": "9439040",
+  "stations_spliced": false,
+  "table_sha256": "2b4d2e676a9d23d622557e75535de6536e43ad98efc8440f69080e58af77e285",
+  "table_version": "environment-feature-table/1",
+  "target_rows": 403,
+  "usgs_daily_mean_river_temperature_eligible": 0,
+  "usgs_daily_mean_river_temperature_feature": "usgs:USGS-14246900:00010:00003:complete_7d_mean",
+  "usgs_series_overwritten": false,
+  "wdfw_lineage_sha256": {
+    "historical_audit_sha256": "1c82f628412056b978cf3eb3763364167eb0890ac27ae8fef5e914c0a59a9611",
+    "historical_sha256": "b518703c9c26ac53b2a75eccc1db17ba463386ad21362bff5e198d640fdc874f",
+    "qa_dates_sha256": "48a950466762ef4837007328d9770e6cef2db4b7ec914f3ba8f25385a2b41f82",
+    "qa_manifest_sha256": "930de05ed8b03d75646307f9fccc497bc631b09a1bd3bcaeec5f1a8376acc031",
+    "source_warnings": [
+      "2018: 4 retention-note/catch conflicts on 2018-08-25, 2018-08-26, 2018-08-29, 2018-09-03",
+      "2019: 5 retention-note/catch conflicts on 2019-08-21, 2019-08-24, 2019-08-25, 2019-08-30, 2019-08-31",
+      "2025: 1 suspect fish-per-angler observations",
+      "2025: 4 retention-note/catch conflicts on 2025-09-18, 2025-09-19, 2025-09-20, 2025-09-21"
+    ],
+    "view_manifest_sha256": "c03b82986d8252fe13ff38f4d777e19053cda1f3a92cdb94be1f47d549dad02d",
+    "view_sha256": "64f8d90a9fbb95030d428ebd61b3bff908ef32d8e47181b5e7d50df0428618e7"
+  },
+  "wdfw_research_label_rows": 328,
+  "wdfw_retained_cpue_column": "wdfw_chinook_retained_cpue",
+  "wdfw_selection": {
+    "eligible_august_labels": 329,
+    "excluded_implausible": 0,
+    "excluded_implausible_dates": [],
+    "excluded_missing_or_closed": 59,
+    "excluded_source_anomaly": 1,
+    "excluded_source_anomaly_dates": [
+      "2025-08-27"
+    ],
+    "illegal_kept_signal_excluded_from_legal_target": true,
+    "legal_retained_cpue_only": true,
+    "raw_august_source_rows": 388,
+    "research_rows": 328,
+    "source_anomaly_reasons": {
+      "2025-08-27": "inconsistent_cross_species_sample_effort"
+    },
+    "species": "chinook",
+    "years": [
+      2014,
+      2015,
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025,
+      2026
+    ]
+  },
+  "window_days": 7
+}
