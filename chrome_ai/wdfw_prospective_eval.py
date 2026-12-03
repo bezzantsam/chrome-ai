@@ -24,6 +24,7 @@ from .cloud_source_archive import canonical, verify_connection
 from .history import published_years
 from .shadow_forecast import LOCAL_TZ
 from .staging import VERSION as WDFW_PARSER_VERSION, aggregate_wdfw, parse_wdfw
+from .wdfw_capture_history import build_capture_history
 
 PARSER = "staging/0.6|prospective/1"
 EVALUATION_VERSION = "seven-day-retained-chinook-v1"
@@ -243,9 +244,16 @@ def choose_seven_day_forecasts(rows: list[tuple]) -> dict[date, dict]:
     return choices
 
 
-def evaluate(forecast_rows: list[tuple], observation_rows: list[tuple]) -> dict:
-    """Version-aware exploratory evaluation; no promotion to verified metrics."""
+def evaluate(forecast_rows: list[tuple], observation_rows: list[tuple], capture_history: dict | None = None) -> dict:
+    """Version-aware exploratory evaluation; no promotion to verified metrics.
+
+    ``capture_history`` (from ``wdfw_capture_history.build_capture_history``) adds retraction handling: a day that
+    N consecutive VALID later captures no longer list is a conflict, excluded pending review; a day that reappears
+    clears it; outages, malformed or truncated pages never count (see that module). ``None`` keeps the original
+    behaviour (used by older callers and tests).
+    """
     forecast = choose_seven_day_forecasts(forecast_rows)
+    lifecycle = (capture_history or {}).get("days", {})
     revisions = defaultdict(list)
     for (candidate_id, capture_id, target, status, observed, accepted) in observation_rows:
         day = _day(target)
@@ -268,7 +276,7 @@ def evaluate(forecast_rows: list[tuple], observation_rows: list[tuple]) -> dict:
 
     day_evidence = []
     model_errors, baseline_errors = [], []
-    paired_days, observed_days, changed_days = 0, 0, 0
+    paired_days, observed_days, changed_days, retraction_days = 0, 0, 0, 0
     for offset in range(31):
         day = FIRST_DATE + timedelta(days=offset)
         source_rows = sorted(revisions.get(day, []),
@@ -276,16 +284,19 @@ def evaluate(forecast_rows: list[tuple], observation_rows: list[tuple]) -> dict:
         source_versions = {
             (r["status"], r["observed"]) for r in source_rows
         }
-        revised = len(source_versions) > 1
-        if revised:
+        history = lifecycle.get(day.isoformat())
+        revised = len(source_versions) > 1 or bool(history and history["revised"])
+        retracted = bool(history and history["state"] == "retracted_pending_review")
+        if revised or retracted:
             changed_days += 1
+            retraction_days += int(retracted)
         obs = source_rows[-1] if source_rows else None
-        if obs and obs["status"] == "observed_unverified_regulations":
+        if obs and obs["status"] == "observed_unverified_regulations" and not retracted:
             observed_days += 1
         pred = forecast.get(day)
         pair = bool(pred and obs
                     and obs["status"] == "observed_unverified_regulations"
-                    and not revised)
+                    and not revised and not retracted)
         evidence = {
             "forecast_date": day.isoformat(),
             "forecast_run_id": pred["run_id"] if pred else None,
@@ -297,6 +308,13 @@ def evaluate(forecast_rows: list[tuple], observation_rows: list[tuple]) -> dict:
             "observation_status": obs["status"] if obs else "not_yet_published",
             "diagnostic_pair_only": pair,
         }
+        if capture_history is not None:
+            evidence.update({
+                "retraction_state": history["state"] if history else "never_published",
+                "retraction_conflict": retracted,
+                "absent_valid_captures": history["absent_valid_captures"] if history else 0,
+                "source_history": history["events"] if history else [],
+            })
         if pair:
             model_error = abs(pred["model"] - obs["observed"])
             baseline_error = abs(pred["baseline"] - obs["observed"])
@@ -329,6 +347,9 @@ def evaluate(forecast_rows: list[tuple], observation_rows: list[tuple]) -> dict:
             "days": day_evidence,
         },
     }
+    if capture_history is not None:
+        evaluation["evidence"]["retracted_days"] = retraction_days
+        evaluation["evidence"]["capture_history"] = capture_history["summary"]
     evaluation["snapshot_id"] = _hex(canonical(evaluation))
     return evaluation
 
@@ -355,6 +376,21 @@ def read_inputs(conn) -> tuple[list[tuple], list[tuple]]:
         """, (SOURCE, PARSER, FIRST_DATE, LAST_DATE),
     ).fetchall()
     return forecasts, observations
+
+
+def read_capture_history(conn) -> dict:
+    """Assess EVERY archived WDFW capture from its original bytes (streamed; only small assessments are kept)."""
+    cursor = conn.execute(
+        """
+        select c.capture_id, c.sha256, c.accepted_at_utc, c.data_status, b.content
+        from chrome_ai.source_captures c
+        join chrome_ai.source_blobs b on b.sha256=c.sha256
+        where c.source_key=%s and c.accepted_at_utc >= %s
+        order by c.accepted_at_utc, c.capture_id
+        """, (SOURCE, datetime(YEAR, 1, 1, tzinfo=timezone.utc)),
+    )
+    captures = ((cid, digest, accepted, status, bytes(content)) for cid, digest, accepted, status, content in cursor)
+    return build_capture_history(captures, candidates_from_source)
 
 
 def archive_evaluation(conn, summary: dict) -> str:
@@ -414,7 +450,7 @@ def run(*, preflight: bool = False, now: datetime | None = None) -> dict:
             conn.execute("select count(*) from chrome_ai.wdfw_2027_daily_candidates").fetchone()
             conn.execute("select count(*) from chrome_ai.provisional_2027_evaluation_snapshots").fetchone()
             forecasts, observations = read_inputs(conn)
-            summary = evaluate(forecasts, observations)
+            summary = evaluate(forecasts, observations, read_capture_history(conn))
             if summary["paired_diagnostic_days"] != 0 and local_day < FIRST_DATE:
                 raise ValueError("Preseason source has unexpected observed outcomes")
             return {
@@ -438,7 +474,7 @@ def run(*, preflight: bool = False, now: datetime | None = None) -> dict:
                     "approved_scoring_rows": 0}
         stage_candidates(conn, capture, staged)
         forecasts, observations = read_inputs(conn)
-        summary = evaluate(forecasts, observations)
+        summary = evaluate(forecasts, observations, read_capture_history(conn))
         archive_evaluation(conn, summary)
         return {
             "status": "provisional_only",
@@ -446,6 +482,7 @@ def run(*, preflight: bool = False, now: datetime | None = None) -> dict:
             "eligible_seven_day_forecast_vintages": summary["eligible_forecast_days"],
             "paired_unapproved_diagnostic_days": summary["paired_diagnostic_days"],
             "observation_revision_conflicts": summary["revision_conflict_days"],
+            "retracted_days_pending_review": summary["evidence"]["retracted_days"],
             "snapshot_id": summary["snapshot_id"],
             "approved_scoring_rows": 0,
             "frozen_forecasts_modified": 0,

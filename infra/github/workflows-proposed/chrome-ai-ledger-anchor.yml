@@ -1,0 +1,125 @@
+# NOT ACTIVE: lives under infra/github/workflows-proposed/ because the automation token cannot write .github/workflows.
+# Activate with: git mv infra/github/workflows-proposed/chrome-ai-ledger-anchor.yml .github/workflows/  (docs/SHADOW_FORECAST_INTEGRITY.md, 'Activation')
+name: Chrome AI weekly ledger anchor
+
+# Appends ONE hash-only anchor of the 2027 forecast ledger to a protected git branch (`ledger-anchors`), after verifying
+# every earlier anchor and the live ledger from the newest VERIFIED private backup artifact. Needs NO Supabase credential.
+# The anchor holds hashes, a count and the head run id/time only: no forecast values, no credentials.
+#
+# Two independent off-switches, both default OFF:
+#   1. the job `if` below (repository variable CHROME_AI_LEDGER_ANCHOR_ENABLED must be 'true' in the private repo), and
+#   2. the in-job activation guard, so the workflow still does nothing if the job condition is ever edited away.
+# Triggers: schedule and manual dispatch only. No pull_request / pull_request_target / workflow_run. No untrusted input is
+# ever interpolated into a shell command: secrets and variables enter only through step-level `env:`.
+# The branch is only appended to with a plain `git push` (never forced). The anchor branch MUST be protected against
+# force-push and deletion (branch protection or a ruleset) or git history is not independent evidence.
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Mondays 07:11 UTC, after the Sunday 16:47 UTC private backup (and the Monday 06:17 UTC offsite copy).
+    - cron: '11 7 * * 1'
+
+permissions:
+  contents: write   # to push the append-only anchor branch; no other scope is requested
+  actions: read     # to download the private backup artifact
+
+concurrency:
+  group: chrome-ai-ledger-anchor
+  cancel-in-progress: false
+
+jobs:
+  anchor:
+    if: github.repository == 'bezzantsam/chrome-ai' && github.event.repository.private == true && vars.CHROME_AI_LEDGER_ANCHOR_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CHROME_AI_LEDGER_ANCHOR_ENABLED: ${{ vars.CHROME_AI_LEDGER_ANCHOR_ENABLED }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          path: code
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Activation guard (not activated is informational, never a failure)
+        id: guard
+        working-directory: code
+        run: python -m chrome_ai.ledger_anchor guard
+      - name: Check out the anchor branch
+        if: steps.guard.outputs.activated == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ledger-anchors
+          path: anchors
+          fetch-depth: 0
+          persist-credentials: true
+      - name: Install dependencies
+        if: steps.guard.outputs.activated == 'true'
+        working-directory: code
+        run: python -m pip install -r requirements-cloud.txt
+      - name: Prove the anchor safeguards without any cloud access
+        if: steps.guard.outputs.activated == 'true'
+        working-directory: code
+        run: python -m pytest tests/test_ledger_anchor.py tests/test_ledger_anchor_workflow.py tests/test_shadow_ledger_audit.py tests/test_wdfw_retraction.py tests/test_revision_report.py -q
+      - name: Verify the existing anchor chain from git before adding to it
+        if: steps.guard.outputs.activated == 'true'
+        working-directory: code
+        env:
+          CHROME_AI_LEDGER_ANCHOR_PUBLIC_KEY: ${{ vars.CHROME_AI_LEDGER_ANCHOR_PUBLIC_KEY }}
+          CHROME_AI_LEDGER_ANCHOR_WITNESS_COMMIT: ${{ vars.CHROME_AI_LEDGER_ANCHOR_WITNESS_COMMIT }}
+        run: python -m chrome_ai.ledger_anchor verify --repo ../anchors --ref HEAD
+      - name: Fetch latest private backup artifact and verify it offline
+        if: steps.guard.outputs.activated == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          RUN_ID="$(gh run list --repo bezzantsam/chrome-ai --workflow chrome-ai-private-backup.yml --branch main --status success --limit 1 --json databaseId --jq '.[0].databaseId')"
+          if ! [[ "$RUN_ID" =~ ^[0-9]+$ ]]; then
+            echo "No successful private backup run exists yet; run 'Chrome AI independent private app-data backup' first." >&2
+            exit 1
+          fi
+          mkdir -p primary
+          gh run download "$RUN_ID" --repo bezzantsam/chrome-ai --name "chrome-ai-cloud-backup-$RUN_ID" --dir primary
+          cd code && python -m chrome_ai.private_cloud_backup --verify-dir ../primary
+      - name: Audit the ledger and write the next anchor file (does not commit)
+        if: steps.guard.outputs.activated == 'true'
+        working-directory: code
+        env:
+          CHROME_AI_LEDGER_ANCHOR_SIGNING_KEY: ${{ secrets.CHROME_AI_LEDGER_ANCHOR_SIGNING_KEY }}
+          CHROME_AI_LEDGER_ANCHOR_PUBLIC_KEY: ${{ vars.CHROME_AI_LEDGER_ANCHOR_PUBLIC_KEY }}
+        run: python -m chrome_ai.ledger_anchor create --backup-dir ../primary --repo ../anchors
+      - name: Commit the anchor locally, then verify the chain against the live ledger
+        if: steps.guard.outputs.activated == 'true'
+        working-directory: code
+        env:
+          CHROME_AI_LEDGER_ANCHOR_PUBLIC_KEY: ${{ vars.CHROME_AI_LEDGER_ANCHOR_PUBLIC_KEY }}
+        run: |
+          set -euo pipefail
+          git -C ../anchors add ledger-anchors
+          git -C ../anchors -c user.name='chrome-ai ledger anchor' -c user.email='ledger-anchor@users.noreply.github.com' commit -q -m 'Add weekly ledger anchor'
+          python -m chrome_ai.ledger_anchor verify --repo ../anchors --ref HEAD --backup-dir ../primary
+      - name: Push the anchor (fast-forward only, never forced)
+        if: steps.guard.outputs.activated == 'true'
+        run: |
+          set -euo pipefail
+          git -C anchors push origin HEAD:ledger-anchors
+          echo "Anchor commit to pin as an external witness: $(git -C anchors rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
+      - name: Optional offsite copy of the new anchors (Object Lock bucket, put-only)
+        if: steps.guard.outputs.activated == 'true' && vars.CHROME_AI_LEDGER_ANCHOR_OFFSITE == 'true'
+        working-directory: code
+        env:
+          CHROME_AI_OFFSITE_S3_BUCKET: ${{ secrets.CHROME_AI_OFFSITE_S3_BUCKET }}
+          CHROME_AI_OFFSITE_S3_ENDPOINT: ${{ secrets.CHROME_AI_OFFSITE_S3_ENDPOINT }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.CHROME_AI_OFFSITE_S3_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.CHROME_AI_OFFSITE_S3_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: ${{ vars.CHROME_AI_OFFSITE_S3_REGION || 'auto' }}
+        run: |
+          set -euo pipefail
+          python -m chrome_ai.ledger_anchor_offsite put ../anchors/ledger-anchors/anchor-*.json
+          python -m chrome_ai.ledger_anchor_offsite verify --repo ../anchors
+      - name: Remove the plaintext backup from the runner
+        if: always() && steps.guard.outputs.activated == 'true'
+        run: rm -rf primary
