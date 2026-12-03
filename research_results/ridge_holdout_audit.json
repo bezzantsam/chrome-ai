@@ -1,0 +1,69 @@
+{
+  "species": "chinook",
+  "source": "wdfw",
+  "model": "ridge",
+  "feature_set": "season_tides",
+  "baseline": "prior_year_seasonal_climatology_pm5_august_day",
+  "split": "expanding_calendar_year",
+  "test_days": 275,
+  "holdout_years": [
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+  ],
+  "model_mae": 0.10138168633020607,
+  "seasonal_mae": 0.11163023523215948,
+  "skill_vs_seasonal_pct": 9.180800238071086,
+  "years_model_mae_lower": 9,
+  "expanding_train_counts_match_previous_test_counts": true,
+  "train_year_names_present": false,
+  "holdout_year_matches_fishing_date": true,
+  "outcomes_after_2026_present": false,
+  "year_bootstrap": {
+    "replicates": 10000,
+    "seed": 20261110,
+    "resampling_unit": "entire_holdout_year",
+    "skill_pct_ci95_low": 3.8268082988699206,
+    "skill_pct_median": 9.162595613833806,
+    "skill_pct_ci95_high": 16.554311118064803,
+    "spans_zero": false,
+    "not_a_prospective_confidence_interval": true
+  },
+  "posthoc_selected": true,
+  "prospective_skill": false,
+  "approved_for_paid_forecasts": false,
+  "shadow_model_changed": false,
+  "created_utc": "2026-11-15T13:49:54.998605+00:00",
+  "inputs": {
+    "predictions": "outputs/first_historical_comparison/year_holdout_predictions.csv",
+    "seasonal_daily": "outputs/seasonal_baseline_comparison/seasonal_baseline_daily_predictions.csv",
+    "metrics": "outputs/first_historical_comparison/year_holdout_metrics.csv",
+    "shadow_model_sha256": "7450d0115e4e2209c30e288045fc78ff766644e89b33cde048b211a97f077cdd"
+  },
+  "frozen_shadow_model": {
+    "checked": true,
+    "sha256": "7450d0115e4e2209c30e288045fc78ff766644e89b33cde048b211a97f077cdd",
+    "sha256_matches_pinned_issuance_model": true,
+    "written": false,
+    "matches_in_memory_refit": true,
+    "max_abs_diff": {
+      "coefficients_standardized": 0.0,
+      "scaler_means": 0.0,
+      "scaler_scales": 0.0,
+      "imputer_medians": 0.0,
+      "seasonal_reference_by_august_day": 0.0
+    },
+    "intercept_abs_diff": 0.0,
+    "frozen_training_rows": 328,
+    "refit_training_rows": 328,
+    "full_sample_fit_is_not_the_expanding_window_skill": true
+  }
+}
