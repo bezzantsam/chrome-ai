@@ -98,7 +98,11 @@ def test_without_a_ledger_diagnostics_say_unavailable_and_carry_no_entries():
     d = doc["diagnostics"]
     assert d["ingestion"] == {"state": "unavailable", "reason": "no verified ledger backup supplied", "sources": []}
     assert d["vintage_window"]["state"] == "unavailable" and d["vintage_window"]["entries"] == [] and d["vintage_window"]["missing_issue_dates"] == []
-    assert {w["code"] for w in d["integrity_warnings"]} >= {"ledger_unavailable"}
+    warning = next(w for w in d["integrity_warnings"] if w["code"] == "ledger_unavailable")
+    assert warning["operator_action"]["workflow"] == ops.HEALTH_RUNBOOK
+    assert warning["operator_action"]["steps"] == list(RUNBOOKS[ops.HEALTH_RUNBOOK].steps[:2])
+    assert set(warning["operator_action"]["steps"]) <= all_runbook_steps()
+    assert ops.validate_snapshot(doc) == []
 
 
 # ------------------------------------------------------------------------------------------- vintage window ----
@@ -121,6 +125,35 @@ def test_a_skipped_issuance_is_listed_by_its_issue_date_and_never_backfilled(tmp
     assert doc["lineage"]["audit_status"] == "pass"                                # a gap is not an audit violation; it stays a gap
     missing_targets = {e["target_date"] for e in win["entries"] if e["status"] == "missing"}
     assert {d["date"] for d in doc["forecasts"]["days"] if d["state"] == "no_valid_forecast"} >= (missing_targets & {d["date"] for d in doc["forecasts"]["days"]})
+
+
+def test_current_issue_day_is_pending_until_local_day_closes_and_then_becomes_missing(tmp_path, world):
+    w = World(tmp_path, skip=(AS_OF,))
+    before_scheduled_run = datetime(2027, 8, 12, 12, 59, tzinfo=UTC)  # 05:59 PDT; scheduled workflow is 06:00 local
+    before = ops.build_snapshot(now=before_scheduled_run, as_of=AS_OF, ledger=w.snapshot, model_sha=w.model_sha, origin="synthetic_fixture")
+    before_window = before["diagnostics"]["vintage_window"]
+    today = next(e for e in before_window["entries"] if e["issue_date"] == AS_OF.isoformat())
+    assert today["status"] == "pending" and today["run_id"] is None
+    assert AS_OF.isoformat() not in before_window["missing_issue_dates"]
+    assert "remains pending until its local date closes" in before_window["rule"]
+
+    after_local_midnight = datetime(2027, 8, 13, 7, 1, tzinfo=UTC)  # 00:01 PDT the following day
+    after = ops.build_snapshot(now=after_local_midnight, as_of=date(2027, 8, 13), ledger=w.snapshot, model_sha=w.model_sha, origin="synthetic_fixture")
+    yesterday = next(e for e in after["diagnostics"]["vintage_window"]["entries"] if e["issue_date"] == AS_OF.isoformat())
+    assert yesterday["status"] == "missing"
+    assert AS_OF.isoformat() in after["diagnostics"]["vintage_window"]["missing_issue_dates"]
+    assert "never back-date, re-issue or backfill" in after["diagnostics"]["vintage_window"]["operator_action"]["note"]
+
+
+def test_a_present_issue_today_remains_present_and_reports_out_of_season_days_as_not_scheduled(world):
+    present = build(world, now=NOW)["diagnostics"]["vintage_window"]
+    today = next(e for e in present["entries"] if e["issue_date"] == AS_OF.isoformat())
+    assert today["status"] == "present" and today["run_id"]
+
+    after_season = ops.build_snapshot(now=datetime(2027, 8, 25, 15, tzinfo=UTC), as_of=date(2027, 8, 25),
+                                      ledger=world.snapshot, model_sha=world.model_sha, origin="synthetic_fixture")
+    outside = next(e for e in after_season["diagnostics"]["vintage_window"]["entries"] if e["issue_date"] == "2027-08-25")
+    assert outside["status"] == "not_scheduled"
 
 
 def test_issue_days_before_the_season_are_not_scheduled_and_never_missing(tmp_path):
@@ -199,6 +232,8 @@ def test_the_validator_refuses_diagnostics_that_look_cleaner_than_their_sources(
     assert any("model hash" in p for p in edited(world, lambda d: d["diagnostics"].update(integrity_warnings=[w for w in d["diagnostics"]["integrity_warnings"] if w["code"] != "model_hash_mismatch"])))
     assert any("exactly ingestion, vintage_window" in p for p in edited(world, lambda d: d["diagnostics"].update(extra=1)))
     assert any("top-level keys" in p for p in edited(world, lambda d: d.pop("diagnostics")))
+    assert any("current scheduled issue day cannot be missing" in p for p in edited(world, lambda d: (d["diagnostics"]["vintage_window"]["entries"][-1].update(status="missing", run_id=None), d["diagnostics"]["vintage_window"]["missing_issue_dates"].append(d["as_of"]))))
+    assert any("must be today's scheduled local issue day" in p for p in edited(world, lambda d: next(e for e in d["diagnostics"]["vintage_window"]["entries"] if e["issue_date"] == "2027-08-09").update(status="pending")))
     assert any("known status" in p or "7 entries" in p for p in edited(world, lambda d: d["diagnostics"]["vintage_window"]["entries"].pop()))
 
 
