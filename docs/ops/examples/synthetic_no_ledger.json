@@ -1,7 +1,7 @@
 {
  "as_of": "2027-08-12",
  "classification": "PRIVATE RESEARCH | NOT FOR PUBLICATION | UNAPPROVED",
- "content_sha256": "46e5f63afb8abea87ada9abf1a26592a4cd081182a3bce89119963c2992503d0",
+ "content_sha256": "74adde9b3762ee8938977e6f3f3bb7d15560bc0d4b7cc20b450934b3f5b72787",
  "diagnostics": {
   "ingestion": {
    "reason": "no verified ledger backup supplied",
@@ -12,7 +12,14 @@
    {
     "code": "ledger_unavailable",
     "message": "No verified ledger backup was supplied, so the audit and anchor checks did not run.",
-    "operator_action": null,
+    "operator_action": {
+     "runbook": "docs/OPERATIONS_RUNBOOK.md",
+     "steps": [
+      "Open the failed run; read the first red step.",
+      "If an integrity gate fired (model SHA, 31 forecasts, hash mismatch), treat it as an incident: do not re-run until you have compared the private backup artifact against the ledger."
+     ],
+     "workflow": "Chrome AI private portfolio health dashboard"
+    },
     "severity": "warning",
     "source": "audit"
    },

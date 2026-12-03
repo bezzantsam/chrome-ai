@@ -98,7 +98,11 @@ def test_without_a_ledger_diagnostics_say_unavailable_and_carry_no_entries():
     d = doc["diagnostics"]
     assert d["ingestion"] == {"state": "unavailable", "reason": "no verified ledger backup supplied", "sources": []}
     assert d["vintage_window"]["state"] == "unavailable" and d["vintage_window"]["entries"] == [] and d["vintage_window"]["missing_issue_dates"] == []
-    assert {w["code"] for w in d["integrity_warnings"]} >= {"ledger_unavailable"}
+    warning = next(w for w in d["integrity_warnings"] if w["code"] == "ledger_unavailable")
+    assert warning["operator_action"]["workflow"] == ops.HEALTH_RUNBOOK
+    assert warning["operator_action"]["steps"] == list(RUNBOOKS[ops.HEALTH_RUNBOOK].steps[:2])
+    assert set(warning["operator_action"]["steps"]) <= all_runbook_steps()
+    assert ops.validate_snapshot(doc) == []
 
 
 # ------------------------------------------------------------------------------------------- vintage window ----

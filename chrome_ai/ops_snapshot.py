@@ -401,7 +401,8 @@ def _integrity_warnings(model: dict, report: dict | None, anchors: dict | None) 
 
     stop = _runbook_action(ISSUANCE_RUNBOOK, (2,))
     if report is None:
-        add("ledger_unavailable", "warning", "audit", "No verified ledger backup was supplied, so the audit and anchor checks did not run.", None)
+        add("ledger_unavailable", "warning", "audit", "No verified ledger backup was supplied, so the audit and anchor checks did not run.",
+            _runbook_action(HEALTH_RUNBOOK, (0, 1)))
     else:
         if report["status"] != "pass":
             codes = sorted({v["code"] for v in report["violations"]})[:5]
