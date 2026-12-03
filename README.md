@@ -1,3 +1,12 @@
+# Chrome AI — Buoy 10 Salmon Fishing Research
+
+**Portfolio milestone (November 2026):** First real historical ML evaluation is complete. **Chinook Ridge regression + NOAA predicted tides** reduced retrospective MAE by **9.18%** against a stronger prior-year seasonal baseline (**9/11 held-out years**, 275 fishing days). For **Coho**, a shallow tree was essentially tied with the baseline (**0.10%** better, 6/11 years). This is **research-only**, not a trained/deployed forecast or prospective validation.
+
+**[Read the portfolio model results, experiment design, scores, and limitations](docs/PORTFOLIO_MODEL_RESULTS.md)** · [Historical evaluation method and pipeline](docs/FIRST_HISTORICAL_MODEL_COMPARISON.md) · [Data audit tracker](docs/SALMON_DATA_BACKFILL_TRACKER.md) · **[ML operations roadmap and shadow-forecast issuance](docs/ML_OPERATIONS_ROADMAP.md)**
+
+---
+
+> **Platform milestone (November 2026):** The repository now includes a **one-time audited Chinook shadow model registry** (`python -m chrome_ai.shadow_model`) and a **future-date NOAA forecast issuance tool** (`python -m chrome_ai.shadow_forecast --year 2027`). These are *local, research-only foundations*, not a live cloud deployment. Each issued forecast retains source/model hashes and a timestamped JSONL ledger; independent durable storage, scheduled operation, outcome ingestion and a dashboard are still to be built. The frozen 2027 sunrise hypothesis is separate and unmodified.
 
 ---
 
@@ -159,3 +168,69 @@ A new independent research module, `chrome_ai/benchmark.py`, evaluates an intent
 The `chrome_ai/refresh_sources.py` script and scheduled GitHub Actions workflow collect ODFW/WDFW index pages, Astoria tide predictions and NDBC 46029 observations with SHA-256 manifests for **manual review**. This first automation stage does **not** parse new creel reports into model tables, automatically retrain, or publish predictions.
 
 See `docs/CHROME_AI_MODELING_AND_REFRESH.md` for commands, scientific limitations and next steps. Run offline tests with `python -m pip install -r requirements-research.txt` and `python -m pytest tests -q`. Local processed datasets are not committed to this repository.
+
+### Historical archive and river-passage expansion
+
+The November 2026 development branch includes additional **review-only** pipelines:
+
+~~~bash
+python -m chrome_ai.history --snapshot-dir artifacts/source_refresh --output-dir artifacts/historical
+python -m chrome_ai.passage --site bonneville --species chinook --year 2025
+python -m chrome_ai.environment_archive --year 2025
+~~~
+
+WDFW 2014–2026 historical staging currently extracts 742 daily rows, but **2015 and 2025 need manual audit**, and none is automatically approved. The dam collector and USGS/NDBC environmental collector still require validation against live source exports. They do not retrain, tune, or publish models.
+
+The feature-building module distinguishes *assumed lagged research features* from timestamp-verified forecast-as-of features. See `docs/CHROME_AI_MODELING_AND_REFRESH.md` for data provenance, compatibility warnings, and scientific evaluation rules.
+
+### Remaining salmon historical data
+The long-term salmon data acquisition plan is tracked in [`docs/SALMON_DATA_BACKFILL_TRACKER.md`](docs/SALMON_DATA_BACKFILL_TRACKER.md). Existing data are partial and review-only; ODFW daily encounters, older reports, WDFW anomalies, annual 1982+ totals, full fish passage, and regulation/forecast covariates remain outstanding.
+
+### Broad data collection, small predictive feature set
+
+The historic [pre-2014 agency source inventory](docs/PRE2014_SOURCE_INVENTORY.md) covers earlier ODFW Buoy 10 records, 1982+ seasonal joint fishery statistics, pre-2014 DART fish counts, USGS historical discharge, historic NDBC buoy data, OISST and Pacific climate indicators.
+
+`chrome_ai/feature_policy.py` contains the exploratory feature-group registry and **manual data-quality + publication-time approval gates**. Baseline models remain season and forecast-known predicted tides; new groups do not automatically become model inputs. Forward-year ablation comparisons must use the **same source, species, dates and test rows**, and screening results are not permission to publish or retrain. ODFW versus WDFW CPUE definitions stay separate.
+
+
+### 2025 environmental sensor QA and multi-year collection
+
+A 2025 raw-file trial downloaded USGS discharge plus NDBC 46029/46243 archives. The USGS Port Westward station returned only discharge, not daily temperature/turbidity. NOAA files have many missing per-sensor measurements, so \`chrome_ai/ndbc_history.py\` now parses and audits **actual valid wind/wave/temperature readings**, preserving UTC timestamps. Per-day summaries are retrospective (not same-day forecast-ready).
+
+After the new parser's live test:
+
+~~~bash
+python -m chrome_ai.environment_backfill --start-year 2025 --end-year 2025
+python -m chrome_ai.tide_backfill --start-year 2014 --end-year 2026
+~~~
+
+For multi-year USGS/NDBC: \`python -m chrome_ai.environment_backfill --start-year 2014 --end-year 2025\`. Archives are resumable only if raw and staged files match their SHA-256 manifests. Expect station/year gaps. No model training or forecasting is triggered.
+
+
+### Oregon/Washington dual-source modeling — source definitions matter
+
+The official daily ODFW 2023–2026 PDF reports are now supported by a **review-only parser** in \`chrome_ai/odfw_reports.py\`. Report versions can use two *different* definitions: **estimated retained/released catch divided by estimated angler trips**, or **sampled kept fish plus reported releases divided by sampled anglers**. Source/year headers determine which target each report belongs to. These must not be pooled with WDFW retained catch per sampled angler or assumed to create additional independent fishing-day examples.
+
+~~~bash
+python -m chrome_ai.odfw_reports --start-year 2023 --end-year 2026
+python -m chrome_ai.dual_source_views
+~~~
+
+If ODFW's legacy HTTPS certificate chain fails on macOS, download official \`B10_2023.pdf\`, \`B10_2024.pdf\`, \`B10_2025.pdf\`, \`B10_2026.pdf\` into a local folder using your browser, then run \`python -m chrome_ai.odfw_reports --local-pdf-dir /path/to/folder\`. Do not disable TLS verification. The tool preserves original PDFs and SHA hashes and rejects unreadable table geometries, mismatched rates, duplicate dates, or incomplete August days. It **has not yet been live-validated** against those PDFs; the first import may reveal schema differences requiring code review.
+
+\`chrome_ai/dual_source_views.py\` creates per-agency, per-method, tide-joined provisional model tables plus a **one-row-per-matched-date** cross-agency QA view. The existing \`chrome_ai.benchmark\` now supports distinct \`--source odfw_sampled\` and \`--source odfw_estimated\` as well as \`--source wdfw\`. Synthetic tests prove the fitting paths work, but no unapproved source is permitted to train or publish models. Same-day Oregon outcomes are never used to predict same-day Washington catches. Once auditing is complete, compare source-specific models on whole held-out seasons and assess whether their independent signals agree.
+
+
+### Experimental model packaging and the sunrise 'daily double'
+
+The **first year-block sensitivity analysis** found Chinook Ridge + predicted tide features retained a historical **+7.56% to +10.74%** improvement when any one held-out year was omitted, with a **+3.83% to +16.55%** whole-year resampling sensitivity range. This is retrospective, post-selection evidence; Coho's depth-2 tree remained essentially tied with a seasonal baseline. See [portfolio scorecard](docs/PORTFOLIO_MODEL_RESULTS.md).
+
+Research workflows **do not make public forecasts**:
+
+~~~bash
+python -m chrome_ai.research_model_package
+python -m chrome_ai.sunrise_ridge_ablation
+~~~
+
+The **research package** saves verified, versioned Chinook Ridge coefficients as JSON and a Coho seasonal reference, but disallows new/live inference. The **new sunrise Ridge ablation** compares the same historical Ridge with and without predicted **high/low tide within ±60 minutes of sunrise**, plus an explicit tide-range interaction, on the same quality-audited, year-forward WDFW Chinook dates. This is independent of—and cannot change—the separate frozen **2027 ±150-minute sunrise-tide experiment**. Read the full [sunrise experiment protocol](docs/SUNRISE_RIDGE_ABLATION.md). No production source approval, future scoring, or automatic deployment.
+

@@ -2,7 +2,7 @@ name: Chrome AI research tests
 
 on:
   push:
-    branches: [main]
+    branches: [main, feature/staged-source-ingestion]
   pull_request:
 
 permissions:

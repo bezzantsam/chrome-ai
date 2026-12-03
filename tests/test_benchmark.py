@@ -59,3 +59,64 @@ def test_wdfw_retained_cpue_stays_separate_from_odfw():
     metrics, preds = run_benchmark(src, source="wdfw", species="chinook")
     assert (metrics["target"] == "chinook_cpue").all()
     assert set(preds["cpue_definition"]) == {"retained_catch_per_sampled_angler"}
+
+
+
+@pytest.mark.parametrize("source,denom,target", [
+    ("odfw_estimated", "angler_trips", "chinook_encounter_cpue"),
+    ("odfw_sampled", "sampled_anglers", "chinook_sample_encounter_cpue"),
+])
+def test_odfw_pdf_reporting_types_each_have_real_benchmark_path(source, denom, target):
+    frame = source_data().rename(columns={"angler_trips": denom})
+    frame["source_dataset"] = source
+    frame["approved_for_modeling"] = True
+    metrics, preds = run_benchmark(
+        frame, source=source, species="chinook", feature_set="season_tides",
+    )
+    assert (metrics["source"] == source).all()
+    assert (metrics["target"] == target).all()
+    assert len(preds) > 0
+    assert set(metrics["holdout_year"]) == {2024, 2025, 2026}
+    with pytest.raises(ValueError, match="Unapproved"):
+        run_benchmark(
+            frame.assign(approved_for_modeling=False),
+            source=source, species="chinook",
+        )
+
+
+def test_odfw_report_source_methods_cannot_be_switched_to_raise_sample_size():
+    data = source_data().rename(columns={"angler_trips": "sampled_anglers"})
+    data["source_dataset"] = "odfw_sampled"
+    data["approved_for_modeling"] = True
+    with pytest.raises(ValueError, match="does not match requested"):
+        run_benchmark(data, source="odfw_estimated", species="chinook")
+
+
+
+@pytest.mark.parametrize("source", ["odfw_estimated", "odfw_sampled", "wdfw"])
+def test_coho_models_train_only_on_correct_source_specific_targets(source):
+    frame = source_data()
+    frame["coho_kept"] = 1 + frame["date"].str[-2:].astype(int) % 5
+    frame["coho_released"] = 2 + frame["date"].str[-2:].astype(int) % 3
+    if source == "wdfw":
+        frame["coho_anglers"] = frame["angler_trips"]
+        frame = frame.drop(columns=["coho_released", "angler_trips"])
+        target = "coho_cpue"
+    elif source == "odfw_sampled":
+        frame = frame.rename(columns={"angler_trips": "sampled_anglers"})
+        target = "coho_sample_encounter_cpue"
+    else:
+        target = "coho_encounter_cpue"
+    frame["source_dataset"] = source
+    frame["approved_for_modeling"] = True
+    metrics, preds = run_benchmark(
+        frame, source=source, species="coho", feature_set="season_tides",
+    )
+    assert (metrics["species"] == "coho").all()
+    assert (metrics["target"] == target).all()
+    assert len(preds) > 0
+    assert (preds["actual_cpue"] >= 0).all()
+    assert set(metrics["holdout_year"]) == {2024, 2025, 2026}
+    with pytest.raises(ValueError, match="Unapproved"):
+        run_benchmark(frame.assign(approved_for_modeling=False),
+                      source=source, species="coho")

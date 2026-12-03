@@ -26,7 +26,7 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.tree import DecisionTreeRegressor
 
-from .targets import source_target, standardize_observations
+from .targets import DEFINITIONS, TARGETS, source_target, standardize_observations
 
 # Inputs allowed at prediction time. Only derived solar/calendar features and
 # published NOAA astronomical tide *predictions*. Real-time/historical tide
@@ -142,7 +142,7 @@ def run_benchmark(df: pd.DataFrame, *, source: str = "odfw", species: str = "chi
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--input", required=True, help="source-specific prepared daily CSV")
-    p.add_argument("--source", choices=sorted(("odfw", "wdfw")), required=True)
+    p.add_argument("--source", choices=sorted(TARGETS), required=True)
     p.add_argument("--species", choices=("chinook", "coho"), default="chinook")
     p.add_argument("--feature-set", choices=sorted(FEATURE_SETS), default="season")
     p.add_argument("--month", type=int, default=8)
@@ -163,7 +163,7 @@ def main(argv=None):
         "input_file": path.name,
         "input_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
         "source": args.source, "species": args.species,
-        "target_definition": "kept_plus_released_per_angler_trip" if args.source == "odfw" else "retained_catch_per_sampled_angler",
+        "target_definition": DEFINITIONS[args.source],
         "feature_set": args.feature_set,
         "features": FEATURE_SETS[args.feature_set],
         "through_year": args.through_year,
